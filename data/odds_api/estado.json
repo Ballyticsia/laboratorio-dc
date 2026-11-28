@@ -16,7 +16,7 @@
   "soccer_brazil_campeonato": "reserva de créditos",
   "soccer_usa_mls": "reserva de créditos",
   "soccer_uefa_champs_league": "sin partidos cerca",
-  "soccer_conmebol_copa_libertadores": "reserva de créditos",
+  "soccer_conmebol_copa_libertadores": "sin partidos cerca",
   "soccer_uefa_europa_league": "sin partidos cerca",
   "soccer_uefa_europa_conference_league": "sin partidos cerca",
   "soccer_conmebol_copa_sudamericana": "sin partidos cerca",
@@ -27,6 +27,6 @@
  },
  "errores": [],
  "ligas": {},
- "partidos_con_cuota": 69,
- "actualizado": "2026-11-28T17:01+00:00"
+ "partidos_con_cuota": 41,
+ "actualizado": "2026-11-28T23:48+00:00"
 }
