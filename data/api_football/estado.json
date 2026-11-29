@@ -1,7 +1,7 @@
 {
  "activa": true,
- "consultas": 6,
- "restantes": 94,
+ "consultas": 7,
+ "restantes": 88,
  "errores": [
   "2026-12-01: {'plan': 'Free plans do not have access to this date, try from 2026-11-28 to 2026-11-30.'}"
  ],
@@ -15,7 +15,7 @@
    "desde_cache": false
   }
  },
- "partidos_con_bajas": 64,
- "partidos_ajustados": 45,
- "actualizado": "2026-11-29T07:35+00:00"
+ "partidos_con_bajas": 34,
+ "partidos_ajustados": 21,
+ "actualizado": "2026-11-29T17:03+00:00"
 }
