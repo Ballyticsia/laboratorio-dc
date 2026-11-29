@@ -1,21 +1,21 @@
 {
  "activa": true,
  "consultas": 6,
- "restantes": 86,
+ "restantes": 94,
  "errores": [
-  "2026-11-30: {'plan': 'Free plans do not have access to this date, try from 2026-11-27 to 2026-11-29.'}"
+  "2026-12-01: {'plan': 'Free plans do not have access to this date, try from 2026-11-28 to 2026-11-30.'}"
  ],
  "fechas": {
-  "2026-11-28": {
-   "filas": 384,
+  "2026-11-29": {
+   "filas": 463,
    "desde_cache": false
   },
-  "2026-11-29": {
-   "filas": 457,
+  "2026-11-30": {
+   "filas": 64,
    "desde_cache": false
   }
  },
- "partidos_con_bajas": 61,
- "partidos_ajustados": 44,
- "actualizado": "2026-11-28T23:48+00:00"
+ "partidos_con_bajas": 64,
+ "partidos_ajustados": 45,
+ "actualizado": "2026-11-29T07:35+00:00"
 }
