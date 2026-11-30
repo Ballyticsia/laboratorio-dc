@@ -1,7 +1,7 @@
 {
- "plan": "Free",
- "vence": "2026-12-28",
- "activa": true,
- "limite_dia": 100,
- "revisado": "2026-11-29T16:57+00:00"
+ "plan": null,
+ "vence": null,
+ "activa": false,
+ "limite_dia": null,
+ "revisado": "2026-11-30T23:25+00:00"
 }
