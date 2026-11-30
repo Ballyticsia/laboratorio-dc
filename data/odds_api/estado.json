@@ -1,34 +1,35 @@
 {
  "activa": true,
- "creditos_usados": 0,
- "restantes": 6,
+ "creditos_usados": 2,
+ "restantes": 4,
  "consultas": {
   "soccer_epl": "copia",
   "soccer_spain_la_liga": "copia",
   "soccer_italy_serie_a": "copia",
-  "soccer_germany_bundesliga": "reserva de créditos",
-  "soccer_france_ligue_one": "reserva de créditos",
+  "soccer_germany_bundesliga": "sin partidos cerca",
+  "soccer_france_ligue_one": "sin partidos cerca",
   "soccer_efl_champ": "sin partidos cerca",
-  "soccer_portugal_primeira_liga": "reserva de créditos",
-  "soccer_netherlands_eredivisie": "reserva de créditos",
-  "soccer_chile_campeonato": "reserva de créditos",
-  "soccer_argentina_primera_division": "reserva de créditos",
-  "soccer_brazil_campeonato": "reserva de créditos",
+  "soccer_portugal_primeira_liga": "actualizada",
+  "soccer_netherlands_eredivisie": "sin partidos cerca",
+  "soccer_chile_campeonato": "sin partidos cerca",
+  "soccer_argentina_primera_division": "sin partidos cerca",
+  "soccer_brazil_campeonato": "sin partidos cerca",
   "soccer_usa_mls": "sin partidos cerca",
   "soccer_uefa_champs_league": "sin partidos cerca",
   "soccer_conmebol_copa_libertadores": "sin partidos cerca",
   "soccer_uefa_europa_league": "sin partidos cerca",
   "soccer_uefa_europa_conference_league": "sin partidos cerca",
   "soccer_conmebol_copa_sudamericana": "sin partidos cerca",
-  "soccer_mexico_ligamx": "reserva de créditos",
+  "soccer_mexico_ligamx": "error",
   "soccer_turkey_super_league": "error",
   "soccer_spl": "sin partidos cerca",
-  "soccer_belgium_first_div": "reserva de créditos"
+  "soccer_belgium_first_div": "sin partidos cerca"
  },
  "errores": [
+  "soccer_mexico_ligamx odds: HTTP Error 429: Too Many Requests",
   "soccer_turkey_super_league events: HTTP Error 429: Too Many Requests"
  ],
  "ligas": {},
- "partidos_con_cuota": 30,
- "actualizado": "2026-11-29T17:03+00:00"
+ "partidos_con_cuota": 16,
+ "actualizado": "2026-11-30T00:23+00:00"
 }
