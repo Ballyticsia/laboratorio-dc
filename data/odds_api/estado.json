@@ -1,10 +1,10 @@
 {
  "activa": true,
- "creditos_usados": 0,
- "restantes": 0,
+ "creditos_usados": 12,
+ "restantes": 488,
  "consultas": {
-  "soccer_epl": "copia",
-  "soccer_spain_la_liga": "copia",
+  "soccer_epl": "actualizada",
+  "soccer_spain_la_liga": "actualizada",
   "soccer_italy_serie_a": "sin partidos cerca",
   "soccer_germany_bundesliga": "sin partidos cerca",
   "soccer_france_ligue_one": "sin partidos cerca",
@@ -13,24 +13,20 @@
   "soccer_netherlands_eredivisie": "sin partidos cerca",
   "soccer_chile_campeonato": "sin partidos cerca",
   "soccer_argentina_primera_division": "sin partidos cerca",
-  "soccer_brazil_campeonato": "sin partidos cerca",
-  "soccer_usa_mls": "sin partidos cerca",
+  "soccer_brazil_campeonato": "actualizada",
+  "soccer_usa_mls": "actualizada",
   "soccer_uefa_champs_league": "sin partidos cerca",
   "soccer_conmebol_copa_libertadores": "sin partidos cerca",
   "soccer_uefa_europa_league": "sin partidos cerca",
   "soccer_uefa_europa_conference_league": "sin partidos cerca",
   "soccer_conmebol_copa_sudamericana": "sin partidos cerca",
-  "soccer_mexico_ligamx": "error",
+  "soccer_mexico_ligamx": "actualizada",
   "soccer_turkey_super_league": "sin partidos cerca",
-  "soccer_spl": "error",
-  "soccer_belgium_first_div": "error"
+  "soccer_spl": "actualizada",
+  "soccer_belgium_first_div": "sin partidos cerca"
  },
- "errores": [
-  "soccer_mexico_ligamx events: HTTP Error 429: Too Many Requests",
-  "soccer_spl events: HTTP Error 429: Too Many Requests",
-  "soccer_belgium_first_div events: HTTP Error 429: Too Many Requests"
- ],
+ "errores": [],
  "ligas": {},
- "partidos_con_cuota": 12,
- "actualizado": "2026-11-30T23:31+00:00"
+ "partidos_con_cuota": 40,
+ "actualizado": "2026-12-01T16:11+00:00"
 }
