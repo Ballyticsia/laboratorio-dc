@@ -1,7 +1,7 @@
 {
  "activa": true,
  "creditos_usados": 12,
- "restantes": 488,
+ "restantes": 476,
  "consultas": {
   "soccer_epl": "actualizada",
   "soccer_spain_la_liga": "actualizada",
@@ -27,6 +27,6 @@
  },
  "errores": [],
  "ligas": {},
- "partidos_con_cuota": 40,
- "actualizado": "2026-12-01T16:11+00:00"
+ "partidos_con_cuota": 44,
+ "actualizado": "2026-12-02T14:00+00:00"
 }

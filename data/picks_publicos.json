@@ -2806,9 +2806,9 @@
      "prob": 0.6822,
      "cuota": 1.426,
      "cierre": 1.426,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 1,
+     "ag": 0
     },
     {
      "id": "401880708",
@@ -2821,9 +2821,9 @@
      "prob": 0.6727,
      "cuota": 1.444,
      "cierre": 1.377,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "P",
+     "hg": 2,
+     "ag": 2
     },
     {
      "id": "401880713",
@@ -2836,9 +2836,9 @@
      "prob": 0.6584,
      "cuota": 1.476,
      "cierre": 1.444,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 1,
+     "ag": 0
     },
     {
      "id": "401880717",
@@ -2851,9 +2851,9 @@
      "prob": 0.3022,
      "cuota": 5.0,
      "cierre": 5.25,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "P",
+     "hg": 0,
+     "ag": 2,
      "mercado": 0.1802,
      "ev": 0.511
     },
@@ -2868,9 +2868,9 @@
      "prob": 0.3502,
      "cuota": 4.3,
      "cierre": 4.2,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "P",
+     "hg": 0,
+     "ag": 2,
      "mercado": 0.2145,
      "ev": 0.5059
     },
@@ -2885,11 +2885,113 @@
      "prob": 0.2436,
      "cuota": 5.5,
      "cierre": 5.5,
+     "res": "P",
+     "hg": 1,
+     "ag": 0,
+     "mercado": 0.1617,
+     "ev": 0.3398
+    }
+   ]
+  },
+  "2026-12-02": {
+   "fijado": "2026-12-02T13:53Z",
+   "tarde": true,
+   "picks": [
+    {
+     "id": "401841341",
+     "liga": "brasil",
+     "kickoff": "2026-12-03T00:30Z",
+     "home": "Flamengo",
+     "away": "Chapecoense",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.9304,
+     "cuota": 1.071,
+     "cierre": 1.071,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401930033",
+     "liga": "bolivia",
+     "kickoff": "2026-12-02T19:00Z",
+     "home": "Always Ready",
+     "away": "Blooming",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.9157,
+     "cuota": 1.071,
+     "cierre": 1.071,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401878322",
+     "liga": "escocia",
+     "kickoff": "2026-12-02T19:45Z",
+     "home": "Rangers",
+     "away": "Dundee United",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.7701,
+     "cuota": 1.27,
+     "cierre": 1.27,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401841343",
+     "liga": "brasil",
+     "kickoff": "2026-12-03T00:30Z",
+     "home": "Palmeiras",
+     "away": "Coritiba",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.7326,
+     "cuota": 2.65,
+     "cierre": 2.65,
      "res": null,
      "hg": null,
      "ag": null,
-     "mercado": 0.1617,
-     "ev": 0.3398
+     "mercado": 0.3645,
+     "ev": 0.9414
+    },
+    {
+     "id": "401888551",
+     "liga": "paraguay",
+     "kickoff": "2026-12-02T22:00Z",
+     "home": "Deportivo Recoleta",
+     "away": "Sportivo Luqueño",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.5048,
+     "cuota": 3.25,
+     "cierre": 3.25,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.2732,
+     "ev": 0.6406
+    },
+    {
+     "id": "401841344",
+     "liga": "brasil",
+     "kickoff": "2026-12-03T00:30Z",
+     "home": "Red Bull Bragantino",
+     "away": "Fluminense",
+     "est": "valor",
+     "lado": "A",
+     "prob": 0.3268,
+     "cuota": 5.0,
+     "cierre": 5.0,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.1799,
+     "ev": 0.634
     }
    ]
   }
@@ -2902,5 +3004,5 @@
   "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
   "cambios": []
  },
- "actualizado": "2026-12-01T16:05Z"
+ "actualizado": "2026-12-02T13:53Z"
 }
