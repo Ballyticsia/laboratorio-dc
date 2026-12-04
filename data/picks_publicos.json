@@ -3010,9 +3010,9 @@
      "prob": 0.8198,
      "cuota": 1.19,
      "cierre": 1.19,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 3,
+     "ag": 0
     },
     {
      "id": "401930031",
@@ -3025,9 +3025,9 @@
      "prob": 0.6465,
      "cuota": 1.476,
      "cierre": 1.476,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 2,
+     "ag": 1
     },
     {
      "id": "401930042",
@@ -3040,9 +3040,9 @@
      "prob": 0.633,
      "cuota": 1.513,
      "cierre": 1.513,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "P",
+     "hg": 1,
+     "ag": 1
     },
     {
      "id": "401878749",
@@ -3055,11 +3055,113 @@
      "prob": 0.2803,
      "cuota": 4.5,
      "cierre": 4.5,
+     "res": "P",
+     "hg": 1,
+     "ag": 1,
+     "mercado": 0.1979,
+     "ev": 0.2613
+    }
+   ]
+  },
+  "2026-12-04": {
+   "fijado": "2026-12-04T09:41Z",
+   "tarde": true,
+   "picks": [
+    {
+     "id": "401885376",
+     "liga": "portugal",
+     "kickoff": "2026-12-04T20:15Z",
+     "home": "Sporting CP",
+     "away": "Maritimo",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.86,
+     "cuota": 1.143,
+     "cierre": 1.143,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401884718",
+     "liga": "bundesliga",
+     "kickoff": "2026-12-04T19:30Z",
+     "home": "Bayern Munich",
+     "away": "SC Paderborn 07",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.8508,
+     "cuota": 1.133,
+     "cierre": 1.133,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401888552",
+     "liga": "paraguay",
+     "kickoff": "2026-12-04T20:30Z",
+     "home": "Club Olimpia",
+     "away": "Sportivo San Lorenzo",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.8258,
+     "cuota": 1.174,
+     "cierre": 1.174,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401876682",
+     "liga": "ligue2",
+     "kickoff": "2026-12-04T19:00Z",
+     "home": "Annecy",
+     "away": "Stade Laval",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.5385,
+     "cuota": 2.3,
+     "cierre": 2.3,
      "res": null,
      "hg": null,
      "ag": null,
-     "mercado": 0.1979,
-     "ev": 0.2613
+     "mercado": 0.4158,
+     "ev": 0.2385
+    },
+    {
+     "id": "401876065",
+     "liga": "eerste",
+     "kickoff": "2026-12-04T19:00Z",
+     "home": "TOP Oss",
+     "away": "Almere City",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.2644,
+     "cuota": 4.6,
+     "cierre": 4.6,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.1987,
+     "ev": 0.2162
+    },
+    {
+     "id": "401875824",
+     "liga": "eerste",
+     "kickoff": "2026-12-04T19:00Z",
+     "home": "MVV Maastricht",
+     "away": "FC Dordrecht",
+     "est": "valor",
+     "lado": "A",
+     "prob": 0.3593,
+     "cuota": 3.3,
+     "cierre": 3.3,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.2812,
+     "ev": 0.1857
     }
    ]
   }
@@ -3072,5 +3174,5 @@
   "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
   "cambios": []
  },
- "actualizado": "2026-12-03T16:35Z"
+ "actualizado": "2026-12-04T09:41Z"
 }
