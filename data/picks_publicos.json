@@ -3078,9 +3078,9 @@
      "prob": 0.86,
      "cuota": 1.143,
      "cierre": 1.143,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 3,
+     "ag": 2
     },
     {
      "id": "401884718",
@@ -3093,9 +3093,9 @@
      "prob": 0.8508,
      "cuota": 1.133,
      "cierre": 1.167,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 1,
+     "ag": 0
     },
     {
      "id": "401888552",
@@ -3108,9 +3108,9 @@
      "prob": 0.8258,
      "cuota": 1.174,
      "cierre": 1.182,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 3,
+     "ag": 1
     },
     {
      "id": "401876682",
@@ -3123,9 +3123,9 @@
      "prob": 0.5385,
      "cuota": 2.3,
      "cierre": 2.3,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "P",
+     "hg": 3,
+     "ag": 3,
      "mercado": 0.4158,
      "ev": 0.2385
     },
@@ -3140,9 +3140,9 @@
      "prob": 0.2644,
      "cuota": 4.6,
      "cierre": 4.6,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "G",
+     "hg": 2,
+     "ag": 0,
      "mercado": 0.1987,
      "ev": 0.2162
     },
@@ -3157,11 +3157,113 @@
      "prob": 0.3593,
      "cuota": 3.3,
      "cierre": 3.3,
+     "res": "G",
+     "hg": 0,
+     "ag": 2,
+     "mercado": 0.2812,
+     "ev": 0.1857
+    }
+   ]
+  },
+  "2026-12-05": {
+   "fijado": "2026-12-05T02:27Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401885379",
+     "liga": "portugal",
+     "kickoff": "2026-12-05T15:30Z",
+     "home": "C.D. Nacional",
+     "away": "Benfica",
+     "est": "seguro",
+     "lado": "A",
+     "prob": 0.8599,
+     "cuota": 1.143,
+     "cierre": 1.143,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401882783",
+     "liga": "laliga",
+     "kickoff": "2026-12-05T20:00Z",
+     "home": "Barcelona",
+     "away": "Celta Vigo",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.8479,
+     "cuota": 1.154,
+     "cierre": 1.154,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401925398",
+     "liga": "india",
+     "kickoff": "2026-12-05T14:00Z",
+     "home": "Inter Kashi",
+     "away": "Mohun Bagan Super Giant",
+     "est": "seguro",
+     "lado": "A",
+     "prob": 0.8348,
+     "cuota": 1.154,
+     "cierre": 1.154,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401901995",
+     "liga": "sudafrica",
+     "kickoff": "2026-12-05T13:30Z",
+     "home": "Milford FC",
+     "away": "Kaizer Chiefs",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.3998,
+     "cuota": 4.1,
+     "cierre": 4.1,
      "res": null,
      "hg": null,
      "ag": null,
-     "mercado": 0.2812,
-     "ev": 0.1857
+     "mercado": 0.2151,
+     "ev": 0.6392
+    },
+    {
+     "id": "401850710",
+     "liga": "chile",
+     "kickoff": "2026-12-05T21:00Z",
+     "home": "Huachipato",
+     "away": "Ñublense",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.4769,
+     "cuota": 3.2,
+     "cierre": 3.2,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.2998,
+     "ev": 0.5261
+    },
+    {
+     "id": "401880113",
+     "liga": "championship",
+     "kickoff": "2026-12-05T15:00Z",
+     "home": "Wolverhampton Wanderers",
+     "away": "Southampton",
+     "est": "valor",
+     "lado": "A",
+     "prob": 0.3493,
+     "cuota": 4.2,
+     "cierre": 4.2,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.2198,
+     "ev": 0.4671
     }
    ]
   }
@@ -3174,5 +3276,5 @@
   "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
   "cambios": []
  },
- "actualizado": "2026-12-04T19:04Z"
+ "actualizado": "2026-12-05T02:27Z"
 }
