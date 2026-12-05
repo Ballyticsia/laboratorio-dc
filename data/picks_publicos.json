@@ -3180,9 +3180,9 @@
      "prob": 0.8599,
      "cuota": 1.143,
      "cierre": 1.174,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 0,
+     "ag": 4
     },
     {
      "id": "401882783",
@@ -3210,9 +3210,9 @@
      "prob": 0.8348,
      "cuota": 1.154,
      "cierre": 1.167,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "P",
+     "hg": 2,
+     "ag": 2
     },
     {
      "id": "401901995",
@@ -3225,9 +3225,9 @@
      "prob": 0.3998,
      "cuota": 4.1,
      "cierre": 4.0,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "P",
+     "hg": 1,
+     "ag": 2,
      "mercado": 0.2151,
      "ev": 0.6392
     },
@@ -3259,11 +3259,113 @@
      "prob": 0.3493,
      "cuota": 4.2,
      "cierre": 4.4,
+     "res": "P",
+     "hg": 4,
+     "ag": 1,
+     "mercado": 0.2198,
+     "ev": 0.4671
+    }
+   ]
+  },
+  "2026-12-06": {
+   "fijado": "2026-12-05T21:54Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401936958",
+     "liga": "bolivia",
+     "kickoff": "2026-12-06T20:00Z",
+     "home": "Bolívar",
+     "away": "Aurora",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.8347,
+     "cuota": 1.154,
+     "cierre": 1.154,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401896714",
+     "liga": "grecia",
+     "kickoff": "2026-12-06T17:30Z",
+     "home": "PAOK",
+     "away": "Volos NFC",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.8242,
+     "cuota": 1.182,
+     "cierre": 1.182,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401874995",
+     "liga": "seriea",
+     "kickoff": "2026-12-06T19:45Z",
+     "home": "AC Milan",
+     "away": "Parma",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.7988,
+     "cuota": 1.211,
+     "cierre": 1.211,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401850712",
+     "liga": "chile",
+     "kickoff": "2026-12-06T21:00Z",
+     "home": "O'Higgins",
+     "away": "Coquimbo Unido",
+     "est": "valor",
+     "lado": "A",
+     "prob": 0.4372,
+     "cuota": 4.3,
+     "cierre": 4.3,
      "res": null,
      "hg": null,
      "ag": null,
-     "mercado": 0.2198,
-     "ev": 0.4671
+     "mercado": 0.223,
+     "ev": 0.88
+    },
+    {
+     "id": "401874560",
+     "liga": "dinamarca",
+     "kickoff": "2026-12-06T17:00Z",
+     "home": "AC Horsens",
+     "away": "F.C. København",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.2767,
+     "cuota": 5.75,
+     "cierre": 5.75,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.1543,
+     "ev": 0.591
+    },
+    {
+     "id": "401850714",
+     "liga": "chile",
+     "kickoff": "2026-12-06T21:00Z",
+     "home": "Universidad de Chile",
+     "away": "Unión La Calera",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.7494,
+     "cuota": 2.05,
+     "cierre": 2.05,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.4657,
+     "ev": 0.5363
     }
    ]
   }
@@ -3276,5 +3378,5 @@
   "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
   "cambios": []
  },
- "actualizado": "2026-12-05T13:21Z"
+ "actualizado": "2026-12-05T21:54Z"
 }
