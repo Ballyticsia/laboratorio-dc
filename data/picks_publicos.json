@@ -3282,9 +3282,9 @@
      "prob": 0.8347,
      "cuota": 1.154,
      "cierre": 1.222,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 2,
+     "ag": 1
     },
     {
      "id": "401896714",
@@ -3297,9 +3297,9 @@
      "prob": 0.8242,
      "cuota": 1.182,
      "cierre": 1.182,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 2,
+     "ag": 0
     },
     {
      "id": "401874995",
@@ -3312,9 +3312,9 @@
      "prob": 0.7988,
      "cuota": 1.211,
      "cierre": 1.263,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 1,
+     "ag": 0
     },
     {
      "id": "401850712",
@@ -3344,9 +3344,9 @@
      "prob": 0.2767,
      "cuota": 5.75,
      "cierre": 5.75,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "P",
+     "hg": 2,
+     "ag": 2,
      "mercado": 0.1543,
      "ev": 0.591
     },
@@ -3368,6 +3368,93 @@
      "ev": 0.5363
     }
    ]
+  },
+  "2026-12-07": {
+   "fijado": "2026-12-06T21:53Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401882778",
+     "liga": "laliga",
+     "kickoff": "2026-12-07T20:00Z",
+     "home": "Sevilla",
+     "away": "Málaga",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.6706,
+     "cuota": 1.455,
+     "cierre": 1.455,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401874729",
+     "liga": "dinamarca",
+     "kickoff": "2026-12-07T18:00Z",
+     "home": "Viborg FF",
+     "away": "Sønderjyske Fodbold",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.6618,
+     "cuota": 1.455,
+     "cierre": 1.455,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401883098",
+     "liga": "laliga2",
+     "kickoff": "2026-12-07T17:30Z",
+     "home": "Córdoba",
+     "away": "Las Palmas",
+     "est": "valor",
+     "lado": "A",
+     "prob": 0.3328,
+     "cuota": 4.0,
+     "cierre": 4.0,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.2299,
+     "ev": 0.3312
+    },
+    {
+     "id": "401885384",
+     "liga": "portugal",
+     "kickoff": "2026-12-07T20:15Z",
+     "home": "Alverca",
+     "away": "Moreirense",
+     "est": "valor",
+     "lado": "A",
+     "prob": 0.3026,
+     "cuota": 4.3,
+     "cierre": 4.3,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.2091,
+     "ev": 0.3012
+    },
+    {
+     "id": "401875107",
+     "liga": "seriea",
+     "kickoff": "2026-12-07T19:45Z",
+     "home": "Fiorentina",
+     "away": "Cagliari",
+     "est": "valor",
+     "lado": "A",
+     "prob": 0.2766,
+     "cuota": 4.6,
+     "cierre": 4.6,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.1932,
+     "ev": 0.2724
+    }
+   ]
   }
  },
  "reglas": {
@@ -3378,5 +3465,5 @@
   "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
   "cambios": []
  },
- "actualizado": "2026-12-06T13:30Z"
+ "actualizado": "2026-12-06T21:53Z"
 }
