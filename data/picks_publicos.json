@@ -3195,9 +3195,9 @@
      "prob": 0.8479,
      "cuota": 1.154,
      "cierre": 1.19,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 4,
+     "ag": 1
     },
     {
      "id": "401925398",
@@ -3242,9 +3242,9 @@
      "prob": 0.4769,
      "cuota": 3.2,
      "cierre": 3.3,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "P",
+     "hg": 1,
+     "ag": 1,
      "mercado": 0.2998,
      "ev": 0.5261
     },
@@ -3326,7 +3326,7 @@
      "lado": "A",
      "prob": 0.4372,
      "cuota": 4.3,
-     "cierre": 4.3,
+     "cierre": 4.1,
      "res": null,
      "hg": null,
      "ag": null,
@@ -3378,5 +3378,5 @@
   "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
   "cambios": []
  },
- "actualizado": "2026-12-05T21:54Z"
+ "actualizado": "2026-12-06T03:16Z"
 }
