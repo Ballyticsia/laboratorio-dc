@@ -3652,9 +3652,9 @@
      "prob": 0.4097,
      "cuota": 3.05,
      "cierre": 3.05,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "P",
+     "hg": 0,
+     "ag": 5,
      "mercado": 0.3104,
      "ev": 0.2496
     }
@@ -3669,5 +3669,5 @@
   "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
   "cambios": []
  },
- "actualizado": "2026-12-09T04:48Z"
+ "actualizado": "2026-12-09T20:59Z"
 }
