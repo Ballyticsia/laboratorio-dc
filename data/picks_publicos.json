@@ -3471,9 +3471,9 @@
      "prob": 0.8611,
      "cuota": 1.143,
      "cierre": 1.174,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "P",
+     "hg": 3,
+     "ag": 5
     },
     {
      "id": "401915372",
@@ -3486,9 +3486,9 @@
      "prob": 0.8436,
      "cuota": 1.174,
      "cierre": 1.174,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 4,
+     "ag": 2
     },
     {
      "id": "401889150",
@@ -3501,9 +3501,9 @@
      "prob": 0.7424,
      "cuota": 1.294,
      "cierre": 1.333,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "P",
+     "hg": 2,
+     "ag": 2
     },
     {
      "id": "401915288",
@@ -3516,9 +3516,9 @@
      "prob": 0.3018,
      "cuota": 6.0,
      "cierre": 5.25,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "P",
+     "hg": 0,
+     "ag": 0,
      "mercado": 0.1506,
      "ev": 0.8108
     },
@@ -3533,9 +3533,9 @@
      "prob": 0.362,
      "cuota": 3.6,
      "cierre": 3.7,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "P",
+     "hg": 1,
+     "ag": 3,
      "mercado": 0.242,
      "ev": 0.3032
     },
@@ -3550,11 +3550,113 @@
      "prob": 0.4719,
      "cuota": 2.65,
      "cierre": 2.7,
+     "res": "P",
+     "hg": 4,
+     "ag": 2,
+     "mercado": 0.3435,
+     "ev": 0.2505
+    }
+   ]
+  },
+  "2026-12-09": {
+   "fijado": "2026-12-09T04:48Z",
+   "tarde": true,
+   "picks": [
+    {
+     "id": "401915369",
+     "liga": "champions",
+     "kickoff": "2026-12-09T20:00Z",
+     "home": "Liverpool",
+     "away": "FC Porto",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.6613,
+     "cuota": 1.488,
+     "cierre": 1.488,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401889148",
+     "liga": "nationalleague",
+     "kickoff": "2026-12-09T19:45Z",
+     "home": "Gateshead",
+     "away": "FC Halifax Town",
+     "est": "seguro",
+     "lado": "A",
+     "prob": 0.6192,
+     "cuota": 1.541,
+     "cierre": 1.541,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401880101",
+     "liga": "championship",
+     "kickoff": "2026-12-09T20:00Z",
+     "home": "Southampton",
+     "away": "Burnley",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.6043,
+     "cuota": 1.606,
+     "cierre": 1.606,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401915366",
+     "liga": "champions",
+     "kickoff": "2026-12-09T20:00Z",
+     "home": "PSV Eindhoven",
+     "away": "Atlético Madrid",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.4147,
+     "cuota": 3.6,
+     "cierre": 3.6,
      "res": null,
      "hg": null,
      "ag": null,
-     "mercado": 0.3435,
-     "ev": 0.2505
+     "mercado": 0.2796,
+     "ev": 0.4929
+    },
+    {
+     "id": "401915281",
+     "liga": "champions",
+     "kickoff": "2026-12-09T20:00Z",
+     "home": "LASK Linz",
+     "away": "Fenerbahce",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.4385,
+     "cuota": 2.85,
+     "cierre": 2.85,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.3359,
+     "ev": 0.2497
+    },
+    {
+     "id": "401882849",
+     "liga": "laliga",
+     "kickoff": "2026-12-09T19:00Z",
+     "home": "Rayo Vallecano",
+     "away": "Athletic Club",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.4097,
+     "cuota": 3.05,
+     "cierre": 3.05,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.3104,
+     "ev": 0.2496
     }
    ]
   }
@@ -3567,5 +3669,5 @@
   "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
   "cambios": []
  },
- "actualizado": "2026-12-08T18:27Z"
+ "actualizado": "2026-12-09T04:48Z"
 }
