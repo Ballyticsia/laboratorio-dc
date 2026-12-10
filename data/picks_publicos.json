@@ -3573,9 +3573,9 @@
      "prob": 0.6613,
      "cuota": 1.488,
      "cierre": 1.488,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "P",
+     "hg": 1,
+     "ag": 2
     },
     {
      "id": "401889148",
@@ -3588,9 +3588,9 @@
      "prob": 0.6192,
      "cuota": 1.541,
      "cierre": 1.541,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "P",
+     "hg": 1,
+     "ag": 1
     },
     {
      "id": "401880101",
@@ -3603,9 +3603,9 @@
      "prob": 0.6043,
      "cuota": 1.606,
      "cierre": 1.606,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "P",
+     "hg": 1,
+     "ag": 1
     },
     {
      "id": "401915366",
@@ -3618,9 +3618,9 @@
      "prob": 0.4147,
      "cuota": 3.6,
      "cierre": 3.6,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "P",
+     "hg": 1,
+     "ag": 1,
      "mercado": 0.2796,
      "ev": 0.4929
     },
@@ -3635,9 +3635,9 @@
      "prob": 0.4385,
      "cuota": 2.85,
      "cierre": 2.85,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "P",
+     "hg": 2,
+     "ag": 2,
      "mercado": 0.3359,
      "ev": 0.2497
     },
@@ -3659,6 +3659,108 @@
      "ev": 0.2496
     }
    ]
+  },
+  "2026-12-10": {
+   "fijado": "2026-12-10T10:25Z",
+   "tarde": true,
+   "picks": [
+    {
+     "id": "401915490",
+     "liga": "europaleague",
+     "kickoff": "2026-12-10T20:00Z",
+     "home": "Real Sociedad",
+     "away": "Torreense",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.8668,
+     "cuota": 1.143,
+     "cierre": 1.143,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401915491",
+     "liga": "europaleague",
+     "kickoff": "2026-12-10T20:00Z",
+     "home": "Benfica",
+     "away": "OFI Crete",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.865,
+     "cuota": 1.1,
+     "cierre": 1.1,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401915736",
+     "liga": "conference",
+     "kickoff": "2026-12-10T17:45Z",
+     "home": "Getafe",
+     "away": "Inter D'Escaldes",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.8343,
+     "cuota": 1.211,
+     "cierre": 1.211,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401915800",
+     "liga": "conference",
+     "kickoff": "2026-12-10T17:45Z",
+     "home": "F.C. København",
+     "away": "FC Lugano",
+     "est": "valor",
+     "lado": "A",
+     "prob": 0.3745,
+     "cuota": 4.5,
+     "cierre": 4.5,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.2077,
+     "ev": 0.6852
+    },
+    {
+     "id": "401915487",
+     "liga": "europaleague",
+     "kickoff": "2026-12-10T17:45Z",
+     "home": "NK Celje",
+     "away": "Olympiacos",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.2651,
+     "cuota": 6.0,
+     "cierre": 6.0,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.1489,
+     "ev": 0.5906
+    },
+    {
+     "id": "401900856",
+     "liga": "arabia",
+     "kickoff": "2026-12-10T17:30Z",
+     "home": "Al Diriyah",
+     "away": "Al Fayha",
+     "est": "valor",
+     "lado": "D",
+     "prob": 0.3745,
+     "cuota": 3.95,
+     "cierre": 3.95,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.2333,
+     "ev": 0.4793
+    }
+   ]
   }
  },
  "reglas": {
@@ -3669,5 +3771,5 @@
   "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
   "cambios": []
  },
- "actualizado": "2026-12-09T20:59Z"
+ "actualizado": "2026-12-10T10:25Z"
 }
