@@ -3879,9 +3879,9 @@
      "prob": 0.8804,
      "cuota": 1.111,
      "cierre": 1.154,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 0,
+     "ag": 6
     },
     {
      "id": "401888227",
@@ -3894,9 +3894,9 @@
      "prob": 0.8705,
      "cuota": 1.133,
      "cierre": 1.1,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 0,
+     "ag": 4
     },
     {
      "id": "401881729",
@@ -3909,9 +3909,9 @@
      "prob": 0.7622,
      "cuota": 1.278,
      "cierre": 1.294,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 4,
+     "ag": 0
     },
     {
      "id": "401938079",
@@ -3924,9 +3924,9 @@
      "prob": 0.5157,
      "cuota": 3.65,
      "cierre": 4.3,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "P",
+     "hg": 1,
+     "ag": 0,
      "mercado": 0.2363,
      "ev": 0.8823
     },
@@ -3941,9 +3941,9 @@
      "prob": 0.3579,
      "cuota": 5.25,
      "cierre": 5.25,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "P",
+     "hg": 6,
+     "ag": 0,
      "mercado": 0.1686,
      "ev": 0.879
     },
@@ -3958,11 +3958,113 @@
      "prob": 0.3957,
      "cuota": 4.3,
      "cierre": 3.45,
+     "res": "P",
+     "hg": 0,
+     "ag": 0,
+     "mercado": 0.2099,
+     "ev": 0.7015
+    }
+   ]
+  },
+  "2026-12-13": {
+   "fijado": "2026-12-13T06:26Z",
+   "tarde": true,
+   "picks": [
+    {
+     "id": "401843507",
+     "liga": "noruega",
+     "kickoff": "2026-12-13T16:00Z",
+     "home": "Bodo/Glimt",
+     "away": "Sarpsborg FK",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.9192,
+     "cuota": 1.071,
+     "cierre": 1.071,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401875514",
+     "liga": "eredivisie",
+     "kickoff": "2026-12-13T11:15Z",
+     "home": "PSV Eindhoven",
+     "away": "Telstar",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.8944,
+     "cuota": 1.133,
+     "cierre": 1.133,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401882769",
+     "liga": "laliga",
+     "kickoff": "2026-12-13T20:00Z",
+     "home": "Real Madrid",
+     "away": "Osasuna",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.8812,
+     "cuota": 1.111,
+     "cierre": 1.111,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401921313",
+     "liga": "ecuador",
+     "kickoff": "2026-12-13T21:30Z",
+     "home": "Macará",
+     "away": "Aucas",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.4883,
+     "cuota": 3.6,
+     "cierre": 3.6,
      "res": null,
      "hg": null,
      "ag": null,
-     "mercado": 0.2099,
-     "ev": 0.7015
+     "mercado": 0.2469,
+     "ev": 0.7579
+    },
+    {
+     "id": "401938059",
+     "liga": "bolivia",
+     "kickoff": "2026-12-13T20:00Z",
+     "home": "Real Potosí",
+     "away": "Always Ready",
+     "est": "valor",
+     "lado": "D",
+     "prob": 0.3467,
+     "cuota": 4.9,
+     "cierre": 4.9,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.1666,
+     "ev": 0.6988
+    },
+    {
+     "id": "401879208",
+     "liga": "premier",
+     "kickoff": "2026-12-13T16:30Z",
+     "home": "Coventry City",
+     "away": "Aston Villa",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.3713,
+     "cuota": 4.1,
+     "cierre": 4.1,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.2403,
+     "ev": 0.5223
     }
    ]
   }
@@ -3975,5 +4077,5 @@
   "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
   "cambios": []
  },
- "actualizado": "2026-12-12T14:49Z"
+ "actualizado": "2026-12-13T06:26Z"
 }
