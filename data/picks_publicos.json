@@ -4083,9 +4083,9 @@
      "prob": 0.699,
      "cuota": 1.37,
      "cierre": 1.37,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "P",
+     "hg": 1,
+     "ag": 2
     },
     {
      "id": "401885368",
@@ -4098,9 +4098,9 @@
      "prob": 0.6783,
      "cuota": 1.455,
      "cierre": 1.392,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 3,
+     "ag": 2
     },
     {
      "id": "401888228",
@@ -4113,9 +4113,9 @@
      "prob": 0.6559,
      "cuota": 1.513,
      "cierre": 1.5,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 1,
+     "ag": 3
     },
     {
      "id": "401879205",
@@ -4128,9 +4128,9 @@
      "prob": 0.2934,
      "cuota": 4.4,
      "cierre": 4.3,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "G",
+     "hg": 2,
+     "ag": 0,
      "mercado": 0.2102,
      "ev": 0.291
     },
@@ -4145,9 +4145,9 @@
      "prob": 0.6652,
      "cuota": 1.769,
      "cierre": 1.69,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "G",
+     "hg": 4,
+     "ag": 0,
      "mercado": 0.5472,
      "ev": 0.1767
     },
@@ -4162,11 +4162,113 @@
      "prob": 0.4427,
      "cuota": 2.6,
      "cierre": 2.55,
+     "res": "P",
+     "hg": 1,
+     "ag": 2,
+     "mercado": 0.3658,
+     "ev": 0.151
+    }
+   ]
+  },
+  "2026-12-15": {
+   "fijado": "2026-12-15T11:27Z",
+   "tarde": true,
+   "picks": [
+    {
+     "id": "401878520",
+     "liga": "escocia2",
+     "kickoff": "2026-12-15T19:45Z",
+     "home": "Dunfermline Athletic",
+     "away": "Greenock Morton",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.7691,
+     "cuota": 1.27,
+     "cierre": 1.27,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401900851",
+     "liga": "arabia",
+     "kickoff": "2026-12-15T14:50Z",
+     "home": "Al Hazem",
+     "away": "Al Qadsiah",
+     "est": "seguro",
+     "lado": "A",
+     "prob": 0.6762,
+     "cuota": 1.426,
+     "cierre": 1.426,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401900854",
+     "liga": "arabia",
+     "kickoff": "2026-12-15T17:00Z",
+     "home": "Al Ahli",
+     "away": "Al Ettifaq",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.6553,
+     "cuota": 1.465,
+     "cierre": 1.465,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401889241",
+     "liga": "nationalleague",
+     "kickoff": "2026-12-15T19:45Z",
+     "home": "Barrow",
+     "away": "Forest Green Rovers",
+     "est": "valor",
+     "lado": "A",
+     "prob": 0.3153,
+     "cuota": 4.1,
+     "cierre": 4.1,
      "res": null,
      "hg": null,
      "ag": null,
-     "mercado": 0.3658,
-     "ev": 0.151
+     "mercado": 0.2143,
+     "ev": 0.2927
+    },
+    {
+     "id": "401901991",
+     "liga": "sudafrica",
+     "kickoff": "2026-12-15T17:30Z",
+     "home": "Kruger United",
+     "away": "Siwelele",
+     "est": "valor",
+     "lado": "A",
+     "prob": 0.4162,
+     "cuota": 2.95,
+     "cierre": 2.95,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.3082,
+     "ev": 0.2278
+    },
+    {
+     "id": "401881345",
+     "liga": "leaguetwo",
+     "kickoff": "2026-12-15T19:45Z",
+     "home": "Colchester United",
+     "away": "Port Vale",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.3719,
+     "cuota": 3.3,
+     "cierre": 3.3,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.2843,
+     "ev": 0.2273
     }
    ]
   }
@@ -4179,5 +4281,5 @@
   "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
   "cambios": []
  },
- "actualizado": "2026-12-14T14:06Z"
+ "actualizado": "2026-12-15T11:27Z"
 }
