@@ -16,7 +16,7 @@ class PythonRunner {
   status: PyStatus = { state: 'idle' };
   private seq = 0;
 
-  onStatus(l: Listener) { this.listeners.add(l); l(this.status); return () => this.listeners.delete(l); }
+  onStatus(l: Listener) { this.listeners.add(l); l(this.status); return () => { this.listeners.delete(l); }; }
   private setStatus(s: PyStatus) { this.status = s; this.listeners.forEach((l) => l(s)); }
 
   private start(): Promise<void> {

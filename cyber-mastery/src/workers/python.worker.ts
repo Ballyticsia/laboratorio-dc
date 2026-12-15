@@ -5,7 +5,7 @@
 // - El hilo principal impone un límite de tiempo y termina el worker si se excede (bucles infinitos).
 
 import { loadPyodide, type PyodideInterface } from 'pyodide';
-import initSqlJs from 'sql.js';
+import initSqlJs, { type Database } from 'sql.js';
 import { LAB_SCHEMA } from '../engine/labdb';
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -106,7 +106,7 @@ def _correr(codigo, entradas, pruebas, usar_db):
     return {"salida": salida, "error": error, "pruebas": resultados}
 `;
 
-let db: InstanceType<NonNullable<typeof SQL>['Database']> | null = null;
+let db: Database | null = null;
 
 function resetDb() {
   db?.close();

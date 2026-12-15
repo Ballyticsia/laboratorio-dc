@@ -37,7 +37,7 @@ export function TutorChat({ embedded = false }: { embedded?: boolean }) {
     let acc = '';
     setMsgs([...history, { role: 'assistant', source: 'ia', content: '…' }]);
     try {
-      await askDynamicTutor(history.filter((m, i) => i > 0), buildContext(tutorCtx, progress), mode, (d) => {
+      await askDynamicTutor(history.slice(1), buildContext(tutorCtx, progress), mode, (d) => {
         acc += d;
         setMsgs([...history, { role: 'assistant', source: 'ia', content: acc }]);
       });
