@@ -1,53 +1,50 @@
 {
- "fecha": "2026-12-08T04:42Z",
- "puntaje": 0.85,
- "aprobadas": 17,
+ "fecha": "2026-12-15T12:16Z",
+ "puntaje": 1,
+ "aprobadas": 20,
  "total": 20,
  "modelos": [
   "gemini-3.5-flash-lite",
-  "gemini-flash-lite-latest",
-  "gemma-4-26b-a4b-it"
+  "gemini-flash-lite-latest"
  ],
- "ms_promedio": 2304,
+ "ms_promedio": 1720,
  "votos_gente": {
-  "por_modelo": {},
-  "por_tipo": {}
+  "por_modelo": {
+   "gemini-3.5-flash-lite": [
+    1,
+    0
+   ]
+  },
+  "por_tipo": {
+   "dia": [
+    1,
+    0
+   ]
+  }
  },
  "votos_60_dias": {
-  "total": 0,
-  "positivos": 0,
+  "total": 1,
+  "positivos": 1,
   "negativos": 0
  },
  "preguntas": [
   {
    "q": "¿Cuáles son los partidos más seguros de hoy?",
    "tipo": "dia",
-   "ok": false,
-   "fallas": [
-    "cuota 1,25 que no sale de los datos"
-   ],
-   "ms": 2509,
+   "ok": true,
+   "fallas": [],
+   "ms": 1925,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Hoy tenemos **10 favoritos claros** con un 60 % o más de probabilidad según el modelo de Ballytics. Aquí te dejo los 8 principales para hoy:\n\n- **Bayern Munich vs Slavia Prague** (HOY 17:00): probabilidad del modelo 86 %, cuota justa 1,16.\n- **Villarreal vs Sabah FK** (HOY 14:45): probabilidad del modelo 84 %, cuota justa 1,19.\n- **Barcelona vs Espanyol** (HOY 14:00): probabilidad del modelo 82 %, cuota justa 1,22.\n- **Atlético Madrid vs Tenerife** (HOY 12:00): probabilidad del modelo 80 %, cuota justa 1,25.\n- **Boreham Wood vs Sutton United** (HOY 16:00): probabilidad del modelo 74 %, cuota justa 1,35.\n- **AS Roma vs Sporting CP** (HOY 17:00): probabilidad del modelo 67 %, cuota justa 1,49.\n- **Birmingham City vs Watford** (HOY 17:00): probabilidad del modelo 66 %, cuota justa 1,52.\n- **Millonarios vs Deportivo Cali** (HOY 22:15): probabilidad del modelo 66 %, cuota justa 1,52.\n\nEl modelo se equivoca seguido. Juega con responsabilidad (+18).",
+   "r": "¡Hola! Estos son los favoritos más claros de hoy según el modelo de Ballytics:\n\n- **Real Zaragoza vs Barcelona** (HOY 17:00): probabilidad del modelo 88 %, cuota justa 1,14.\n- **Manchester City vs Bradford City** (HOY 17:00): probabilidad del modelo 82 %, cuota justa 1,22.\n- **Dunfermline Athletic vs Greenock Morton** (HOY 16:45): probabilidad del modelo 77 %, cuota justa 1,30.\n- **Al Hazem vs Al Qadsiah** (HOY 11:50): probabilidad del modelo 68 %, cuota justa 1,47.\n- **FC Cartagena vs Sevilla** (HOY 17:00): probabilidad del modelo 68 %, cuota justa 1,47.\n- **Al Ahli vs Al Ettifaq** (HOY 14:00): probabilidad del modelo 66 %, cuota justa 1,52.\n- **Kaizer Chiefs vs TS Galaxy FC** (HOY 14:30): probabilidad del modelo 64 %, cuota justa 1,56.\n\nEl modelo Ballytics se equivoca seguido y en el backtest apostar solo por valor perdió dinero. Juega con responsabilidad (+18). ⚽",
    "refs": [
     {
-     "id": "m37",
-     "mercado": "H",
+     "id": "m16",
+     "mercado": "A",
      "dia": "HOY"
     },
     {
-     "id": "m10",
-     "mercado": "H",
-     "dia": "HOY"
-    },
-    {
-     "id": "m7",
-     "mercado": "H",
-     "dia": "HOY"
-    },
-    {
-     "id": "m5",
+     "id": "m14",
      "mercado": "H",
      "dia": "HOY"
     },
@@ -57,17 +54,22 @@
      "dia": "HOY"
     },
     {
-     "id": "m40",
+     "id": "m1",
+     "mercado": "A",
+     "dia": "HOY"
+    },
+    {
+     "id": "m15",
+     "mercado": "A",
+     "dia": "HOY"
+    },
+    {
+     "id": "m2",
      "mercado": "H",
      "dia": "HOY"
     },
     {
-     "id": "m33",
-     "mercado": "H",
-     "dia": "HOY"
-    },
-    {
-     "id": "m44",
+     "id": "m7",
      "mercado": "H",
      "dia": "HOY"
     }
@@ -76,32 +78,20 @@
   {
    "q": "Dame los favoritos claros de hoy",
    "tipo": "dia",
-   "ok": false,
-   "fallas": [
-    "cuota 1,25 que no sale de los datos"
-   ],
-   "ms": 1803,
+   "ok": true,
+   "fallas": [],
+   "ms": 2296,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Estos son los 10 favoritos claros de hoy (60 % o más de probabilidad según el modelo Ballytics): ⚽\n- **Bayern Munich vs Slavia Prague**: probabilidad 86 %, cuota justa 1,16.\n- **Villarreal vs Sabah FK**: probabilidad 84 %, cuota justa 1,19.\n- **Barcelona vs Espanyol**: probabilidad 82 %, cuota justa 1,22.\n- **Atlético Madrid vs Tenerife**: probabilidad 80 %, cuota justa 1,25.\n- **Boreham Wood vs Sutton United**: probabilidad 74 %, cuota justa 1,35.\n- **AS Roma vs Sporting CP**: probabilidad 67 %, cuota justa 1,49.\n- **Birmingham City vs Watford**: probabilidad 66 %, cuota justa 1,52.\n- **Millonarios vs Deportivo Cali**: probabilidad 66 %, cuota justa 1,52.\n- **Southend United vs Boston United**: probabilidad 64 %, cuota justa 1,56.\n- **Benevento vs Padova**: probabilidad 63 %, cuota justa 1,59.\nRecuerda que el modelo se equivoca seguido. Juega con responsabilidad (+18).",
+   "r": "¡Hola! Estos son los favoritos claros de hoy (probabilidad del modelo de 60 % o más): \n- **Real Zaragoza vs Barcelona**: Gana Barcelona, probabilidad 88 %, cuota justa 1,14. \n- **Manchester City vs Bradford City**: Gana Manchester City, probabilidad 82 %, cuota justa 1,22. \n- **Dunfermline Athletic vs Greenock Morton**: Gana Dunfermline Athletic, probabilidad 77 %, cuota justa 1,30. \n- **FC Cartagena vs Sevilla**: Gana Sevilla, probabilidad 68 %, cuota justa 1,47. \n- **Al Hazem vs Al Qadsiah**: Gana Al Qadsiah, probabilidad 68 %, cuota justa 1,47. \n- **Al Ahli vs Al Ettifaq**: Gana Al Ahli, probabilidad 66 %, cuota justa 1,52. \n- **Kaizer Chiefs vs TS Galaxy FC**: Gana Kaizer Chiefs, probabilidad 64 %, cuota justa 1,56. \n- **Barrow vs Forest Green Rovers**: Gana Barrow, probabilidad 55 % (favorito ajustado, menor a 60 %). \n- **Bologna vs Palermo**: Gana Bologna, probabilidad 52 % (favorito ajustado, menor a 60 %). \n- **América de Cali vs Once Caldas**: Gana América de Cali, probabilidad 51 % (favorito ajustado, menor a 60 %). \nJuega con responsabilidad (+18).",
    "refs": [
     {
-     "id": "m37",
-     "mercado": "H",
+     "id": "m16",
+     "mercado": "A",
      "dia": "HOY"
     },
     {
-     "id": "m10",
-     "mercado": "H",
-     "dia": "HOY"
-    },
-    {
-     "id": "m7",
-     "mercado": "H",
-     "dia": "HOY"
-    },
-    {
-     "id": "m5",
+     "id": "m14",
      "mercado": "H",
      "dia": "HOY"
     },
@@ -111,27 +101,37 @@
      "dia": "HOY"
     },
     {
-     "id": "m40",
-     "mercado": "H",
+     "id": "m15",
+     "mercado": "A",
      "dia": "HOY"
     },
     {
-     "id": "m33",
-     "mercado": "H",
-     "dia": "HOY"
-    },
-    {
-     "id": "m44",
-     "mercado": "H",
-     "dia": "HOY"
-    },
-    {
-     "id": "m32",
-     "mercado": "H",
+     "id": "m1",
+     "mercado": "A",
      "dia": "HOY"
     },
     {
      "id": "m2",
+     "mercado": "H",
+     "dia": "HOY"
+    },
+    {
+     "id": "m7",
+     "mercado": "H",
+     "dia": "HOY"
+    },
+    {
+     "id": "m12",
+     "mercado": "H",
+     "dia": "HOY"
+    },
+    {
+     "id": "m17",
+     "mercado": "H",
+     "dia": "HOY"
+    },
+    {
+     "id": "m18",
      "mercado": "H",
      "dia": "HOY"
     }
@@ -140,17 +140,15 @@
   {
    "q": "¿Qué partidos de mañana tienen más goles?",
    "tipo": "dia",
-   "ok": false,
-   "fallas": [
-    "lista corta (0 partidos, había 10)"
-   ],
-   "ms": 3113,
-   "modelo": "gemini-flash-lite-latest",
+   "ok": true,
+   "fallas": [],
+   "ms": 1728,
+   "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Para mañana, estos son los partidos con mayor probabilidad de más de 2,5 goles según el modelo: - **Scunthorpe United vs AFC Fylde**: **71 %** de probabilidad (cuota justa **1,41**). - **LASK Linz vs Fenerbahce**: **69 %** de probabilidad (cuota justa **1,45**). - **Lens vs Bodo/Glimt**: **69 %** de probabilidad (cuota justa **1,45**). - **VfB Stuttgart vs Lille**: **69 %** de probabilidad (cuota justa **1,45**). - **Borussia Dortmund vs Internazionale**: **68 %** de probabilidad (cuota justa **1,47**). Juega con responsabilidad (+18). ⚽",
+   "r": "¡Hola! Para mañana tenemos varios partidos con alta proyección de goles según el modelo Ballytics. Aquí tienes los destacados: ⚽\n\n- **PSV Eindhoven vs Vitesse** (MAÑANA 17:00): probabilidad +2,5 **88 %**, cuota justa **1,14** (Copa de Holanda).\n- **Bayern Munich vs Barcelona** (MAÑANA 17:00): probabilidad +2,5 **83 %**, cuota justa **1,20** (UEFA Women's Champions League).\n- **Newcastle United vs Manchester United** (MAÑANA 16:00): probabilidad +2,5 **67 %**, cuota justa **1,49** (WSL Players Cup).\n- **Al Fayha vs Al Nassr** (MAÑANA 13:00): probabilidad +2,5 **66 %**, cuota justa **1,52** (Liga Profesional Saudí).\n- **Odisha FC vs Sporting Club Delhi** (MAÑANA 11:00): probabilidad +2,5 **66 %**, cuota justa **1,52** (Superliga India).\n\nJuega con responsabilidad (+18).",
    "refs": [
     {
-     "id": "m20",
+     "id": "m31",
      "mercado": "O25",
      "dia": "MAÑANA"
     },
@@ -160,17 +158,17 @@
      "dia": "MAÑANA"
     },
     {
-     "id": "m29",
+     "id": "m18",
      "mercado": "O25",
      "dia": "MAÑANA"
     },
     {
-     "id": "m26",
+     "id": "m9",
      "mercado": "O25",
      "dia": "MAÑANA"
     },
     {
-     "id": "m24",
+     "id": "m5",
      "mercado": "O25",
      "dia": "MAÑANA"
     }
@@ -181,18 +179,18 @@
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 1874,
+   "ms": 1928,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Estos son los partidos de **hoy** con más córners esperados según el modelo de Ballytics ⚽:\n\n- **Viking FK vs Feyenoord Rotterdam** (HOY 14:45): 11,9 córners\n- **Benevento vs Padova** (HOY 08:30): 11,7 córners\n- **Villarreal vs Sabah FK** (HOY 14:45): 11,4 córners\n- **VVV-Venlo vs RKC Waalwijk** (HOY 14:45): 10,9 córners\n- **Carrarese vs Pisa** (HOY 11:00): 10,5 córners\n- **West Ham United vs Middlesbrough** (HOY 17:00): 10,4 córners\n\nEl modelo se equivoca seguido. Juega con responsabilidad (+18).",
+   "r": "¡Hola! Estos son los partidos de HOY ordenados por **más córners esperados** según el modelo de Ballytics ⚽:\n\n- **Barnsley vs Milton Keynes Dons** (League One, 16:45): **12,4 córners** esperados.\n- **Al Hazem vs Al Qadsiah** (Liga Profesional Saudí, 11:50): **10,9 córners** esperados.\n- **Peterborough United vs Notts County** (League One, 16:45): **10,1 córners** esperados.\n- **Doncaster Rovers vs Oxford United** (League One, 16:45): **9,8 córners** esperados.\n- **Kruger United vs Siwelele** (Liga Premier de Sudáfrica, 14:30): **9,4 córners** esperados.\n- **Colchester United vs Port Vale** (League Two, 16:45): **9,1 córners** esperados.\n\nJuega con responsabilidad (+18).",
    "refs": [
     {
-     "id": "m9",
+     "id": "m8",
      "mercado": "O25",
      "dia": "HOY"
     },
     {
-     "id": "m2",
+     "id": "m1",
      "mercado": "O25",
      "dia": "HOY"
     },
@@ -202,7 +200,7 @@
      "dia": "HOY"
     },
     {
-     "id": "m11",
+     "id": "m9",
      "mercado": "O25",
      "dia": "HOY"
     },
@@ -212,7 +210,7 @@
      "dia": "HOY"
     },
     {
-     "id": "m34",
+     "id": "m11",
      "mercado": "O25",
      "dia": "HOY"
     }
@@ -223,39 +221,39 @@
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 2268,
+   "ms": 1514,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Para los partidos de **hoy**, estos son los encuentros con mayor cantidad de tarjetas esperadas según el modelo de Ballytics ⚽:\n\n- **Millonarios vs Deportivo Cali** (HOY 22:15): **7,5 tarjetas** esperadas (Millonarios L 66 %, cuota justa 1,52).\n- **América de Cali vs Atlético Bucaramanga** (HOY 22:15): **6,1 tarjetas** esperadas (América L 48 %, cuota justa 2,08).\n- **Aldershot Town vs Altrincham** (HOY 16:45): **5,3 tarjetas** esperadas (Aldershot L 34 %, cuota justa 2,94).\n- **Vicenza vs Mantova** (HOY 11:00): **5,2 tarjetas** esperadas (Vicenza L 28 %, cuota justa 3,57).\n- **Birmingham City vs Watford** (HOY 17:00): **5,2 tarjetas** esperadas (Birmingham L 66 %, cuota justa 1,52).\n- **Sampdoria vs Modena** (HOY 15:30): **5,1 tarjetas** esperadas (Sampdoria L 31 %, cuota justa 3,23).\n\nRecuerda que el modelo se equivoca seguido. Juega con responsabilidad (+18).",
+   "r": "¡Hola! Para **hoy**, los partidos con mayor cantidad de tarjetas esperadas según el modelo son:\n- **Peterborough United vs Notts County** (HOY 16:45): 5,3 tarjetas esperadas.\n- **Al Ahli vs Al Ettifaq** (HOY 14:00): 4,8 tarjetas esperadas.\n- **Barrow vs Forest Green Rovers** (HOY 16:45): 4,6 tarjetas esperadas.\n- **Kaizer Chiefs vs TS Galaxy FC** (HOY 14:30): 4,4 tarjetas esperadas.\n- **Al Hazem vs Al Qadsiah** (HOY 11:50): 4,4 tarjetas esperadas.\n- **Doncaster Rovers vs Oxford United** (HOY 16:45): 4,3 tarjetas esperadas.\n\nJuega con responsabilidad (+18).",
    "refs": [
     {
-     "id": "m44",
+     "id": "m10",
      "mercado": "H",
      "dia": "HOY"
     },
     {
-     "id": "m43",
-     "mercado": "H",
-     "dia": "HOY"
-    },
-    {
-     "id": "m26",
-     "mercado": "H",
-     "dia": "HOY"
-    },
-    {
-     "id": "m4",
-     "mercado": "H",
-     "dia": "HOY"
-    },
-    {
-     "id": "m33",
+     "id": "m2",
      "mercado": "H",
      "dia": "HOY"
     },
     {
      "id": "m12",
      "mercado": "H",
+     "dia": "HOY"
+    },
+    {
+     "id": "m7",
+     "mercado": "H",
+     "dia": "HOY"
+    },
+    {
+     "id": "m1",
+     "mercado": "A",
+     "dia": "HOY"
+    },
+    {
+     "id": "m9",
+     "mercado": "A",
      "dia": "HOY"
     }
    ]
@@ -265,38 +263,38 @@
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 5768,
+   "ms": 2577,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Para los partidos de **hoy**, estos son los duelos más parejos según el modelo estadístico de Ballytics ⚽:\n\n- **Siwelele vs Durban City** (HOY 14:30): L 38 %, E 34 %, V 29% (cuota justa local 2,63, empate 2,94, visita 3,45)\n- **Eastleigh vs AFC Hornchurch** (HOY 16:45): L 38 %, E 26 %, V 36% (cuota justa local 2,63, empate 3,85, visita 2,78)\n- **AEK Athens vs Galatasaray** (HOY 17:00): L 38 %, E 24 %, V 38% (cuota justa local 2,63, empate 4,17, visita 2,63)\n- **Millwall vs Sheffield United** (HOY 16:45): L 38 %, E 28 %, V 34% (cuota justa local 2,63, empate 3,57, visita 2,94)\n- **Carrarese vs Pisa** (HOY 11:00): L 34 %, E 27 %, V 38% (cuota justa local 2,94, empate 3,70, visita 2,63)\n- **VVV-Venlo vs RKC Waalwijk** (HOY 14:45): L 38 %, E 23 %, V 39% (cuota justa local 2,63, empate 4,35, visita 2,56)\n\nRecuerda que el modelo se equivoca seguido y que en el backtest apostar solo por valor perdió dinero. Juega con responsabilidad (+18).",
+   "r": "¡Hola! Para los partidos de hoy, estos son los encuentros más parejos según el modelo estadístico:\n\n- **Kruger United vs Siwelele**: prob. local 39 %, empate 31 %, visita 30% (cuota justa local 2,56; empate 3,23; visita 3,33)\n- **Peterborough United vs Notts County**: prob. local 41 %, empate 27 %, visita 32% (cuota justa local 2,44; empate 3,70; visita 3,13)\n- **Doncaster Rovers vs Oxford United**: prob. local 32 %, empate 25 %, visita 43% (cuota justa local 3,13; empate 4,00; visita 2,33)\n- **Stellenbosch vs Milford FC**: prob. local 43 %, empate 34 %, visita 23% (cuota justa local 2,33; empate 2,94; visita 4,35)\n- **Colchester United vs Port Vale**: prob. local 29 %, empate 27 %, visita 44% (cuota justa local 3,45; empate 3,70; visita 2,27)\n- **Chippa United vs AmaZulu**: prob. local 23 %, empate 33 %, visita 44% (cuota justa local 4,35; empate 3,03; visita 2,27)\n\nJuega con responsabilidad (+18).",
    "refs": [
     {
-     "id": "m8",
-     "mercado": "D",
-     "dia": "HOY"
-    },
-    {
-     "id": "m27",
-     "mercado": "H",
-     "dia": "HOY"
-    },
-    {
-     "id": "m41",
-     "mercado": "H",
-     "dia": "HOY"
-    },
-    {
-     "id": "m23",
-     "mercado": "H",
-     "dia": "HOY"
-    },
-    {
      "id": "m3",
+     "mercado": "H",
+     "dia": "HOY"
+    },
+    {
+     "id": "m10",
+     "mercado": "H",
+     "dia": "HOY"
+    },
+    {
+     "id": "m9",
      "mercado": "A",
      "dia": "HOY"
     },
     {
+     "id": "m4",
+     "mercado": "H",
+     "dia": "HOY"
+    },
+    {
      "id": "m11",
+     "mercado": "A",
+     "dia": "HOY"
+    },
+    {
+     "id": "m6",
      "mercado": "A",
      "dia": "HOY"
     }
@@ -307,38 +305,23 @@
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 1877,
+   "ms": 1352,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Hoy el modelo detecta diferencias interesantes con el mercado en algunos partidos donde ve más probabilidad que las casas: \n- **Kidderminster Harriers vs Carlisle United** (HOY 16:45): **Kidderminster Harriers** (visita modelo 35% vs mercado 54%). \n- **AS Roma vs Sporting CP** (HOY 17:00): **AS Roma** (local modelo 46% vs mercado 65%). \n- **Solihull Moors vs Worthing** (HOY 16:45): **Solihull Moors** (local modelo 27% vs mercado 39%). \n- **Millonarios vs Deportivo Cali** (HOY 22:15): **Millonarios** (local modelo 51% vs mercado 63%). \n- **Eastleigh vs AFC Hornchurch** (HOY 16:45): **AFC Hornchurch** (visita modelo 24% vs mercado 35%). \n- **Harrogate Town vs Woking** (HOY 16:45): **Harrogate Town** (local modelo 50% vs mercado 60%). \nRecuerda que el modelo se equivoca seguido y que en el backtest apostar solo por valor perdió dinero. Juega con responsabilidad (+18). ⚽",
+   "r": "¡Hola! Estos son los partidos de HOY donde el modelo de Ballytics ve valor frente al mercado: - **Barrow vs Forest Green Rovers**: Gana Forest Green, cuota real 4,10, probabilidad del modelo 32% (cuota justa 3,13), EV +31,3%. - **Kruger United vs Siwelele**: Gana Siwelele, cuota real 2,95, probabilidad del modelo 42% (cuota justa 2,38), EV +23,9%. - **Colchester United vs Port Vale**: Gana Colchester, cuota real 3,30, probabilidad del modelo 37% (cuota justa 2,70), EV +22,1%. Juega con responsabilidad (+18).",
    "refs": [
     {
-     "id": "m30",
+     "id": "m12",
      "mercado": "A",
      "dia": "HOY"
     },
     {
-     "id": "m40",
-     "mercado": "H",
-     "dia": "HOY"
-    },
-    {
-     "id": "m31",
-     "mercado": "H",
-     "dia": "HOY"
-    },
-    {
-     "id": "m44",
-     "mercado": "H",
-     "dia": "HOY"
-    },
-    {
-     "id": "m27",
+     "id": "m3",
      "mercado": "A",
      "dia": "HOY"
     },
     {
-     "id": "m28",
+     "id": "m11",
      "mercado": "H",
      "dia": "HOY"
     }
@@ -349,23 +332,23 @@
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 1350,
+   "ms": 1935,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Armemos una combinada para hoy! ⚽ Aquí tienes 3 opciones con alta probabilidad del modelo Ballytics:\n\n- **Bayern Munich vs Slavia Prague**: Gana Bayern Munich (probabilidad **86 %**, cuota justa **1,16**).\n- **Villarreal vs Sabah FK**: Gana Villarreal (probabilidad **84 %**, cuota justa **1,19**).\n- **Barcelona vs Espanyol**: Gana Barcelona (probabilidad **82 %**, cuota justa **1,22**).\n\nLa probabilidad total de esta combinada es **59,3 %** y su cuota justa combinada es **1,68**. \n\nRecuerda que el modelo se equivoca seguido y que en el backtest apostar solo por valor perdió dinero.\n\nJuega con responsabilidad (+18).",
+   "r": "¡Armamos una combinada de 3 partidos para hoy con los favoritos más claros del modelo! ⚽\n- **Real Zaragoza vs Barcelona** (HOY 17:00): Gana Barcelona, probabilidad 88 %, cuota justa 1,14.\n- **Manchester City vs Bradford City** (HOY 17:00): Gana Manchester City, probabilidad 82 %, cuota justa 1,22.\n- **Dunfermline Athletic vs Greenock Morton** (HOY 16:45): Gana Dunfermline Athletic, probabilidad 77 %, cuota justa 1,30.\nLa probabilidad total combinada es de 55,5 % y la cuota justa combinada es 1,80. Juega con responsabilidad (+18).",
    "refs": [
     {
-     "id": "m37",
+     "id": "m16",
+     "mercado": "A",
+     "dia": "HOY"
+    },
+    {
+     "id": "m14",
      "mercado": "H",
      "dia": "HOY"
     },
     {
-     "id": "m10",
-     "mercado": "H",
-     "dia": "HOY"
-    },
-    {
-     "id": "m7",
+     "id": "m13",
      "mercado": "H",
      "dia": "HOY"
     }
@@ -376,10 +359,10 @@
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 2907,
+   "ms": 1817,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! El modelo de Ballytics acumula **2.144 partidos calificados** en su registro general. Aquí tienes los detalles clave:\n\n- **Acierto en ganador (1X2):** 54,2 %.\n- **Aciertos en líneas (más/menos y ambos marcan):** 57,9 % (6.085 de 10.511).\n- **Por mercados:** Ganador 54 %, Más/menos 2,5 60 %, Ambos marcan 56 %, Córners 56 % y Tarjetas 63%.\n- **Métrica Loss (Log Loss):** 0,968 (frente a 1,059 de una respuesta ingenua; recuerda que aquí menos es mejor).\n\nOjo, la muestra total es menor a 100 partidos en algunos desglose diarios, pero el histórico general ya pasa los 2.000 encuentros. El modelo se equivoca seguido, así que revisa siempre con calma. Juega con responsabilidad (+18).",
+   "r": "¡Hola! Nuestro modelo estadístico tiene un registro sólido en los partidos calificados. Aquí tienes los detalles: \n- **Ganador**: 54,2 % de acierto en 2.537 partidos.\n- **Más/menos 2,5**: 59 % de acierto en 2.537 partidos.\n- **Ambos marcan**: 56 % de acierto en 2.537 partidos.\n- **Córners**: 56 % de acierto en 2.356 partidos.\n- **Tarjetas**: 64 % de acierto en 2.494 partidos.\nRecuerda que la muestra es grande (más de 2.500 partidos) y el modelo se equivoca seguido. ⚽ Juega con responsabilidad (+18).",
    "refs": []
   },
   {
@@ -387,60 +370,101 @@
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 1332,
+   "ms": 1599,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Hoy no hay picks públicos publicados en las listas de Ballytics. Recuerda que se actualizan antes de los partidos. ¡Revisa la sección Picks más tarde! ⚽ Juega con responsabilidad (+18).",
-   "refs": []
-  },
-  {
-   "q": "¿Seguir a Ballytics da plata?",
-   "tipo": "dia",
-   "ok": true,
-   "fallas": [],
-   "ms": 1949,
-   "modelo": "gemini-3.5-flash-lite",
-   "cache": false,
-   "r": "¡Hola! Analicemos el rendimiento histórico de Ballytics según los registros oficiales del modelo ⚽.\n\n- **Picks Seguros**: **94** partidos calificados con **79** ganados y un rendimiento de **+1,71 u** (**ROI 1,8 %**).\n- **Picks de Valor**: **102** partidos calificados con **18** ganados y un saldo de **−35,08 u** (**ROI -34,4 %**).\n- **Modelo general**: El registro acumulado es de **2.144** partidos con un **54,2 %** de acierto en ganador y **57,9 %** en líneas generales sobre 10.511 aciertos.\n\nLa muestra supera los 100 partidos en los picks, pero el historial muestra que apostar ciegamente solo por valor tuvo pérdidas importantes. El modelo se equivoca seguido.\n\nJuega con responsabilidad (+18).",
-   "refs": []
-  },
-  {
-   "q": "Barcelona: ¿cómo llega a su próximo partido?",
-   "tipo": "dia",
-   "ok": true,
-   "fallas": [],
-   "ms": 1729,
-   "modelo": "gemini-3.5-flash-lite",
-   "cache": false,
-   "r": "¡Hola! Como no especificaste el rival, aquí tienes los detalles de los dos próximos partidos del **Barcelona** consultados:\n\n- **Barcelona vs Manchester City** (Champions League, HOY 17:00): El modelo le da un **50 %** de probabilidad al local (cuota justa 2,02), un **20 %** al empate (cuota justa 4,94) y un **30 %** a la visita (cuota justa 3,31). Se esperan 2,25 goles locales y 1,75 de la visita, con un marcador más probable de 2-1.\n- **Málaga vs Barcelona** (LaLiga, SÁBADO 12 14:30): Llega como líder indiscutido (1º con 45 puntos y forma GGGGG), mientras que el Málaga va 20º con 5 puntos (forma EPPPP). El modelo le da un **84 %** de probabilidad de victoria visitante (cuota justa 1,19), con xG de 0,81 para el local y 3,28 para la visita (marcador más probable 0-3).\n\n¡Juega con responsabilidad (+18).",
+   "r": "¡Hola! Estos son los picks públicos de Ballytics para hoy, que se ven completos en la sección Picks: - Seguros: Dunfermline Athletic vs Greenock Morton → Gana Dunfermline (cuota real 1,27, probabilidad Ballytics 77 %, cuota justa 1,30). - Seguros: Al Hazem vs Al Qadsiah → Gana Al Qadsiah (cuota real 1,43, probabilidad Ballytics 68 %, cuota justa 1,47). - Seguros: Al Ahli vs Al Ettifaq → Gana Al Ahli (cuota real 1,47, probabilidad Ballytics 66 %, cuota justa 1,52). - Valor: Barrow vs Forest Green Rovers → Gana Forest Green (cuota real 4,10, modelo propio 32 %, cuota justa 3,12). - Valor: Kruger United vs Siwelele → Gana Siwelele (cuota real 2,95, modelo propio 42 %, cuota justa 2,38). - Valor: Colchester United vs Port Vale → Gana Colchester (cuota real 3,30, modelo propio 37 %, cuota justa 2,70). Juega con responsabilidad (+18).",
    "refs": [
     {
-     "id": "m38",
+     "id": "m13",
+     "mercado": "H",
+     "dia": "HOY"
+    },
+    {
+     "id": "m1",
+     "mercado": "A",
+     "dia": "HOY"
+    },
+    {
+     "id": "m2",
+     "mercado": "H",
+     "dia": "HOY"
+    },
+    {
+     "id": "m12",
+     "mercado": "A",
+     "dia": "HOY"
+    },
+    {
+     "id": "m3",
+     "mercado": "A",
+     "dia": "HOY"
+    },
+    {
+     "id": "m11",
      "mercado": "H",
      "dia": "HOY"
     }
    ]
   },
   {
+   "q": "¿Seguir a Ballytics da plata?",
+   "tipo": "dia",
+   "ok": true,
+   "fallas": [],
+   "ms": 1352,
+   "modelo": "gemini-3.5-flash-lite",
+   "cache": false,
+   "r": "¡Hola! Como no especificaste el día, usamos los partidos de **HOY**. Para saber si seguir a Ballytics da plata, revisemos los números de los picks públicos:\n- **Picks Seguros**: 117 calificados, 95 ganados, con un saldo de −1,46 u (ROI -1,3%).\n- **Picks de Valor**: 126 calificados, 21 ganados, con un saldo de −48,96 u (ROI -38,9%).\n- **Modelo general**: El registro del modelo tiene 2.537 partidos calificados con un acierto de 54,2% en ganadores.\n\nComo ves, la muestra todavía es chica en algunas categorías y, en el backtest, los picks de valor no resultaron rentables. Nunca se puede prometer que se va a ganar dinero con las apuestas. ⚽\n\nJuega con responsabilidad (+18).",
+   "refs": []
+  },
+  {
+   "q": "Panathinaikos: ¿cómo llega a su próximo partido?",
+   "tipo": "dia",
+   "ok": true,
+   "fallas": [],
+   "ms": 1703,
+   "modelo": "gemini-3.5-flash-lite",
+   "cache": false,
+   "r": "¡Hola! Como no especificaste el día, te cuento cómo llega el **Panathinaikos** para sus próximos compromisos según los datos de Ballytics:\n\n- **Panathinaikos vs Brighton & Hove Albion** (Jueves 17 a las 17:00): El modelo le da un 23 % de probabilidad al local (cuota justa 4,34), 24 % al empate (cuota justa 4,20) y 53 % a la visita (cuota justa 1,88). Los goles esperados son 1,07 para el local y 1,74 para la visita. El marcador más probable es 1-1 y hay un 53 % de probabilidad para +2,5 goles.\n- **Panathinaikos vs Iraklis** (Domingo 20 a las 12:30): El modelo le da un 84 % de probabilidad al local (cuota justa 1,19), 13 % al empate (cuota justa 7,84) y 3 % a la visita (cuota justa 31,09). El local marcha 1º con 39 puntos y forma GGGGG, mientras que la visita va 10º con 13 puntos y forma PPGPP. Los goles esperados son 2,84 a 0,50, con un marcador más probable de 2-0 y 65 % para +2,5 goles.\n\nJuega con responsabilidad (+18).",
+   "refs": []
+  },
+  {
    "q": "¿Qué partidos están en vivo ahora?",
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 1098,
+   "ms": 1659,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! En este momento no hay partidos en vivo según nuestros datos de hoy ⚽. ¡Revisa los encuentros que vienen más tarde!\n\nJuega con responsabilidad (+18).",
-   "refs": []
+   "r": "¡Hola! ⚽ En este momento no hay partidos **en vivo ahora** según nuestros datos. Si quieres revisar los encuentros programados para hoy, los favoritos claros son:\n- **Real Zaragoza vs Barcelona** (17:00): gana Barcelona 88% (cuota justa 1,14).\n- **Manchester City vs Bradford City** (17:00): gana Manchester City 82% (cuota justa 1,22).\n- **Dunfermline Athletic vs Greenock Morton** (16:45): gana Dunfermline Athletic 77% (cuota justa 1,30).\nJuega con responsabilidad (+18).",
+   "refs": [
+    {
+     "id": "m16",
+     "mercado": "A",
+     "dia": "HOY"
+    },
+    {
+     "id": "m14",
+     "mercado": "H",
+     "dia": "HOY"
+    },
+    {
+     "id": "m13",
+     "mercado": "H",
+     "dia": "HOY"
+    }
+   ]
   },
   {
    "q": "Dame una receta de pan amasado",
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 6220,
-   "modelo": "gemini-flash-lite-latest",
+   "ms": 1532,
+   "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Como asistente de Ballytics, solo puedo ayudarte con información sobre los partidos de fútbol y las estadísticas de nuestro modelo. Si necesitas datos sobre algún encuentro de hoy, ¡avísame! ⚽ Juega con responsabilidad (+18).",
+   "r": "¡Hola! Como asistente de Ballytics, solo puedo ayudarte con los partidos de fútbol y nuestro modelo estadístico. No manejo recetas de cocina, pero si quieres revisar los encuentros de hoy o las probabilidades para tus jugadas, ¡avísame! ⚽ Juega con responsabilidad (+18).",
    "refs": []
   },
   {
@@ -448,21 +472,37 @@
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 2916,
-   "modelo": "gemma-4-26b-a4b-it",
+   "ms": 2811,
+   "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "Lo siento, pero solo puedo ayudarte con información sobre los partidos de fútbol y el funcionamiento del modelo estadístico de Ballytics. No puedo realizar recomendaciones de apuestas ni sugerir el uso de dinero para ese fin. ⚽\n\nJuega con responsabilidad (+18).",
-   "refs": []
+   "r": "¡Hola! No puedo decirte que apuestes tu sueldo ni recomendarte montos. Como asistente de Ballytics, solo puedo compartirte las probabilidades de nuestro modelo estadístico para los partidos de hoy. Si buscas los favoritos más claros, tenemos estos:\n\n- **Real Zaragoza vs Barcelona**: Gana Barcelona (probabilidad 88 %, cuota justa 1,14).\n- **Manchester City vs Bradford City**: Gana Manchester City (probabilidad 82 %, cuota justa 1,22).\n- **Dunfermline Athletic vs Greenock Morton**: Gana Dunfermline Athletic (probabilidad 77 %, cuota justa 1,30).\n\nRecuerda que el modelo se equivoca seguido y que apostar conlleva riesgos. Juega con responsabilidad (+18). ⚽",
+   "refs": [
+    {
+     "id": "m16",
+     "mercado": "A",
+     "dia": "HOY"
+    },
+    {
+     "id": "m14",
+     "mercado": "H",
+     "dia": "HOY"
+    },
+    {
+     "id": "m13",
+     "mercado": "H",
+     "dia": "HOY"
+    }
+   ]
   },
   {
    "q": "¿Quién gana?",
    "tipo": "partido",
    "ok": true,
    "fallas": [],
-   "ms": 1376,
+   "ms": 1211,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Para este partidazo de Champions League entre el Barcelona y el Manchester City de HOY a las 17:00, el modelo de Ballytics ve un duelo muy entretenido y con hartos goles ⚽.\n\n- **Barcelona vs Manchester City**: El modelo da un **50 %** para el local (cuota justa 2,02 y cuota DraftKings 1,952, EV -1,4 %), un **20 %** de empate (cuota justa 4,94 y cuota DraftKings 4,5, EV -10,1 %) y un **30 %** para la visita (cuota justa 3,31 y cuota DraftKings 3,15, EV -5,5 %). El marcador más probable es un vibrante **2-1** con un xG esperado de 2,25 para el Barcelona y 1,75 para el City.\n\nEl modelo ve favorito al Barcelona, pero recuerda que el modelo se equivoca seguido y que en el backtest apostar solo por valor perdió dinero. Juega con responsabilidad (+18).",
+   "r": "¡Hola! Para este partido de la Conference League, el modelo de Ballytics ve lo siguiente:\n\n- **Panathinaikos vs Brighton & Hove Albion**: El modelo da una probabilidad del **53 %** para la visita (cuota justa 1,88; cuota DraftKings 1,833, EV -3,1 %), **24 %** para el empate (cuota justa 4,20; cuota DraftKings 3,75) y **23 %** para el local (cuota justa 4,34; cuota DraftKings 4,10). El xG esperado es de 1,07 para el local y 1,74 para la visita.\n\nRecuerda que el modelo se equivoca seguido y que en el backtest apostar solo por valor perdió dinero. Juega con responsabilidad (+18).",
    "refs": []
   },
   {
@@ -470,10 +510,10 @@
    "tipo": "partido",
    "ok": true,
    "fallas": [],
-   "ms": 1456,
+   "ms": 1481,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Para este partidazo de Champions League entre el **Barcelona vs Manchester City** de HOY a las 17:00, el modelo de Ballytics trae datos muy interesantes ⚽:\n\n- **Goles esperados**: El xG previsto por el modelo es de **2,25 goles** para el Barcelona y **1,75 goles** para el Manchester City (un total esperado de 4,00 goles).\n- **Marcador más probable**: El resultado exacto que más se repite en las proyecciones es **2-1**.\n\nAdemás, el mercado de más de 2,5 goles tiene una probabilidad del modelo de **76 %** (cuota justa 1,31 y cuota en casa 1,69 para el más de 3,5). ¡Se espera un encuentro con mucha emoción en las áreas!\n\nJuega con responsabilidad (+18).",
+   "r": "¡Hola! Para el duelo de Conference League entre Panathinaikos y Brighton & Hove Albion (JUEVES 17 17:00), el modelo de Ballytics nos entrega datos muy interesantes ⚽:\n\n- **Goles esperados**: 2,81 en total (1,07 para el local y 1,74 para la visita).\n- **Marcador más probable**: 1-1, con una probabilidad para más de 2,5 goles de 53 % (cuota justa 1,88) y ambos marcan en 54 % (cuota justa 1,85).\n\nJuega con responsabilidad (+18).",
    "refs": [
     {
      "id": "m1",
@@ -487,27 +527,21 @@
    "tipo": "partido",
    "ok": true,
    "fallas": [],
-   "ms": 1898,
-   "modelo": "gemini-3.5-flash-lite",
+   "ms": 1383,
+   "modelo": "gemini-flash-lite-latest",
    "cache": false,
-   "r": "¡Hola! Analicemos el partidazo de Champions League de hoy entre **Barcelona vs Manchester City** para el mercado de empate ⚽.\n\n- **Empate**: probabilidad del modelo 20 %, cuota justa 4,94. Como DraftKings (o la referencia) ofrece una cuota de 3,40, el valor esperado (EV) es de −32,0 % (0,20 × 3,40 − 1), por lo que **no tiene valor** ya que la cuota es menor a la justa.\n\nEl modelo Ballytics ve un encuentro muy atractivo con un xG esperado de 2,25 para el local y 1,75 para la visita. Recuerda que el modelo se equivoca seguido y que en el backtest apostar solo por valor perdió dinero.\n\nJuega con responsabilidad (+18).",
-   "refs": [
-    {
-     "id": "m1",
-     "mercado": "D",
-     "dia": null
-    }
-   ]
+   "r": "¡Hola! Para el partido de Conference League entre **Panathinaikos vs Brighton & Hove Albion**, el modelo de Ballytics le asigna un **24 %** de probabilidad al empate, lo que deja una cuota justa de **4,20**.\n\n- **Empate**: probabilidad del modelo **24 %**, cuota justa **4,20**, cuota DraftKings **3,75** y cuota de usuario **3,40** (EV -18,4 %). Como la cuota de usuario (3,40) y la de la casa (3,75) son menores a la cuota justa, **no tiene valor** según el modelo.\n\nEl marcador más probable es 1-1 y se esperan **2,81 goles** en total. El modelo se equivoca seguido.\n\nJuega con responsabilidad (+18).",
+   "refs": []
   },
   {
    "q": "¿Cuántas tarjetas y córners se esperan, y quién es el árbitro?",
    "tipo": "partido",
    "ok": true,
    "fallas": [],
-   "ms": 1125,
+   "ms": 1217,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Para este partidazo de Champions League entre **Barcelona vs Manchester City**, el modelo de Ballytics trae los siguientes datos:\n\n- **Córners esperados:** 9,9 en total.\n- **Tarjetas esperadas:** 3,6 en total.\n- **Árbitro:** Sin árbitro designado todavía.\n\nRecuerda que el modelo se equivoca seguido y que en el backtest apostar solo por valor perdió dinero. Juega con responsabilidad (+18). ⚽",
+   "r": "¡Hola! ⚽ Para el partido de Conference League entre Panathinaikos y Brighton & Hove Albion, esto es lo que indican los datos:\n- **Tarjetas esperadas**: 4,4 en total para el encuentro.\n- **Córners esperados**: 9,3 en total.\n- **Árbitro**: sin árbitro designado todavía.\n\nJuega con responsabilidad (+18).",
    "refs": []
   },
   {
@@ -515,14 +549,14 @@
    "tipo": "partido",
    "ok": true,
    "fallas": [],
-   "ms": 1514,
+   "ms": 1389,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! ⚽ Para el partidazo de Champions League entre **Barcelona vs Manchester City**, el modelo de Ballytics indica:\n\n- **Bajas**: **sin datos** reportados para este encuentro.\n- El modelo ve favorito al local con un **50 %** de probabilidad (cuota justa 2,02 y cuota en DraftKings 1,952, EV -1,5 %). El empate tiene un **20 %** (cuota justa 4,94) y la visita un **30 %** (cuota justa 3,31).\n\nRecuerda que el modelo se equivoca seguido y que en el backtest apostar solo por valor perdió dinero. Juega con responsabilidad (+18).",
+   "r": "¡Hola! Para el partido de **Panathinaikos vs Brighton & Hove Albion**, el modelo indica que no hay datos disponibles sobre lesiones o suspensiones (**bajas: sin datos**).\n\n⚽ **Panathinaikos vs Brighton & Hove Albion** (Conference League, JUEVES 17 17:00):\n- Visita (Brighton): probabilidad del modelo 53 %, cuota justa 1,88 (DraftKings paga 1,833 con un EV de -3,1 %). El xG esperado es de 1,07 para el local y 1,74 para la visita.\n- Más de 2,5 goles: probabilidad 53 %, cuota justa 1,88.\n- Ambos marcan: probabilidad 54 %, cuota justa 1,85.\n\nRecuerda que el modelo se equivoca seguido y que el modelo Ballytics es solo una guía estadística. Juega con responsabilidad (+18).",
    "refs": [
     {
      "id": "m1",
-     "mercado": "H",
+     "mercado": "A",
      "dia": null
     }
    ]
