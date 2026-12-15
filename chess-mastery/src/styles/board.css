@@ -1,0 +1,60 @@
+.board-wrap { width: 100%; max-width: 620px; margin: 0 auto; user-select: none; -webkit-user-select: none; touch-action: none; }
+.board { position: relative; width: 100%; aspect-ratio: 1; border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); cursor: pointer; }
+.theme-grafito { --sq-light: #e3dccf; --sq-dark: #7d8797; --coord-l: #7d8797; --coord-d: #e3dccf; }
+.theme-bosque { --sq-light: #eeeed2; --sq-dark: #769656; --coord-l: #769656; --coord-d: #eeeed2; }
+.theme-arena { --sq-light: #f0d9b5; --sq-dark: #b58863; --coord-l: #b58863; --coord-d: #f0d9b5; }
+.theme-oceano { --sq-light: #dee3e6; --sq-dark: #6f8fae; --coord-l: #6f8fae; --coord-d: #dee3e6; }
+.sq { position: absolute; width: 12.5%; height: 12.5%; }
+.sq.light { background: var(--sq-light); }
+.sq.dark { background: var(--sq-dark); }
+.sq.last::after { content: ''; position: absolute; inset: 0; background: rgba(230, 190, 60, .38); }
+.sq.selected::after { content: ''; position: absolute; inset: 0; background: rgba(230, 169, 74, .55); }
+.sq.check::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255, 40, 40, .85) 0%, rgba(255, 40, 40, .35) 45%, transparent 70%); }
+.sq.user-mark { box-shadow: inset 0 0 0 4px rgba(76, 195, 138, .9); }
+.coord { position: absolute; font-size: clamp(8px, 1.6vw, 11px); font-weight: 700; pointer-events: none; z-index: 2; }
+.coord.rank { top: 2px; left: 3px; }
+.coord.file { bottom: 1px; right: 4px; }
+.sq.light .coord { color: var(--coord-l); }
+.sq.dark .coord { color: var(--coord-d); }
+.piece { position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%; pointer-events: none; z-index: 5; will-change: transform; }
+.animate .piece { transition: transform .22s var(--ease); }
+.piece.dragging { transform-origin: center; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35)); scale: 1.12; }
+.dot { position: absolute; left: 50%; top: 50%; width: 28%; height: 28%; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(20, 20, 30, .28); z-index: 6; pointer-events: none; }
+.dot.capture { width: 88%; height: 88%; background: transparent; border: 5px solid rgba(20, 20, 30, .28); }
+.mark { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.mark-label { position: absolute; right: 3px; top: 1px; font-size: clamp(9px, 1.8vw, 13px); font-weight: 800; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
+.mark-attack { background: var(--m-attack); }
+.mark-defend { background: var(--m-defend); }
+.mark-hanging { background: var(--m-hanging); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .6); }
+.mark-escape { background: radial-gradient(circle, var(--m-escape) 0 32%, transparent 34%); }
+.mark-blocked { background: repeating-linear-gradient(45deg, var(--m-blocked) 0 6px, transparent 6px 12px); }
+.mark-controlled { background: var(--m-controlled); }
+.mark-controlled::after { content: '✕'; position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255,255,255,.9); font-size: clamp(14px, 3.5vw, 28px); font-weight: 900; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.mark-escape::after { content: ''; }
+.mark-hint { background: var(--m-hint); }
+.mark-select { box-shadow: inset 0 0 0 5px var(--m-select); background: rgba(230, 169, 74, .25); }
+.mark-good { background: var(--m-good); }
+.mark-good::after { content: '✓'; position: absolute; left: 4px; bottom: 0; color: #fff; font-weight: 900; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.mark-bad { background: var(--m-bad); }
+.mark-bad::after { content: '✗'; position: absolute; left: 4px; bottom: 0; color: #fff; font-weight: 900; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.mark-focus { box-shadow: inset 0 0 0 4px var(--m-focus); }
+.mark-target { box-shadow: inset 0 0 0 4px var(--m-target); background: color-mix(in srgb, var(--m-target) 40%, transparent); }
+.mark-ctrl-w { background: var(--ctrl-w); }
+.mark-ctrl-b { background: var(--ctrl-b); }
+.mark-ctrl-both { background: linear-gradient(135deg, var(--ctrl-w) 50%, var(--ctrl-b) 50%); }
+[data-palette='daltonico'] .mark-hanging::after { content: '!'; position: absolute; left: 4px; top: 0; color: #fff; font-weight: 900; font-size: 1.1em; text-shadow: 0 1px 3px #000; }
+[data-palette='daltonico'] .mark-attack::after { content: '⚔'; position: absolute; left: 3px; bottom: 0; color: #fff; font-size: .8em; text-shadow: 0 1px 3px #000; }
+[data-palette='daltonico'] .mark-ctrl-w::after { content: '▪'; position: absolute; left: 3px; top: 0; color: #fff; }
+[data-palette='daltonico'] .mark-ctrl-b::after { content: '•'; position: absolute; right: 4px; bottom: 0; color: #fff; }
+.arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 8; }
+.arrow { stroke-width: 15; stroke-linecap: round; opacity: .9; }
+.arrow-main { stroke: var(--a-main); } .ah-main { fill: var(--a-main); }
+.arrow-alt { stroke: var(--a-alt); } .ah-alt { fill: var(--a-alt); }
+.arrow-threat { stroke: var(--a-threat); stroke-dasharray: 26 12; } .ah-threat { fill: var(--a-threat); }
+.arrow-good { stroke: var(--a-good); } .ah-good { fill: var(--a-good); }
+.arrow-bad { stroke: var(--a-bad); } .ah-bad { fill: var(--a-bad); }
+.arrow-user { stroke: var(--a-user); } .ah-user { fill: var(--a-user); }
+.promo { position: absolute; inset: 0; z-index: 30; background: rgba(10, 12, 18, .72); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.promo button { width: 18%; aspect-ratio: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+.promo button img { width: 100%; }
+.promo-cancel { width: 9% !important; font-size: 1.2rem; }
