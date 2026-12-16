@@ -101,6 +101,13 @@ button { font: inherit; color: inherit; }
 .grid.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .grid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Columnas que se apilan en pantallas pequeñas */
+.grid.split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.grid.split.wide-left { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+.grid.split.side-list { grid-template-columns: minmax(180px, 260px) minmax(0, 1fr); }
+.grid > * { min-width: 0; }
+/* Contenedores de una columna declarados en línea: que el contenido largo (código) no los ensanche */
+[style*="display: grid"] { grid-template-columns: minmax(0, 1fr); }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .spread { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .muted { color: var(--muted); }
@@ -144,7 +151,8 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: upp
 .rich li { margin: 4px 0; }
 .rich code { background: var(--surface-2); border: 1px solid var(--border); padding: 1px 6px; border-radius: 6px; font-size: 0.9em; }
 .rich pre { background: var(--code-bg); color: #d7e1f5; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; overflow-x: auto; font-size: 13.5px; line-height: 1.55; }
-.rich pre code { background: none; border: 0; padding: 0; color: inherit; }
+.rich { overflow-wrap: anywhere; }
+.rich pre code { overflow-wrap: normal; background: none; border: 0; padding: 0; color: inherit; }
 .term-link { border: 0; background: none; padding: 0; color: var(--accent-2); border-bottom: 1px dashed var(--accent-2); cursor: help; font: inherit; }
 
 /* ---------- Lesson ---------- */
@@ -185,7 +193,7 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: upp
 .term-sim-badge { background: #1e293b; color: #fbbf24; border-radius: 6px; padding: 1px 8px; font-size: 11px; }
 
 /* ---------- Code editor ---------- */
-.editor-wrap { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #282c34; }
+.editor-wrap { min-width: 0; max-width: 100%; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #282c34; }
 .editor-wrap .cm-editor { min-height: 180px; max-height: 520px; font-size: 14px; }
 .console { background: #070b14; color: #d7e1f5; border-radius: 10px; padding: 12px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; white-space: pre-wrap; min-height: 48px; max-height: 260px; overflow: auto; border: 1px solid var(--border); }
 .test-row { display: flex; gap: 8px; font-size: 13.5px; padding: 4px 0; }
@@ -244,7 +252,8 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: upp
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
   .grid.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lesson-layout { grid-template-columns: 1fr; }
+  .lesson-layout { grid-template-columns: minmax(0, 1fr); }
+  .lesson-layout > * { min-width: 0; }
   .toc { position: static; display: none; }
 }
 @media (max-width: 860px) {
@@ -254,7 +263,8 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: upp
   .menu-btn { display: inline-flex; }
   .content { padding: 18px 14px 90px; }
   .topbar { padding: 10px 14px; }
-  .grid.c2, .grid.c3, .grid.c4 { grid-template-columns: 1fr; }
+  .grid.c2, .grid.c3, .grid.c4, .grid.split, .grid.split.wide-left, .grid.split.side-list { grid-template-columns: minmax(0, 1fr); }
+  .side-list > nav { max-height: 220px !important; }
   h1 { font-size: 24px; }
   .hero { padding: 22px; }
   .hide-mobile { display: none !important; }

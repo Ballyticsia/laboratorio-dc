@@ -19,7 +19,7 @@ export function TerminalPage() {
     <Layout title="Terminal interactiva" wide>
       <h1>Terminal interactiva</h1>
       <p className="lead">Una shell tipo Bash <strong>simulada</strong> sobre un sistema de archivos en memoria. Nada de lo que escribas aquí se ejecuta en tu computador: puedes equivocarte sin miedo.</p>
-      <div className="grid" style={{ gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)' }}>
+      <div className="grid split">
         <TerminalView height={460} />
         <div className="card flat">
           <strong>Para empezar</strong>
@@ -59,7 +59,7 @@ export function EditorPage() {
     <Layout title="Editor de código" wide>
       <h1>Editor de código</h1>
       <p className="lead">Python real (CPython compilado a WebAssembly con Pyodide) ejecutándose en un <em>Web Worker</em> aislado. Tu código se guarda automáticamente en este navegador.</p>
-      <div className="grid" style={{ gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)' }}>
+      <div className="grid split">
         <div className="card"><CodeRunner storageKey="editor-libre" starter={EDITOR_STARTER} showStdinEditor stdin={['Ana']} /></div>
         <div className="card flat small">
           <strong>Aislamiento aplicado</strong>

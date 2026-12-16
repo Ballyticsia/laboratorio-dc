@@ -37,6 +37,19 @@ def _crear_labdb():
     m.consultar = consultar
     return m
 
+# Segunda capa de aislamiento: el código del estudiante no puede importar los puentes hacia JavaScript.
+# (La primera capa está en el lado JS: las API de red del worker se eliminan.)
+_BLOQUEADOS = {"js", "pyodide_js", "pyodide", "_pyodide", "micropip", "_labdb_js", "pyodide_http"}
+_import_real = builtins.__import__
+
+def _import_seguro(name, globals=None, locals=None, fromlist=(), level=0):
+    if level == 0 and name.split(".")[0] in _BLOQUEADOS:
+        raise ImportError(f"El módulo '{name}' no está disponible: tu código se ejecuta aislado del navegador y de la red.")
+    return _import_real(name, globals, locals, fromlist, level)
+
+_builtins_estudiante = dict(builtins.__dict__)
+_builtins_estudiante["__import__"] = _import_seguro
+
 def _ejecutar_codigo(codigo, entradas, usar_db):
     salida = io.StringIO()
     cola = list(entradas)
@@ -48,7 +61,7 @@ def _ejecutar_codigo(codigo, entradas, usar_db):
         if prompt:
             salida.write(prompt + valor + "\n")
         return valor
-    ns = {"__name__": "__main__", "__file__": _RUTA, "input": _input}
+    ns = {"__name__": "__main__", "__file__": _RUTA, "input": _input, "__builtins__": _builtins_estudiante}
     if usar_db:
         _labdb_js_reset()
         sys.modules["labdb"] = _crear_labdb()
@@ -137,7 +150,12 @@ async function init() {
   (py.globals as any).set('_labdb_js_reset', () => resetDb());
   await py.runPythonAsync(HARNESS);
   // Cerrar las salidas de red del worker una vez cargado todo.
-  for (const k of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'importScripts']) {
+  // Se recorre toda la cadena de prototipos (WorkerGlobalScope, EventTarget…) para que no queden copias accesibles.
+  const BLOCK = ['fetch', 'XMLHttpRequest', 'WebSocket', 'WebSocketStream', 'WebTransport', 'EventSource', 'importScripts', 'Request', 'Worker', 'SharedWorker', 'BroadcastChannel', 'caches', 'indexedDB'];
+  for (const k of BLOCK) {
+    for (let o: any = self; o; o = Object.getPrototypeOf(o)) {
+      if (Object.prototype.hasOwnProperty.call(o, k)) { try { delete o[k]; } catch { /* no configurable */ } }
+    }
     try { Object.defineProperty(self, k, { value: undefined, configurable: false, writable: false }); } catch { /* ignorar */ }
   }
   self.postMessage({ type: 'ready', version: py.version });
@@ -154,7 +172,7 @@ self.onmessage = async (ev: MessageEvent) => {
   await ready;
   try {
     const correr = py!.globals.get('_correr');
-    const res = correr(String(msg.code), py!.toPy(msg.stdin ?? []), msg.tests ?? null, !!msg.useDb);
+    const res = correr(String(msg.code), py!.toPy(msg.stdin ?? []), typeof msg.tests === "string" ? msg.tests : undefined, !!msg.useDb);
     const js = res.toJs({ dict_converter: Object.fromEntries });
     res.destroy();
     correr.destroy();

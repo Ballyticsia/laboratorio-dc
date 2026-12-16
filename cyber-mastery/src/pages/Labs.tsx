@@ -180,7 +180,7 @@ function Mission4({ m }: { m: Mission }) {
     if (INCIDENT_QUESTIONS.every((x) => next[x.id])) complete(m);
   };
   return (
-    <div className="grid" style={{ gridTemplateColumns: 'minmax(0, 1.3fr) minmax(0, 1fr)' }}>
+    <div className="grid split wide-left">
       <div className="card">
         <h2 style={{ marginTop: 0 }}>Registros (sintéticos)</h2>
         <p className="small muted">Datos inventados para el laboratorio. Las IP 203.0.113.x y 198.51.100.x están reservadas para documentación (RFC 5737) y no pertenecen a nadie.</p>

@@ -51,7 +51,7 @@ export function GlossaryPage() {
       <h1>Glosario interactivo</h1>
       <p className="lead">{GLOSSARY.length} términos, cada uno con definición simple y profesional, analogía, ejemplo, relación con seguridad y referencias oficiales cuando existen. En las lecciones, los términos subrayados abren su ficha.</p>
       <input type="search" placeholder="Buscar término…" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: '100%', maxWidth: 420, marginBottom: 14 }} aria-label="Buscar en el glosario" />
-      <div className="grid" style={{ gridTemplateColumns: 'minmax(180px, 260px) minmax(0, 1fr)' }}>
+      <div className="grid split side-list">
         <nav className="card flat" style={{ maxHeight: 600, overflow: 'auto', padding: 8 }}>
           {list.map((g) => <a key={g.id} href={`#/glosario?t=${g.id}`} className="nav" style={{ display: 'block', padding: '4px 8px', fontWeight: current?.id === g.id ? 700 : 400 }}>{g.term}</a>)}
           {!list.length && <div className="small faint">Sin resultados.</div>}

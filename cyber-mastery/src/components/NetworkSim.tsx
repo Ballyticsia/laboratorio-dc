@@ -53,7 +53,7 @@ export function NetworkSim({ initial, onResults }: { initial?: Topology; onResul
   const ipWarn = useMemo(() => (ip: string) => (ip && parseIp(ip) === null ? 'IP no válida' : ''), []);
 
   return (
-    <div className="grid" style={{ gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)' }}>
+    <div className="grid split wide-left">
       <div>
         <svg className="netsvg" viewBox="0 0 720 440" onPointerMove={svgMove} onPointerUp={() => setDrag(null)} onPointerLeave={() => setDrag(null)} role="img" aria-label="Topología de red del laboratorio">
           {topo.links.map((l, i) => {
