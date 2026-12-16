@@ -4185,9 +4185,9 @@
      "prob": 0.7691,
      "cuota": 1.27,
      "cierre": 1.27,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 1,
+     "ag": 0
     },
     {
      "id": "401900851",
@@ -4200,9 +4200,9 @@
      "prob": 0.6762,
      "cuota": 1.426,
      "cierre": 1.426,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 1,
+     "ag": 6
     },
     {
      "id": "401900854",
@@ -4215,9 +4215,9 @@
      "prob": 0.6553,
      "cuota": 1.465,
      "cierre": 1.465,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 3,
+     "ag": 1
     },
     {
      "id": "401889241",
@@ -4247,9 +4247,9 @@
      "prob": 0.4162,
      "cuota": 2.95,
      "cierre": 2.95,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "P",
+     "hg": 1,
+     "ag": 1,
      "mercado": 0.3082,
      "ev": 0.2278
     },
@@ -4264,11 +4264,113 @@
      "prob": 0.3719,
      "cuota": 3.3,
      "cierre": 3.3,
+     "res": "G",
+     "hg": 2,
+     "ag": 1,
+     "mercado": 0.2843,
+     "ev": 0.2273
+    }
+   ]
+  },
+  "2026-12-16": {
+   "fijado": "2026-12-16T05:57Z",
+   "tarde": true,
+   "picks": [
+    {
+     "id": "401925387",
+     "liga": "india",
+     "kickoff": "2026-12-16T11:30Z",
+     "home": "Chennaiyin FC",
+     "away": "Inter Kashi",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.8468,
+     "cuota": 1.143,
+     "cierre": 1.143,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401900852",
+     "liga": "arabia",
+     "kickoff": "2026-12-16T16:00Z",
+     "home": "Al Fayha",
+     "away": "Al Nassr",
+     "est": "seguro",
+     "lado": "A",
+     "prob": 0.7459,
+     "cuota": 1.294,
+     "cierre": 1.294,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401901986",
+     "liga": "sudafrica",
+     "kickoff": "2026-12-16T13:30Z",
+     "home": "Richards Bay FC",
+     "away": "Orlando Pirates",
+     "est": "seguro",
+     "lado": "A",
+     "prob": 0.665,
+     "cuota": 1.435,
+     "cierre": 1.435,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401896749",
+     "liga": "grecia",
+     "kickoff": "2026-12-16T17:00Z",
+     "home": "Atromitos",
+     "away": "AEK Athens",
+     "est": "valor",
+     "lado": "D",
+     "prob": 0.2923,
+     "cuota": 4.5,
+     "cierre": 4.5,
      "res": null,
      "hg": null,
      "ag": null,
-     "mercado": 0.2843,
-     "ev": 0.2273
+     "mercado": 0.2002,
+     "ev": 0.3154
+    },
+    {
+     "id": "401925386",
+     "liga": "india",
+     "kickoff": "2026-12-16T14:00Z",
+     "home": "Odisha FC",
+     "away": "Sporting Club Delhi",
+     "est": "valor",
+     "lado": "A",
+     "prob": 0.4456,
+     "cuota": 2.6,
+     "cierre": 2.6,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.3503,
+     "ev": 0.1586
+    },
+    {
+     "id": "401877526",
+     "liga": "japon",
+     "kickoff": "2026-12-16T10:00Z",
+     "home": "Gamba Osaka",
+     "away": "Kashiwa Reysol",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.295,
+     "cuota": 3.75,
+     "cierre": 3.75,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.2475,
+     "ev": 0.1062
     }
    ]
   }
@@ -4281,5 +4383,5 @@
   "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
   "cambios": []
  },
- "actualizado": "2026-12-15T11:27Z"
+ "actualizado": "2026-12-16T05:57Z"
 }
