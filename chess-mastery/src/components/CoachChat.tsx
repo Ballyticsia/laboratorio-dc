@@ -30,7 +30,7 @@ export default function CoachChat({ fen, me, history, lastFen, lastSan, lessonGo
   const logRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { aiAvailable().then(setAi); }, []);
-  useEffect(() => { logRef.current?.scrollTo({ top: 1e6, behavior: 'smooth' }); }, [lines]);
+  useEffect(() => { logRef.current?.scrollTo?.({ top: 1e6, behavior: 'smooth' }); }, [lines]);
 
   const useAi = ai && p.settings.aiTutor;
 

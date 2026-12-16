@@ -20,6 +20,8 @@ export type ComputedAnswer = string;
 export interface MoveExercise {
   type: 'move';
   fen: string;
+  /** Orientación del tablero (por defecto, el bando que mueve). */
+  orientation?: 'w' | 'b';
   prompt: string;
   /** Jugadas aceptadas (SAN). La primera es la principal. */
   solutions: string[];
@@ -59,6 +61,7 @@ export interface SquaresExercise {
 export interface ChoiceExercise {
   type: 'choice';
   fen?: string;
+  orientation?: 'w' | 'b';
   prompt: string;
   options: { text: string; correct: boolean; why: string }[];
   hints?: string[];
@@ -70,6 +73,7 @@ export interface ChoiceExercise {
 export interface GoalExercise {
   type: 'goal';
   fen: string;
+  orientation?: 'w' | 'b';
   prompt: string;
   goal: 'mate' | 'promote' | 'win-material' | 'hold-draw' | 'develop' | 'survive';
   /** Número máximo de jugadas propias para cumplir el objetivo. */

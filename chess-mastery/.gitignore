@@ -3,3 +3,5 @@ dist/
 public/stockfish/
 *.local
 .env
+.exercises.json
+tsconfig.tsbuildinfo

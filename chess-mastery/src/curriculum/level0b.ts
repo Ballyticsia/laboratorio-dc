@@ -50,7 +50,7 @@ export const LEVEL0B = [
     assessment: [
       { type: 'choice', fen: STALE_POS, prompt: 'Juegan las negras. ¿Qué situación hay?', options: [{ text: 'Rey ahogado: tablas', correct: true, why: 'El rey no está atacado pero g8, g7 y h7 están controladas: no hay jugadas legales.' }, { text: 'Jaque mate', correct: false, why: 'Para que sea mate el rey debe estar atacado, y h8 no lo está.' }, { text: 'Las negras pueden mover', correct: false, why: 'Revisa g8 (dama), g7 y h7 (dama y rey blanco).' }] },
       { type: 'choice', fen: CHECK_POS, prompt: 'Juegan las negras. ¿Qué situación hay?', options: [{ text: 'Jaque', correct: true, why: 'La torre ataca al rey, pero el rey puede ir a d7, d8, f7 o f8.' }, { text: 'Jaque mate', correct: false, why: 'El rey tiene varias casillas libres a los lados.' }, { text: 'Ahogado', correct: false, why: 'El rey está atacado: no puede ser ahogado.' }] },
-      { type: 'move', fen: '7k/8/6K1/8/8/8/8/Q7 w - - 0 1', prompt: 'Da jaque mate en una jugada.', solutions: ['Qa8#'], verify: 'mate', hints: [], explanation: 'La dama ataca por la fila 8 y el rey blanco cubre g7 y h7.' },
+      { type: 'move', fen: '7k/8/6K1/8/8/8/Q7/8 w - - 0 1', prompt: 'Da jaque mate en una jugada.', solutions: ['Qa8#'], verify: 'mate', hints: [], explanation: 'La dama ataca por la fila 8 y el rey blanco cubre g7 y h7.' },
       { type: 'choice', prompt: '¿Cuál NO es una forma válida de salir de un jaque?', options: [{ text: 'Enrocar', correct: true, why: 'Está prohibido enrocar estando en jaque.' }, { text: 'Interponer una pieza', correct: false, why: 'Sí es válida contra torres, alfiles y damas a distancia.' }, { text: 'Capturar la pieza que da jaque', correct: false, why: 'Sí es válida.' }] },
     ],
   }),

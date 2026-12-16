@@ -311,7 +311,7 @@ function ChoiceRunner(props: Props & { ex: ChoiceExercise }) {
   if (!ex.fen) return <div style={{ maxWidth: 680 }}>{body}</div>;
   return (
     <div className="play-area">
-      <Board fen={ex.fen} orientation={turnOf(ex.fen)} movable="none" marks={ex.marks} arrows={ex.arrows} />
+      <Board fen={ex.fen} orientation={ex.orientation ?? turnOf(ex.fen)} movable="none" marks={ex.marks} arrows={ex.arrows} />
       <div className="side-panel">{body}</div>
     </div>
   );

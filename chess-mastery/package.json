@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "server": "node server/tutor-server.mjs",
-    "postinstall": "node scripts/copy-assets.mjs"
+    "postinstall": "node scripts/copy-assets.mjs",
+    "validate:engine": "vite-node scripts/dump-exercises.ts .exercises.json && node scripts/validate-engine.mjs .exercises.json"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",

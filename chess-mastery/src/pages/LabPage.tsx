@@ -215,7 +215,7 @@ export default function LabPage() {
                 {OVERLAYS.map((o) => {
                   const locked = o.min > assist;
                   return (
-                    <label key={o.id} className="row small" style={{ opacity: locked ? 0.45 : 1, gap: 8, alignItems: 'flex-start' }} title={o.help}>
+                    <label key={o.id} className="small" style={{ opacity: locked ? 0.45 : 1, display: 'flex', gap: 8, alignItems: 'flex-start' }} title={o.help}>
                       <input type="checkbox" disabled={locked} checked={on.has(o.id) && !locked} onChange={() => setOn((s) => { const x = new Set(s); if (x.has(o.id)) x.delete(o.id); else x.add(o.id); return x; })} />
                       <span><strong>{o.label}</strong>{locked && ' (sube el nivel de ayuda)'}<br /><span className="faint">{o.help}</span></span>
                     </label>

@@ -10,7 +10,7 @@ import { Link } from '../router';
 /** Desafíos con objetivo concreto contra el motor. */
 export const GOAL_CHALLENGES: (GoalExercise & { id: string; title: string })[] = [
   {
-    id: 'kq-k', title: 'Mate con dama y rey', type: 'goal', fen: '8/8/8/4k3/8/8/8/4K2Q w - - 0 1', goal: 'mate', maxMoves: 12, level: 10, concept: 'mate-dama',
+    id: 'kq-k', title: 'Mate con dama y rey', type: 'goal', fen: '8/8/8/4k3/8/8/8/4K2Q w - - 0 1', goal: 'mate', maxMoves: 16, level: 10, concept: 'mate-dama',
     prompt: 'Da jaque mate con dama y rey.',
     hints: ['Usa la dama para encerrar al rey en un rectángulo cada vez más pequeño, a un salto de caballo de él.', 'Cuando el rey esté en el borde, acerca tu rey: la dama sola no puede dar mate.', 'Cuidado con el ahogado: deja siempre al menos una casilla libre al rey rival hasta el golpe final.'],
     explanation: 'Técnica: la dama reduce la caja, el rey se acerca y el mate llega en el borde.',
@@ -28,9 +28,9 @@ export const GOAL_CHALLENGES: (GoalExercise & { id: string; title: string })[] =
     explanation: 'Las torres se turnan para cortar filas hasta llegar al borde.',
   },
   {
-    id: 'promocion', title: 'Corona el peón', type: 'goal', fen: '8/8/8/4k3/8/8/4P3/4K3 w - - 0 1', goal: 'promote', maxMoves: 14, level: 10, concept: 'fin-oposicion',
+    id: 'promocion', title: 'Corona el peón', type: 'goal', fen: '8/8/4k3/8/4K3/8/4P3/8 w - - 0 1', goal: 'promote', maxMoves: 20, level: 10, concept: 'fin-oposicion',
     prompt: 'Lleva el peón a coronar contra la mejor defensa.',
-    hints: ['El rey debe ir DELANTE del peón, no detrás.', 'Busca la oposición: reyes enfrentados con una casilla en medio y que le toque mover al rival.', 'Con el rey en la sexta fila delante del peón, la coronación es segura.'],
+    hints: ['Ahora los reyes están en oposición y te toca a ti: una jugada de peón cede el turno al rival.', 'El rey debe ir DELANTE del peón, no detrás.', 'Con el rey en la sexta fila delante del peón, la coronación es segura.'],
     explanation: 'Rey delante del peón y oposición: así se ganan los finales de rey y peón.',
   },
   {

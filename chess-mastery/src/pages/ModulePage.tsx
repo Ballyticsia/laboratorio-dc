@@ -26,7 +26,7 @@ const META: Record<PageModule, { title: string; intro: string; modules: ModuleId
   medio: {
     title: 'Medio juego', modules: ['estrategia', 'avanzado'],
     intro: 'El medio juego combina plan y cálculo: ataque al rey, juego en el flanco, coordinación de piezas y transición al final.',
-    topics: ['Ataque al rey enroscado', 'Coordinación de piezas', 'Juego de minorías', 'Rupturas de peones', 'Transición al final'],
+    topics: ['Ataque al rey enrocado', 'Coordinación de piezas', 'Juego de minorías', 'Rupturas de peones', 'Transición al final'],
   },
   finales: {
     title: 'Finales', modules: ['finales'],

@@ -2,6 +2,9 @@ import type { Lesson, ModuleId } from './types';
 import { LEVEL0 } from './level0';
 import { LEVEL0B } from './level0b';
 import { LEVEL1 } from './level1';
+import { LEVEL2, LEVEL3 } from './level2';
+import { LEVEL4, LEVEL5, LEVEL6, LEVEL7 } from './level4';
+import { OPENINGS } from './openings';
 
 export interface LevelMeta { level: number; title: string; module: ModuleId; goal: string }
 
@@ -16,7 +19,7 @@ export const LEVELS: LevelMeta[] = [
   { level: 7, module: 'avanzado', title: 'Pensamiento avanzado', goal: 'Cálculo, evaluación y decisiones bajo presión.' },
 ];
 
-export const LESSONS: Lesson[] = [...LEVEL0, ...LEVEL0B, ...LEVEL1].sort((a, b) => a.level - b.level);
+export const LESSONS: Lesson[] = [...LEVEL0, ...LEVEL0B, ...LEVEL1, ...LEVEL2, ...LEVEL3, ...LEVEL4, ...LEVEL5, ...LEVEL6, ...LEVEL7].sort((a, b) => a.level - b.level);
 
 export const lessonsById: Record<string, Lesson> = Object.fromEntries(LESSONS.map((l) => [l.id, l]));
 
@@ -31,11 +34,31 @@ export function nextLesson(id: string): Lesson | undefined {
 /** Nombre legible de cada concepto (para el panel de progreso y el historial de errores). */
 export const CONCEPT_NAMES: Record<string, string> = {
   ...Object.fromEntries(LESSONS.map((l) => [l.concept, l.title])),
+  'pensar-amenazas': 'Atender las amenazas del rival',
+  'fin-conversion': 'Técnica de finales y conversión de la ventaja',
+  'mate-torre': 'Mate con torre y rey',
+  'mate-escalera': 'Mate de la escalera',
+  'vis-coordenadas': 'Visualización: coordenadas',
+  'vis-caballo': 'Visualización: rutas del caballo',
+  'vis-memoria': 'Visualización: memoria de posiciones',
+  'vis-calculo': 'Visualización: seguir jugadas a ciegas',
+  'desafio': 'Desafíos',
+  ...Object.fromEntries(OPENINGS.map((o) => [`ape-${o.id}`, `Apertura: ${o.name}`])),
+};
+
+/** Conceptos sin lección propia que se repasan en la lección más cercana. */
+const CONCEPT_ALIAS: Record<string, string> = {
+  'pensar-amenazas': 'pensar-intenciones',
+  'fin-conversion': 'fin-oposicion',
+  'mate-torre': 'mate-dama',
+  'mate-escalera': 'mate-escape',
 };
 export const conceptName = (id: string) => CONCEPT_NAMES[id] ?? id;
 
 /** Lección que enseña un concepto dado (para recomendar repasos). */
 export function lessonForConcept(concept: string): Lesson | undefined {
+  if (CONCEPT_ALIAS[concept]) concept = CONCEPT_ALIAS[concept];
+  if (concept.startsWith('ape-') && !LESSONS.some((l) => l.concept === concept)) concept = 'ape-principios';
   return LESSONS.find((l) => l.concept === concept) ?? LESSONS.find((l) => l.steps.some((s) =>
     (s.kind === 'exercise' && s.exercise.concept === concept) || (s.kind === 'assessment' && s.exercises.some((e) => e.concept === concept))));
 }
