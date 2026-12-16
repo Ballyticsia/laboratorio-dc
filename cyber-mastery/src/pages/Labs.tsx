@@ -87,7 +87,7 @@ export function MissionPage({ id }: { id: string }) {
       <div className="grid c3" style={{ marginTop: 14 }}>
         <div className="card flat"><strong>Objetivos</strong><ol className="small" style={{ paddingLeft: 18, margin: '6px 0 0' }}>{m.objectives.map((o) => <li key={o}>{o}</li>)}</ol></div>
         <div className="card flat"><strong>Material de estudio</strong><ul className="small" style={{ paddingLeft: 18, margin: '6px 0 0' }}>{m.material.map((x) => <li key={x.route}><a href={`#${x.route}`}>{x.label}</a></li>)}</ul></div>
-        <div className="card flat"><strong>Pistas</strong>
+        <div className="card flat"><strong style={{ display: "block" }}>Pistas</strong>
           {m.hints.slice(0, hints).map((h, i) => <div key={i} className="hint small">Pista {i + 1}: {h}</div>)}
           {hints < m.hints.length ? <button type="button" className="btn small ghost" style={{ marginTop: 6 }} onClick={() => setHints(hints + 1)}>Mostrar pista {hints + 1} de {m.hints.length}</button> : <div className="small faint" style={{ marginTop: 6 }}>No hay más pistas. Pregunta al tutor si sigues con dudas.</div>}
         </div>
