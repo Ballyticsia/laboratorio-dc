@@ -1,6 +1,6 @@
 # Estado del proyecto — Cyber Mastery AI
 
-Última actualización: 16 de diciembre de 2026. Versión: MVP funcional (fase 1 de construcción).
+Última actualización: 16 de diciembre de 2026. Versión: MVP funcional + lecciones de bucles y funciones.
 
 Leyenda: ✅ completado y verificado · 🟡 completado con limitaciones · ⏳ pendiente / planificado
 
@@ -13,7 +13,7 @@ Leyenda: ✅ completado y verificado · 🟡 completado con limitaciones · ⏳ 
 | Profesor personal de IA | 🟡 | Chat con contexto (lección, ejercicio, código, errores, terminal). Modo preprogramado verificado; modo IA verificado solo con cliente simulado (ver §4). |
 | Fundamentos de computación (F0) | ✅ | 3 lecciones: computador, binario, archivos y rutas. |
 | Academia Linux (F1) | ✅ | 3 lecciones: terminal, navegación, permisos (con ejercicios de terminal validados). |
-| Academia de programación (F2) | 🟡 | 3 lecciones: variables, condicionales (Python) y SQL. ⏳ Bucles, funciones, Bash, HTML/CSS/JS y C. |
+| Academia de programación (F2) | 🟡 | 5 lecciones: variables, condicionales, bucles, funciones (Python) y SQL. ⏳ Listas y diccionarios a fondo, errores y archivos, Bash, HTML/CSS/JS y C. |
 | Academia de redes (F3) | 🟡 | 2 lecciones: qué es una red, direcciones IP. ⏳ DNS, DHCP, TCP/UDP, HTTP en detalle, etc. |
 | Fundamentos de ciberseguridad (F4) | 🟡 | 1 lección: tríada CIA y riesgo. ⏳ Resto del temario. |
 | Seguridad de aplicaciones web (F5) | 🟡 | 1 lección: inyección SQL (demo vulnerable + corrección con pruebas). ⏳ XSS, CSRF, control de acceso, etc. |
@@ -27,13 +27,13 @@ Leyenda: ✅ completado y verificado · 🟡 completado con limitaciones · ⏳ 
 | Seguridad ofensiva autorizada (F6) | 🟡 | Metodología, verificador de alcance (CIDR), enlaces a Misiones 5 y 6. ⏳ Lecciones de 14 pasos. |
 | Proyectos prácticos | 🟡 | 1 proyecto con pruebas automáticas (analizador de registros SSH). 10 proyectos diseñados, aún sin laboratorio. |
 | Biblioteca de conocimientos | ✅ | Fuentes oficiales por área (GNU, Python, SQLite, MDN, RFC, IANA, OWASP, CWE, CVE, NIST, MITRE). |
-| Glosario interactivo | ✅ | 50 términos: definición simple y profesional, analogía, ejemplo, relación con seguridad, relacionados y referencias. |
+| Glosario interactivo | ✅ | 54 términos: definición simple y profesional, analogía, ejemplo, relación con seguridad, relacionados y referencias. |
 | Mis errores | ✅ | Errores agrupados por concepto con diagnóstico y acceso a refuerzo. |
 | Evaluaciones | ✅ | Diagnóstico (con «No lo sé»), 5 evaluaciones acumulativas, historial. Evaluación práctica en lecciones y misiones. |
 | Mi progreso | ✅ | Nivel, árbol de habilidades, horas activas, meta semanal editable, gráfico de 14 días, logros, exportar/importar/reiniciar. |
 | Fase 8 (avanzado) | ⏳ | Solo temario planificado. |
 
-Contenido actual: 13 lecciones completas de 14 pasos, 105 ejercicios (incluido el banco de refuerzo), 17 habilidades, 7 misiones, 6 CTF, 11 proyectos (1 disponible), 50 términos del glosario, 14 logros.
+Contenido actual: 15 lecciones completas de 14 pasos, 126 ejercicios (17 de programación con pruebas automáticas; incluye el banco de refuerzo), 18 habilidades, 7 misiones, 6 CTF, 11 proyectos (1 disponible), 54 términos del glosario, 14 logros, 13 visualizaciones interactivas.
 
 ## 2. Misiones
 
@@ -49,14 +49,16 @@ Contenido actual: 13 lecciones completas de 14 pasos, 105 ejercicios (incluido e
 
 ## 3. Pruebas ejecutadas (16-12-2026)
 
-- `npm test` → **21 pruebas** de motores y contenido (Vitest) + **7 pruebas** de seguridad del servidor (node:test): todas correctas.
+- `npm test` → **23 pruebas** de motores y contenido (Vitest) + **7 pruebas** de seguridad del servidor (node:test): todas correctas.
+  - Soluciones: cada ejercicio de programación (lecciones, refuerzo y misiones 2 y 5) se ejecuta con el **mismo arnés de Python del navegador** sobre CPython local: la solución de referencia pasa todas sus pruebas y el código inicial falla al menos una. Se comprobó que la prueba detecta un error sembrado a propósito (un límite `<` en vez de `<=`). Requiere `python3`; si no está, esa prueba se omite.
   - Shell: navegación, permisos (/etc/shadow denegado), tuberías, variables, find, comillas.
   - Red: análisis de IP; la red de la Misión 3 falla y, tras corregirla, funciona.
   - Adaptativo: dominio, bloqueo por prerrequisitos, repaso espaciado. Progreso: importación validada (incluido intento con `__proto__`).
   - Contenido: 14 pasos en orden en cada lección, todos los `[[términos]]` existen, ids únicos, respuestas válidas, prerrequisitos existentes, cada CTF resoluble con el material.
   - Servidor: cabeceras de seguridad, 5 variantes de recorrido de rutas bloqueadas, byte nulo, JSON inválido, cuerpo > 64 KB (413), origen ajeno (403), métodos no permitidos, límite de 20 peticiones/minuto, modelo y *fallback* enviados, sin credenciales → 503.
-- `npm run e2e` (Chromium real, servidor real con CSP) → **20/20** en escritorio (1366×860) y móvil (Pixel 7):
-  - 41 rutas cargan sin errores de consola y sin desbordamiento horizontal.
+- `npm run e2e` (Chromium real, servidor real con CSP) → **26/26** en escritorio (1366×860) y móvil (Pixel 7):
+  - 43 rutas cargan sin errores de consola y sin desbordamiento horizontal.
+  - La visualización de bucles avanza paso a paso; la evaluación de bucles se resuelve en el navegador (4/4 pruebas con Pyodide) y queda registrada en el progreso.
   - Misión 1 validada por el estado del sistema de archivos.
   - Python se ejecuta en el navegador; el código del estudiante **no** alcanza `fetch`, `XMLHttpRequest`, `WebSocket`, `importScripts`, el prototipo del ámbito global ni el DOM.
   - Un bucle infinito se detiene a los 6 s.
@@ -65,7 +67,7 @@ Contenido actual: 13 lecciones completas de 14 pasos, 105 ejercicios (incluido e
   - Ninguna petición sale del servidor local.
 - `tsc` estricto sin errores; `vite build` correcto.
 
-Durante las pruebas se detectaron y corrigieron: (1) el código Python podía obtener `fetch` desde el prototipo del ámbito del worker; (2) un `null` de JavaScript rompía la ejecución sin pruebas; (3) el editor y las lecciones desbordaban el ancho en móvil; (4) el servidor cortaba la conexión en vez de responder 413.
+Durante las pruebas se detectaron y corrigieron: (0) la fuente del código mostraba `>=` como `≥` (ligadura), lo que podía llevar a un principiante a escribir un carácter inválido en Python; se desactivaron las ligaduras en todo el código; (1) el código Python podía obtener `fetch` desde el prototipo del ámbito del worker; (2) un `null` de JavaScript rompía la ejecución sin pruebas; (3) el editor y las lecciones desbordaban el ancho en móvil; (4) el servidor cortaba la conexión en vez de responder 413.
 
 ## 4. No verificado / limitaciones conocidas
 
@@ -83,7 +85,7 @@ Durante las pruebas se detectaron y corrigieron: (1) el código Python podía ob
 
 ## 5. Pendiente (siguientes fases)
 
-1. Completar lecciones de F2 (bucles, funciones, listas/diccionarios, Bash, HTML/CSS/JS, C), F3 (DNS, DHCP, TCP/UDP, HTTP), F4 y F5 (XSS, CSRF, control de acceso, sesiones).
+1. Completar lecciones de F2 (listas y diccionarios a fondo, errores y archivos, Bash, HTML/CSS/JS, C), F3 (DNS, DHCP, TCP/UDP, HTTP), F4 y F5 (XSS, CSRF, control de acceso, sesiones).
 2. Lecciones de 14 pasos para F6, F7 y F8.
 3. Laboratorios de los 10 proyectos planificados.
 4. Laboratorios con aplicaciones deliberadamente vulnerables en contenedores locales (aislados, sin exposición a internet, credenciales ficticias y reinicio), si se decide incorporarlos.

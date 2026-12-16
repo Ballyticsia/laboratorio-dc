@@ -271,3 +271,6 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: upp
   .tutor-fab { right: 14px; bottom: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* En código se muestran los caracteres tal como se escriben: sin ligaduras (>= no debe verse como ≥). */
+pre, code, kbd, .mono, .console, .term, .cm-editor, .cm-content, .logline, input.mono, textarea { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }

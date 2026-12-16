@@ -63,6 +63,8 @@ export type WidgetId =
   | 'terminal-anatomy'
   | 'permissions'
   | 'python-variables'
+  | 'loop-tracer'
+  | 'function-machine'
   | 'packet-journey'
   | 'ip-analyzer'
   | 'cia-sorter'

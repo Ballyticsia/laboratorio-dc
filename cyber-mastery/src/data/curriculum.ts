@@ -62,6 +62,7 @@ export const SKILLS: Skill[] = [
   { id: 'py-variables', name: 'Python: variables y tipos', phase: 'f2', prereqs: ['terminal'], description: 'Variables, str/int/float/bool, print e input.' },
   { id: 'py-condicionales', name: 'Python: condicionales', phase: 'f2', prereqs: ['py-variables'], description: 'if, elif, else, comparaciones y operadores lógicos.' },
   { id: 'py-bucles', name: 'Python: bucles', phase: 'f2', prereqs: ['py-condicionales'], description: 'for, while, range y recorridos de listas.' },
+  { id: 'py-funciones', name: 'Python: funciones', phase: 'f2', prereqs: ['py-bucles'], description: 'def, parámetros, return, valores por defecto y alcance de variables.' },
   { id: 'sql-basico', name: 'SQL básico', phase: 'f2', prereqs: ['py-variables'], description: 'Tablas, registros, SELECT y WHERE.' },
   // Fase 3
   { id: 'red-basica', name: 'Qué es una red', phase: 'f3', prereqs: ['hw'], description: 'Dispositivos, cliente/servidor, paquetes, LAN e internet.' },

@@ -15,6 +15,8 @@ export function Widget({ id }: { id: WidgetId }) {
     case 'terminal-anatomy': return <TerminalAnatomy />;
     case 'permissions': return <Permissions />;
     case 'python-variables': return <PythonVariables />;
+    case 'loop-tracer': return <LoopTracer />;
+    case 'function-machine': return <FunctionMachine />;
     case 'packet-journey': return <PacketJourney />;
     case 'ip-analyzer': return <IpAnalyzer />;
     case 'cia-sorter': return <CiaSorter />;
@@ -230,6 +232,123 @@ function PythonVariables() {
       <div className="row" style={{ marginTop: 10 }}>
         <button className="btn small" type="button" disabled={i === 0} onClick={() => setI(i - 1)}>← Anterior</button>
         <button className="btn small primary" type="button" disabled={i === steps.length - 1} onClick={() => setI(i + 1)}>Ejecutar siguiente línea →</button>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Bucle for paso a paso ----------
+const LOOP_CODE = [
+  'registro = ["OK ana", "FALLO root", "OK beto", "FALLO root", "FALLO admin"]',
+  'fallos = 0',
+  'for linea in registro:',
+  '    if linea.startswith("FALLO"):',
+  '        fallos = fallos + 1',
+  'print("Fallos:", fallos)',
+];
+const LOOP_DATA = ['OK ana', 'FALLO root', 'OK beto', 'FALLO root', 'FALLO admin'];
+
+interface LoopStep { line: number; vuelta: number | null; linea: string | null; fallos: number | null; out: string; note: string }
+
+/** Genera la traza de ejecución real del programa de ejemplo, línea por línea. */
+export function loopTrace(): LoopStep[] {
+  const st: LoopStep[] = [];
+  st.push({ line: 0, vuelta: null, linea: null, fallos: null, out: '', note: 'Se crea la lista registro con 5 elementos (5 líneas de un registro ficticio).' });
+  let fallos = 0;
+  st.push({ line: 1, vuelta: null, linea: null, fallos, out: '', note: 'El contador empieza en 0 ANTES del bucle. Si lo pusieras dentro, se reiniciaría en cada vuelta.' });
+  LOOP_DATA.forEach((l, i) => {
+    st.push({ line: 2, vuelta: i + 1, linea: l, fallos, out: '', note: `Vuelta ${i + 1}: for toma el siguiente elemento de la lista y lo guarda en linea = "${l}".` });
+    const f = l.startsWith('FALLO');
+    st.push({ line: 3, vuelta: i + 1, linea: l, fallos, out: '', note: `¿"${l}" empieza con "FALLO"? → ${f ? 'True: se entra al bloque.' : 'False: se salta el bloque y se vuelve al for.'}` });
+    if (f) { fallos++; st.push({ line: 4, vuelta: i + 1, linea: l, fallos, out: '', note: `Se calcula fallos + 1 y se guarda: fallos pasa a ${fallos}.` }); }
+  });
+  st.push({ line: 2, vuelta: null, linea: 'FALLO admin', fallos, out: '', note: 'No quedan elementos: el bucle termina. Python sigue con la primera línea SIN sangría después del for.' });
+  st.push({ line: 5, vuelta: null, linea: 'FALLO admin', fallos, out: `Fallos: ${fallos}`, note: 'Se muestra el resultado una sola vez, porque print está fuera del bucle (sin sangría).' });
+  return st;
+}
+
+function LoopTracer() {
+  const steps = useMemo(loopTrace, []);
+  const [i, setI] = useState(0);
+  const s = steps[i];
+  return (
+    <div className="widget">
+      <div className="grid c2">
+        <div className="rich"><pre><code>{LOOP_CODE.map((l, j) => `${j === s.line ? '➜' : ' '} ${j + 1}  ${l}`).join('\n')}</code></pre></div>
+        <div>
+          <div className="row">
+            <span className="pill">Vuelta: {s.vuelta ?? '—'}</span>
+            <span className="pill mono">linea = {s.linea === null ? '—' : `"${s.linea}"`}</span>
+            <span className="pill mono">fallos = {s.fallos ?? '—'}</span>
+          </div>
+          <div className="stat-label" style={{ marginTop: 8 }}>Lista registro</div>
+          <div className="row">{LOOP_DATA.map((l, j) => <span key={j} className="pill mono" style={{ outline: s.vuelta === j + 1 ? '2px solid var(--accent-2)' : undefined }}>{l}</span>)}</div>
+          <div className="stat-label" style={{ marginTop: 8 }}>Pantalla</div>
+          <div className="console">{s.out}</div>
+          <div className="small muted" style={{ marginTop: 6 }}>{s.note}</div>
+        </div>
+      </div>
+      <div className="row" style={{ marginTop: 10 }}>
+        <button className="btn small" type="button" disabled={i === 0} onClick={() => setI(i - 1)}>← Anterior</button>
+        <button className="btn small primary" type="button" disabled={i === steps.length - 1} onClick={() => setI(i + 1)}>Siguiente paso →</button>
+        <button className="btn small ghost" type="button" onClick={() => setI(0)}>↺ Reiniciar</button>
+        <span className="small faint">Paso {i + 1} de {steps.length}</span>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Máquina de funciones ----------
+function FunctionMachine() {
+  const [intentos, setIntentos] = useState(4);
+  const [usarUmbral, setUsarUmbral] = useState(false);
+  const [umbral, setUmbral] = useState(5);
+  const [paso, setPaso] = useState(0);
+  const u = usarUmbral ? umbral : 3;
+  const llamada = usarUmbral ? `clasificar(${intentos}, ${umbral})` : `clasificar(${intentos})`;
+  const ret = intentos >= u ? 'ALERTA' : 'NORMAL';
+  const code = [
+    'def clasificar(intentos, umbral=3):',
+    '    if intentos >= umbral:',
+    '        return "ALERTA"',
+    '    return "NORMAL"',
+    '',
+    `resultado = ${llamada}`,
+    'print(resultado)',
+  ];
+  const pasos = [
+    { line: 0, local: null, global: '(nada aún)', out: '', note: 'Al leer def, Python solo GUARDA la receta con el nombre clasificar. Todavía no ejecuta nada de su interior.' },
+    { line: 5, local: null, global: 'clasificar → <función>', out: '', note: `Llamada: ${llamada}. El programa «salta» al interior de la función.` },
+    { line: 0, local: { intentos: String(intentos), umbral: `${u}${usarUmbral ? '' : '  (valor por defecto)'}` }, global: 'clasificar → <función>', out: '', note: `Se crea un espacio LOCAL. Cada parámetro recibe el argumento en el mismo orden${usarUmbral ? '' : '; umbral no se entregó, así que usa su valor por defecto 3'}.` },
+    { line: 1, local: { intentos: String(intentos), umbral: String(u) }, global: 'clasificar → <función>', out: '', note: `¿${intentos} >= ${u}? → ${intentos >= u ? 'True' : 'False'}.` },
+    { line: intentos >= u ? 2 : 3, local: { intentos: String(intentos), umbral: String(u) }, global: 'clasificar → <función>', out: '', note: `return "${ret}": la función termina AQUÍ y entrega ese valor a quien la llamó. Lo que haya debajo no se ejecuta.` },
+    { line: 5, local: null, global: `clasificar → <función>\nresultado → "${ret}"`, out: '', note: 'El espacio local desaparece (intentos y umbral ya no existen afuera). El valor devuelto se guarda en resultado.' },
+    { line: 6, local: null, global: `clasificar → <función>\nresultado → "${ret}"`, out: ret, note: 'print muestra el valor. Observa: la función DEVOLVIÓ el texto; quien lo imprimió fue el programa principal.' },
+  ];
+  const s = pasos[Math.min(paso, pasos.length - 1)];
+  return (
+    <div className="widget">
+      <div className="row" style={{ marginBottom: 10 }}>
+        <label className="field">intentos<input type="number" min={0} max={99} value={intentos} onChange={(e) => { setIntentos(Math.max(0, Math.min(99, Number(e.target.value) || 0))); setPaso(0); }} style={{ width: 80 }} /></label>
+        <label className="row small"><input type="checkbox" checked={usarUmbral} onChange={(e) => { setUsarUmbral(e.target.checked); setPaso(0); }} /> Entregar también umbral</label>
+        {usarUmbral && <label className="field">umbral<input type="number" min={1} max={99} value={umbral} onChange={(e) => { setUmbral(Math.max(1, Math.min(99, Number(e.target.value) || 1))); setPaso(0); }} style={{ width: 80 }} /></label>}
+      </div>
+      <div className="grid c2">
+        <div className="rich"><pre><code>{code.map((l, j) => `${j === s.line ? '➜' : ' '} ${j + 1}  ${l}`).join('\n')}</code></pre></div>
+        <div>
+          <div className="stat-label">Espacio global (programa principal)</div>
+          <div className="sim-box mono small" style={{ minHeight: 0, whiteSpace: 'pre-wrap' }}>{s.global}</div>
+          <div className="stat-label" style={{ marginTop: 8 }}>Espacio local de clasificar</div>
+          <div className="sim-box mono small" style={{ minHeight: 0, borderStyle: s.local ? 'solid' : 'dashed' }}>{s.local ? Object.entries(s.local).map(([k, v]) => <div key={k}><strong>{k}</strong> → {v}</div>) : <span className="faint">(no existe ahora)</span>}</div>
+          <div className="stat-label" style={{ marginTop: 8 }}>Pantalla</div>
+          <div className="console">{s.out}</div>
+          <div className="small muted" style={{ marginTop: 6 }}>{s.note}</div>
+        </div>
+      </div>
+      <div className="row" style={{ marginTop: 10 }}>
+        <button className="btn small" type="button" disabled={paso === 0} onClick={() => setPaso(paso - 1)}>← Anterior</button>
+        <button className="btn small primary" type="button" disabled={paso >= pasos.length - 1} onClick={() => setPaso(paso + 1)}>Siguiente paso →</button>
+        <span className="small faint">Paso {paso + 1} de {pasos.length}</span>
       </div>
     </div>
   );

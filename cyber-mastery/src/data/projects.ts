@@ -25,9 +25,9 @@ Dec 15 08:31:00 tiendalab sshd[2601]: Accepted publickey for deploy from 10.0.0.
 export const PROJECTS: Project[] = [
   {
     id: 'p-logs', title: 'Analizador de registros SSH con Python', level: 'Inicial', status: 'disponible',
-    requires: ['py-condicionales'],
+    requires: ['py-funciones'],
     goal: 'Construir una función que lea líneas de un registro de autenticación y cuente los intentos fallidos por dirección IP, marcando como sospechosas las IP con 3 o más fallos.',
-    knowledge: ['Variables y condicionales en Python', 'Recorrer líneas de texto (se introduce aquí: for y split)', 'Diccionarios básicos (se introduce aquí)'],
+    knowledge: ['Condicionales, bucles y funciones en Python (lecciones de la Fase 2)', 'split() para cortar líneas de texto', 'Diccionarios básicos (se introducen aquí)'],
     steps: [
       'Recorre cada línea de `registro.splitlines()` con un bucle `for linea in ...:`.',
       'Si la línea contiene "Failed password", obtén la IP: está justo después de la palabra "from". Pista: `partes = linea.split()` y `partes[partes.index("from") + 1]`.',

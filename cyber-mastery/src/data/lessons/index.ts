@@ -2,11 +2,18 @@ import type { Exercise, Lesson } from '../../types';
 import { F0_LESSONS } from './f0';
 import { F1_LESSONS } from './f1';
 import { F2_LESSONS } from './f2';
+import { F2_PY2_LESSONS } from './f2-python';
 import { F3F4_LESSONS } from './f3f4';
 import { F5_LESSONS } from './f5';
 import { REMEDIATION } from '../remediation';
 
-export const LESSONS: Lesson[] = [...F0_LESSONS, ...F1_LESSONS, ...F2_LESSONS, ...F3F4_LESSONS, ...F5_LESSONS];
+// Bucles y funciones van justo después de condicionales (antes de SQL) en el orden de la ruta.
+const F2_ORDERED: Lesson[] = (() => {
+  const i = F2_LESSONS.findIndex((l) => l.id === 'f2-condicionales') + 1;
+  return [...F2_LESSONS.slice(0, i), ...F2_PY2_LESSONS, ...F2_LESSONS.slice(i)];
+})();
+
+export const LESSONS: Lesson[] = [...F0_LESSONS, ...F1_LESSONS, ...F2_ORDERED, ...F3F4_LESSONS, ...F5_LESSONS];
 
 export const lessonById = (id: string) => LESSONS.find((l) => l.id === id);
 

@@ -14,7 +14,7 @@ const OUT = path.resolve(HERE, '..', 'test-results');
 fs.mkdirSync(OUT, { recursive: true });
 
 const ROUTES = ['/', '/ruta', '/tutor', '/academia/f0', '/academia/f1', '/academia/f2', '/academia/f3', '/academia/f4', '/academia/f5', '/academia/f6', '/academia/f8',
-  '/leccion/f0-computador', '/leccion/f1-terminal', '/leccion/f2-variables', '/leccion/f3-ip', '/leccion/f5-sqli', '/laboratorios', '/laboratorios/m1', '/laboratorios/m2', '/laboratorios/m3',
+  '/leccion/f0-computador', '/leccion/f1-terminal', '/leccion/f2-variables', '/leccion/f2-bucles', '/leccion/f2-funciones', '/leccion/f3-ip', '/leccion/f5-sqli', '/laboratorios', '/laboratorios/m1', '/laboratorios/m2', '/laboratorios/m3',
   '/laboratorios/m4', '/laboratorios/m5', '/laboratorios/m6', '/laboratorios/m7', '/terminal', '/editor', '/redes', '/ctf', '/forense', '/blue-team', '/ofensiva', '/proyectos', '/proyectos/p-logs',
   '/biblioteca', '/glosario', '/glosario?t=hash', '/errores', '/evaluaciones', '/progreso', '/repaso', '/refuerzo/ip'];
 
@@ -126,6 +126,25 @@ async function run(label, ctxOpts) {
   await page.waitForFunction(() => document.body.innerText.includes('Pruebas automáticas:'), null, { timeout: 90000 });
   const tests = await page.locator('text=Pruebas automáticas:').textContent();
   check(`[${label}] Misión 5: la corrección pasa las pruebas`, /6\/6/.test(tests), tests);
+
+  // 6b. Lección de bucles: visualización paso a paso y evaluación de código resuelta con Pyodide
+  await page.goto(`${BASE}/#/leccion/f2-bucles`);
+  const tracer = page.locator('.widget', { hasText: 'Lista registro' }).first();
+  for (let i = 0; i < 6; i++) await tracer.getByRole('button', { name: 'Siguiente paso →' }).click();
+  const tracerTxt = await tracer.innerText();
+  check(`[${label}] visualización de bucle avanza y muestra el contador`, /fallos = 1/.test(tracerTxt) && /Vuelta: 2/.test(tracerTxt), tracerTxt.slice(0, 160));
+  const evalEx = page.locator('.exercise', { hasText: 'aparece <n> veces' }).first();
+  await evalEx.locator('.cm-content').click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.press('Delete');
+  await page.keyboard.insertText('ips = input("IPs: ").split()\nbuscada = input("Buscar: ")\nn = 0\nfor ip in ips:\n    if ip == buscada:\n        n = n + 1\nprint(f"{buscada} aparece {n} veces")\n');
+  await evalEx.getByRole('button', { name: '✓ Comprobar con pruebas' }).click();
+  await page.waitForFunction(() => [...document.querySelectorAll('.exercise')].some((e) => e.textContent.includes('aparece <n> veces') && e.textContent.includes('Pruebas automáticas:')), null, { timeout: 90000 });
+  const evalTxt = await evalEx.innerText();
+  check(`[${label}] evaluación de bucles: 4/4 pruebas en el navegador`, /Pruebas automáticas: 4\/4/.test(evalTxt), (evalTxt.match(/Pruebas automáticas: \d+\/\d+/) ?? [''])[0]);
+  await page.waitForTimeout(800);
+  const pyB = await page.evaluate(() => JSON.parse(localStorage.getItem('cyber-mastery-progress-v1') || '{}').solved?.['f2b-e1']);
+  check(`[${label}] el ejercicio queda registrado como resuelto`, !!pyB);
 
   // 7. Tutor sin credenciales → modo preprogramado identificado
   await page.goto(`${BASE}/#/tutor`);
