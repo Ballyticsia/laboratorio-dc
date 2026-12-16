@@ -4,3 +4,4 @@ public/vendor/
 server/data/
 .env
 test-results/
+*.tsbuildinfo
