@@ -1,32 +1,32 @@
 {
  "activa": true,
- "creditos_usados": 8,
- "restantes": 280,
+ "creditos_usados": 4,
+ "restantes": 276,
  "consultas": {
   "soccer_epl": "sin partidos cerca",
   "soccer_spain_la_liga": "sin partidos cerca",
   "soccer_italy_serie_a": "copia",
-  "soccer_germany_bundesliga": "actualizada",
+  "soccer_germany_bundesliga": "copia",
   "soccer_france_ligue_one": "sin partidos cerca",
-  "soccer_efl_champ": "actualizada",
+  "soccer_efl_champ": "copia",
   "soccer_portugal_primeira_liga": "sin partidos cerca",
-  "soccer_netherlands_eredivisie": "actualizada",
+  "soccer_netherlands_eredivisie": "copia",
   "soccer_chile_campeonato": "sin partidos cerca",
   "soccer_argentina_primera_division": "sin partidos cerca",
   "soccer_brazil_campeonato": "sin partidos cerca",
-  "soccer_usa_mls": "sin partidos cerca",
+  "soccer_usa_mls": "actualizada",
   "soccer_uefa_champs_league": "sin partidos cerca",
   "soccer_conmebol_copa_libertadores": "sin partidos cerca",
   "soccer_uefa_europa_league": "sin partidos cerca",
-  "soccer_uefa_europa_conference_league": "copia",
+  "soccer_uefa_europa_conference_league": "actualizada",
   "soccer_conmebol_copa_sudamericana": "sin partidos cerca",
   "soccer_mexico_ligamx": "sin partidos cerca",
   "soccer_turkey_super_league": "copia",
   "soccer_spl": "sin partidos cerca",
-  "soccer_belgium_first_div": "actualizada"
+  "soccer_belgium_first_div": "copia"
  },
  "errores": [],
  "ligas": {},
- "partidos_con_cuota": 68,
- "actualizado": "2026-12-17T13:12+00:00"
+ "partidos_con_cuota": 69,
+ "actualizado": "2026-12-17T19:05+00:00"
 }
