@@ -226,3 +226,27 @@ label.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
 .legend i { width: 13px; height: 13px; border-radius: 3px; display: inline-block; }
 
 .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: var(--card); border: 1px solid var(--accent); padding: 10px 18px; border-radius: 12px; box-shadow: var(--shadow); z-index: 100; animation: rise .3s var(--ease); }
+
+/* ---- Vega, asistente de voz ---- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.vega { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.vega-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.vega-orb { position: relative; width: 52px; height: 52px; flex: none; }
+.vega-orb b { position: absolute; inset: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--accent-2), var(--accent) 60%, color-mix(in srgb, var(--accent) 60%, #000)); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent); transition: transform .3s var(--ease); }
+.vega-orb i { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent); opacity: .35; }
+.vega-orb i:nth-child(2) { inset: 5px; border-style: dashed; animation: vega-spin 14s linear infinite; }
+.vega-orb i:nth-child(3) { inset: 9px; opacity: .2; }
+.vega-orb.speaking b { animation: vega-pulse .9s ease-in-out infinite; }
+.vega-orb.speaking i:first-child { animation: vega-ring 1.4s ease-out infinite; opacity: .6; }
+.vega-orb.listening b { background: radial-gradient(circle at 35% 30%, #bfe9ff, #3fa7d6 60%, #1b5f7f); box-shadow: 0 0 20px #3fa7d699; animation: vega-pulse 1.6s ease-in-out infinite; }
+.vega-orb.listening i { border-color: #3fa7d6aa; }
+.vega-orb.thinking i:nth-child(2) { animation-duration: 1.6s; opacity: .7; }
+@keyframes vega-spin { to { transform: rotate(360deg); } }
+@keyframes vega-pulse { 50% { transform: scale(1.18); } }
+@keyframes vega-ring { from { transform: scale(.85); opacity: .7; } to { transform: scale(1.25); opacity: 0; } }
+.vega-log { max-height: 300px; margin-top: 10px; }
+.vega-msg { align-self: flex-start; max-width: 92%; padding: 8px 12px; border-radius: 4px 14px 14px 14px; background: color-mix(in srgb, var(--accent) 12%, var(--card-2)); animation: rise .25s var(--ease); }
+.btn.mic { min-width: 44px; justify-content: center; }
+.btn.mic.on { background: #3fa7d6; color: #fff; border-color: #3fa7d6; }
+.toggle.sm button { padding: 4px 8px; font-size: .78rem; }
+@media (prefers-reduced-motion: reduce) { .vega-orb *, .vega-msg { animation: none !important; } }

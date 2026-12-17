@@ -1,5 +1,5 @@
 /** Pruebas de integración de la interfaz: navegación, ejercicios y progreso. */
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import App from '../src/App';
 import ExerciseRunner from '../src/exercises/ExerciseRunner';
 import { __setState, defaultProgress, getProgress } from '../src/progress/store';
@@ -38,3 +38,16 @@ test('el tema claro/oscuro se aplica desde la configuración', () => {
   fireEvent.click(screen.getByText('Oscuro'));
   expect(document.documentElement.dataset.theme).toBe('dark');
 });
+
+test('Vega saluda, juega una jugada dictada y la comenta', async () => {
+  window.location.hash = '#/jugar/guiado';
+  render(<App />);
+  fireEvent.click(screen.getByText('Empezar partida'));
+  expect(await screen.findByText(/Soy Vega/)).toBeTruthy();
+  const box = screen.getByLabelText('Mensaje para Vega');
+  fireEvent.change(box, { target: { value: 'juega e4' } });
+  fireEvent.submit(box.closest('form')!);
+  // la jugada entra en la lista de jugadas, el rival responde y Vega comenta con hechos del motor
+  await waitFor(() => expect(screen.getAllByText('e4').length).toBeGreaterThan(0), { timeout: 20000 });
+  await waitFor(() => expect(document.querySelectorAll('.vega-msg').length).toBeGreaterThan(1), { timeout: 20000 });
+}, 40000);

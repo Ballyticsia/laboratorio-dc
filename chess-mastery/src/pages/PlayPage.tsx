@@ -6,7 +6,7 @@ import { judgeStudentMove, type MoveVerdict } from '../tutor/coach';
 import { START_FEN, isLegalFen, type Color, type Square } from '../chess/util';
 import { CoachBubble } from '../components/Coach';
 import RoutinePanel from '../components/RoutinePanel';
-import CoachChat from '../components/CoachChat';
+import Companion, { type Judged } from '../components/Companion';
 import { update, useSettings } from '../progress/store';
 import { addError, addXp, refreshAchievements } from '../progress/learning';
 import { navigate } from '../router';
@@ -79,6 +79,7 @@ function GameView({ initial, onNew }: { initial: Game; onNew: () => void }) {
   const [flip, setFlip] = useState(false);
   const [view, setView] = useState<number | null>(null); // jugada que se está revisando (null = actual)
   const [ev, setEv] = useState<number | null>(null);
+  const [judged, setJudged] = useState<Judged | null>(null);
   const savedRef = useRef(false);
 
   const chess = useMemo(() => { const c = new Chess(g.startFen); for (const s of g.sans) c.move(s); return c; }, [g.startFen, g.sans]);
@@ -159,6 +160,7 @@ function GameView({ initial, onNew }: { initial: Game; onNew: () => void }) {
     if (g.mode === 'independiente') return;
     setPending({ before, san: m.san });
     const v = await judgeStudentMove(fenBefore, m.from + m.to + (m.promotion ?? ''), n, before.length);
+    setJudged({ ply: before.length, san: m.san, fenBefore, verdict: v });
     const serious = v.cls === 'error' || v.cls === 'error grave';
     if (!v.acceptable) {
       addError({ fen: fenBefore, played: m.san, best: v.best?.san[0], concept: v.conceptGuess || 'pensar-candidatas', note: v.text, source: 'partida', lossCp: v.lossCp });
@@ -186,6 +188,14 @@ function GameView({ initial, onNew }: { initial: Game; onNew: () => void }) {
     const k = turn === g.me ? 2 : 1;
     setG((x) => ({ ...x, sans: x.sans.slice(0, Math.max(0, x.sans.length - k)), over: null, result: '*' }));
     setVerdict(null); setPending(null); setVis({});
+  }
+  /** Jugada dictada a Vega: ya validada como única jugada legal. */
+  function voiceMove(san: string): boolean {
+    if (!myTurn || view !== null) return false;
+    const mv = new Chess(fen).moves({ verbose: true }).find((x) => x.san === san);
+    if (!mv) return false;
+    onMove({ from: mv.from as Square, to: mv.to as Square, promotion: mv.promotion, san: mv.san });
+    return true;
   }
   function resign() { setG((x) => ({ ...x, over: 'abandono', result: x.me === 'w' ? '0-1' : '1-0' })); }
 
@@ -226,6 +236,7 @@ function GameView({ initial, onNew }: { initial: Game; onNew: () => void }) {
               {view !== null && <button className="btn sm" onClick={() => setView(null)}>Volver a la posición actual</button>}
             </div>
           )}
+          <Companion startFen={g.startFen} sans={g.sans} me={g.me} mode={g.mode} canMove={myTurn && view === null} over={g.over} result={g.result} judged={judged} onVoiceMove={voiceMove} onShow={setVis} />
           {verdict && (
             <div className="stack">
               <CoachBubble msg={verdict} />
@@ -236,7 +247,6 @@ function GameView({ initial, onNew }: { initial: Game; onNew: () => void }) {
           )}
           {g.mode === 'guiado' && myTurn && <RoutinePanel fen={fen} me={g.me} prevFen={prevFen} lastSan={last?.san ?? null} onShow={setVis} />}
           <div className="card"><MoveList startFen={g.startFen} sans={g.sans} current={view ?? g.sans.length} onSelect={(i) => setView(i === g.sans.length ? null : i)} notation={n} /></div>
-          {g.mode !== 'independiente' && !g.over && <CoachChat fen={fen} me={g.me} history={g.sans} lastFen={prevFen} lastSan={last?.san ?? null} onShow={setVis} />}
           {g.mode === 'independiente' && !g.over && <p className="faint small">Modo independiente: sin ayudas. Al terminar podrás analizar cada jugada. Puedes dibujar flechas con clic derecho para pensar.</p>}
         </div>
       </div>

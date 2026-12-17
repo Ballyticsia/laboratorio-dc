@@ -60,6 +60,14 @@ export default function SettingsPage() {
             <Row label="Usar el tutor con IA cuando esté disponible"><Toggle value={s.aiTutor} options={[[true, 'Sí'], [false, 'No']]} onChange={(v) => set('aiTutor', v)} /></Row>
           </div>
           <div className="card">
+            <h3>Vega, tu asistente de voz</h3>
+            <p className="faint small">Vega te acompaña en las partidas: comenta las jugadas, te avisa de las amenazas, responde tus preguntas y entiende jugadas dictadas («caballo a f3», «enroque corto»).</p>
+            <Row label="Hablar en voz alta"><Toggle value={s.voiceOn} options={[[true, 'Sí'], [false, 'Solo texto']]} onChange={(v) => set('voiceOn', v)} /></Row>
+            <Row label="Cuánto habla" help="Poco: solo errores, amenazas y el final. Mucho: comenta cada jugada."><Toggle value={s.talk} options={[['poco', 'Poco'], ['normal', 'Normal'], ['mucho', 'Mucho']]} onChange={(v) => set('talk', v)} /></Row>
+            <Row label="Voz" help="Voces de Claude (dentro de claude.ai). «La tuya» usa la que tengas elegida en Claude."><Toggle value={s.voiceName} options={[['', 'La tuya'], ['buttery', 'Buttery'], ['airy', 'Airy'], ['glassy', 'Glassy'], ['rounded', 'Rounded']]} onChange={(v) => set('voiceName', v)} /></Row>
+            <Row label="Velocidad"><Toggle value={s.voiceRate} options={[[0.9, 'Lenta'], [1.05, 'Normal'], [1.25, 'Rápida']]} onChange={(v) => set('voiceRate', v)} /></Row>
+          </div>
+          <div className="card">
             <h3>Motor y tutor</h3>
             <p className="small">Motor: <strong>{eng === 'stockfish' ? 'Stockfish (WebAssembly, en tu navegador)' : 'motor interno de respaldo (Stockfish no se pudo cargar)'}</strong></p>
             <p className="small">Tutor con IA: <strong>{ai === null ? 'comprobando…' : ai ? 'conectado' : 'no disponible — modo offline'}</strong></p>

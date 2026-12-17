@@ -1,6 +1,6 @@
 # Seguimiento del proyecto — Chess Mastery AI
 
-Última actualización: 16-12-2026.
+Última actualización: 17-12-2026.
 
 ## Terminado y verificado
 
@@ -16,11 +16,13 @@
 | Aperturas | Italiana, Española, Escocesa, Londres, Gambito de dama (blancas); Siciliana, Francesa, Caro-Kann (negras): ideas por jugada, plan de peones, trampas, práctica con desvíos juzgados por el motor | `tests/content.test.ts` (líneas legales); navegador |
 | Profesor IA | servidor propio con la clave fuera del cliente; las jugadas que cita la IA se validan contra jugadas legales, líneas del motor y la partida | `tests/server.test.ts` (saneado, /api/health) |
 | Profesor offline | explicaciones, 5 pistas progresivas, plan sugerido, conceptos detectados | pruebas de interfaz y uso en navegador |
+| Vega, asistente de voz | Habla durante las partidas: saluda, comenta tus jugadas y las del rival, avisa de amenazas y del final; responde preguntas (con Claude dentro de claude.ai, sin clave; si no, servidor propio o modo offline); entiende jugadas dictadas («caballo a f3», «enroque corto»), «silencio», «repite»; micrófono con botón o barra espaciadora; ajustes de voz, velocidad y cuánto habla | `tests/voice.test.ts` (dictado, lectura, saneado de jugadas, comentarios); `tests/ui.test.tsx` (jugada dictada en una partida); visor de claude.ai: saludo, comentarios y permiso para usar Claude |
 | Accesibilidad | tema claro/oscuro, paleta para daltonismo, coordenadas, notación en español o inglés | navegador |
 
 ## Limitaciones conocidas (honestas)
 
-- **Profesor con IA**: no se probó con una llamada real a la API porque este entorno no tiene
+- **Vega con Claude**: la respuesta real de Claude y la voz real solo se pueden oír abriendo la página en claude.ai (aquí se comprobó hasta el permiso de uso). Fuera de claude.ai usa la voz y el micrófono del navegador si existen.
+- **Profesor con IA (servidor propio)**: no se probó con una llamada real a la API porque este entorno no tiene
   credenciales. El servidor, el saneado y el modo sin credenciales sí están probados.
 - **Temas sin lección propia todavía** (la app los muestra como «en preparación», no como
   terminados): desviación, atracción, eliminación del defensor, sobrecarga, interferencia,
@@ -45,7 +47,7 @@
 ## Registro de verificación de esta fase
 
 - `npx tsc -b`: sin errores.
-- `npm test`: 69 pruebas pasan (1 omitida a propósito: imprime respuestas solo si `PRINT=1`).
+- `npm test`: 97 pruebas pasan (tras añadir a Vega; antes 69) (1 omitida a propósito: imprime respuestas solo si `PRINT=1`).
 - `npm run validate:engine`: 95 ejercicios, sin problemas. Corrigió 5 posiciones ilegales
   (una pieza ya daba jaque al bando que no movía) y quitó soluciones malas: Cf3 permitía
   …Dxf2 mate, Cb5 dejaba el caballo atrapado, Cc5+ no ganaba la dama (…De7), …d6 permitía

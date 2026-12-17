@@ -67,6 +67,11 @@ export interface Settings {
   /** Rutina mental: 'completa' (8 preguntas), 'breve' (3) o 'oculta'. */
   routine: 'completa' | 'breve' | 'oculta';
   aiTutor: boolean;
+  /** Vega, la asistente que habla durante las partidas. */
+  voiceOn: boolean;
+  talk: 'poco' | 'normal' | 'mucho';
+  voiceName: '' | 'buttery' | 'airy' | 'glassy' | 'rounded';
+  voiceRate: number;
   dailyGoal: number;
   name: string;
 }
@@ -105,7 +110,7 @@ export function defaultProgress(): Progress {
     settings: {
       theme: typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark',
       notation: 'es', palette: 'normal', boardTheme: 'grafito', animations: true, sound: true,
-      showCoords: true, assist: 3, routine: 'completa', aiTutor: true, dailyGoal: 10, name: '',
+      showCoords: true, assist: 3, routine: 'completa', aiTutor: true, voiceOn: true, talk: 'normal', voiceName: '', voiceRate: 1.05, dailyGoal: 10, name: '',
     },
   };
 }
