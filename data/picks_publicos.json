@@ -4389,9 +4389,9 @@
      "prob": 0.965,
      "cuota": 1.05,
      "cierre": 1.029,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 6,
+     "ag": 0
     },
     {
      "id": "401900850",
@@ -4419,9 +4419,9 @@
      "prob": 0.8775,
      "cuota": 1.125,
      "cierre": 1.1,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 5,
+     "ag": 1
     },
     {
      "id": "401915621",
@@ -4434,9 +4434,9 @@
      "prob": 0.3027,
      "cuota": 4.8,
      "cierre": 5.25,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "P",
+     "hg": 1,
+     "ag": 0,
      "mercado": 0.1966,
      "ev": 0.453
     },
@@ -4451,9 +4451,9 @@
      "prob": 0.2951,
      "cuota": 4.7,
      "cierre": 3.85,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "P",
+     "hg": 2,
+     "ag": 0,
      "mercado": 0.202,
      "ev": 0.387
     },
@@ -4468,11 +4468,113 @@
      "prob": 0.518,
      "cuota": 2.45,
      "cierre": 2.55,
+     "res": "P",
+     "hg": 0,
+     "ag": 3,
+     "mercado": 0.3938,
+     "ev": 0.2691
+    }
+   ]
+  },
+  "2026-12-18": {
+   "fijado": "2026-12-17T23:38Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401874996",
+     "liga": "seriea",
+     "kickoff": "2026-12-18T19:45Z",
+     "home": "Lecce",
+     "away": "Internazionale",
+     "est": "seguro",
+     "lado": "A",
+     "prob": 0.7577,
+     "cuota": 1.278,
+     "cierre": 1.278,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401884700",
+     "liga": "bundesliga",
+     "kickoff": "2026-12-18T19:30Z",
+     "home": "Bayern Munich",
+     "away": "Werder Bremen",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.7348,
+     "cuota": 1.339,
+     "cierre": 1.339,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401888219",
+     "liga": "turquia",
+     "kickoff": "2026-12-18T17:00Z",
+     "home": "Kasimpasa",
+     "away": "Fenerbahce",
+     "est": "seguro",
+     "lado": "A",
+     "prob": 0.6671,
+     "cuota": 1.465,
+     "cierre": 1.465,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401885012",
+     "liga": "bundesliga2",
+     "kickoff": "2026-12-18T17:30Z",
+     "home": "Energie Cottbus",
+     "away": "Holstein Kiel",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.3799,
+     "cuota": 3.5,
+     "cierre": 3.5,
      "res": null,
      "hg": null,
      "ag": null,
-     "mercado": 0.3938,
-     "ev": 0.2691
+     "mercado": 0.2672,
+     "ev": 0.3296
+    },
+    {
+     "id": "401876073",
+     "liga": "eerste",
+     "kickoff": "2026-12-18T19:00Z",
+     "home": "FC Volendam",
+     "away": "FC Emmen",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.6803,
+     "cuota": 1.952,
+     "cierre": 1.952,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.4912,
+     "ev": 0.3279
+    },
+    {
+     "id": "401900849",
+     "liga": "arabia",
+     "kickoff": "2026-12-18T13:00Z",
+     "home": "Al Khaleej",
+     "away": "Al Diriyah",
+     "est": "valor",
+     "lado": "D",
+     "prob": 0.3461,
+     "cuota": 3.6,
+     "cierre": 3.6,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.2581,
+     "ev": 0.246
     }
    ]
   }
@@ -4485,5 +4587,5 @@
   "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
   "cambios": []
  },
- "actualizado": "2026-12-17T19:00Z"
+ "actualizado": "2026-12-17T23:38Z"
 }
