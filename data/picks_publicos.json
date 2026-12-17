@@ -4302,9 +4302,9 @@
      "prob": 0.7459,
      "cuota": 1.294,
      "cierre": 1.294,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 2,
+     "ag": 4
     },
     {
      "id": "401901986",
@@ -4332,9 +4332,9 @@
      "prob": 0.2923,
      "cuota": 4.5,
      "cierre": 4.5,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "P",
+     "hg": 0,
+     "ag": 3,
      "mercado": 0.2002,
      "ev": 0.3154
     },
@@ -4373,6 +4373,108 @@
      "ev": 0.1062
     }
    ]
+  },
+  "2026-12-17": {
+   "fijado": "2026-12-17T00:05Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401915627",
+     "liga": "conference",
+     "kickoff": "2026-12-17T20:00Z",
+     "home": "AS Monaco",
+     "away": "Lincoln Red Imps",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.965,
+     "cuota": 1.05,
+     "cierre": 1.05,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401900850",
+     "liga": "arabia",
+     "kickoff": "2026-12-17T16:00Z",
+     "home": "Al Hilal",
+     "away": "Abha",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.9329,
+     "cuota": 1.056,
+     "cierre": 1.056,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401915729",
+     "liga": "conference",
+     "kickoff": "2026-12-17T20:00Z",
+     "home": "FC Nordsjælland",
+     "away": "KuPS Kuopio",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.8775,
+     "cuota": 1.125,
+     "cierre": 1.125,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401915621",
+     "liga": "conference",
+     "kickoff": "2026-12-17T20:00Z",
+     "home": "Jablonec",
+     "away": "Iberia 1999",
+     "est": "valor",
+     "lado": "D",
+     "prob": 0.3027,
+     "cuota": 4.8,
+     "cierre": 4.8,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.1966,
+     "ev": 0.453
+    },
+    {
+     "id": "401915618",
+     "liga": "conference",
+     "kickoff": "2026-12-17T20:00Z",
+     "home": "KAA Gent",
+     "away": "SK Brann",
+     "est": "valor",
+     "lado": "A",
+     "prob": 0.2951,
+     "cuota": 4.7,
+     "cierre": 4.7,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.202,
+     "ev": 0.387
+    },
+    {
+     "id": "401915613",
+     "liga": "conference",
+     "kickoff": "2026-12-17T20:00Z",
+     "home": "Universitatea Craiova",
+     "away": "F.C. København",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.518,
+     "cuota": 2.45,
+     "cierre": 2.45,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.3938,
+     "ev": 0.2691
+    }
+   ]
   }
  },
  "reglas": {
@@ -4383,5 +4485,5 @@
   "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
   "cambios": []
  },
- "actualizado": "2026-12-16T17:14Z"
+ "actualizado": "2026-12-17T00:05Z"
 }
