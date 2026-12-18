@@ -4491,9 +4491,9 @@
      "prob": 0.7577,
      "cuota": 1.278,
      "cierre": 1.256,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 1,
+     "ag": 5
     },
     {
      "id": "401884700",
@@ -4506,9 +4506,9 @@
      "prob": 0.7348,
      "cuota": 1.339,
      "cierre": 1.235,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 2,
+     "ag": 0
     },
     {
      "id": "401888219",
@@ -4536,9 +4536,9 @@
      "prob": 0.3799,
      "cuota": 3.5,
      "cierre": 4.1,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "G",
+     "hg": 1,
+     "ag": 0,
      "mercado": 0.2672,
      "ev": 0.3296
     },
@@ -4553,9 +4553,9 @@
      "prob": 0.6803,
      "cuota": 1.952,
      "cierre": 1.667,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "P",
+     "hg": 1,
+     "ag": 1,
      "mercado": 0.4912,
      "ev": 0.3279
     },
@@ -4577,6 +4577,108 @@
      "ev": 0.246
     }
    ]
+  },
+  "2026-12-19": {
+   "fijado": "2026-12-18T23:43Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401882762",
+     "liga": "laliga",
+     "kickoff": "2026-12-19T20:00Z",
+     "home": "Barcelona",
+     "away": "Real Sociedad",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.8758,
+     "cuota": 1.125,
+     "cierre": 1.125,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401888216",
+     "liga": "turquia",
+     "kickoff": "2026-12-19T16:00Z",
+     "home": "Galatasaray",
+     "away": "Alanyaspor",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.8287,
+     "cuota": 1.19,
+     "cierre": 1.19,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401879199",
+     "liga": "premier",
+     "kickoff": "2026-12-19T15:00Z",
+     "home": "Manchester City",
+     "away": "Hull City",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.7891,
+     "cuota": 1.222,
+     "cierre": 1.222,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401878502",
+     "liga": "escocia2",
+     "kickoff": "2026-12-19T15:00Z",
+     "home": "Stenhousemuir",
+     "away": "Inverness Caledonian Thistle",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.2735,
+     "cuota": 5.75,
+     "cierre": 5.75,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.1569,
+     "ev": 0.5726
+    },
+    {
+     "id": "401877497",
+     "liga": "japon",
+     "kickoff": "2026-12-19T05:30Z",
+     "home": "V-Varen Nagasaki",
+     "away": "Urawa Red Diamonds",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.3476,
+     "cuota": 4.2,
+     "cierre": 4.2,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.2192,
+     "ev": 0.4599
+    },
+    {
+     "id": "401892121",
+     "liga": "australia",
+     "kickoff": "2026-12-19T04:00Z",
+     "home": "Wellington Phoenix",
+     "away": "Auckland FC",
+     "est": "valor",
+     "lado": "A",
+     "prob": 0.4147,
+     "cuota": 3.5,
+     "cierre": 3.5,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.2659,
+     "ev": 0.4515
+    }
+   ]
   }
  },
  "reglas": {
@@ -4587,5 +4689,5 @@
   "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
   "cambios": []
  },
- "actualizado": "2026-12-18T18:55Z"
+ "actualizado": "2026-12-18T23:43Z"
 }
