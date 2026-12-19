@@ -4230,7 +4230,7 @@
      "prob": 0.3153,
      "cuota": 4.1,
      "cierre": 4.1,
-     "res": null,
+     "res": "N",
      "hg": null,
      "ag": null,
      "mercado": 0.2143,
@@ -4608,9 +4608,9 @@
      "prob": 0.8287,
      "cuota": 1.19,
      "cierre": 1.174,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "P",
+     "hg": 1,
+     "ag": 1
     },
     {
      "id": "401879199",
@@ -4679,6 +4679,108 @@
      "ev": 0.4515
     }
    ]
+  },
+  "2026-12-20": {
+   "fijado": "2026-12-19T21:19Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401896704",
+     "liga": "grecia",
+     "kickoff": "2026-12-20T15:00Z",
+     "home": "Olympiacos",
+     "away": "Panetolikos",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.9075,
+     "cuota": 1.083,
+     "cierre": 1.083,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401875505",
+     "liga": "eredivisie",
+     "kickoff": "2026-12-20T19:00Z",
+     "home": "PSV Eindhoven",
+     "away": "PEC Zwolle",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.8788,
+     "cuota": 1.111,
+     "cierre": 1.111,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401896801",
+     "liga": "grecia",
+     "kickoff": "2026-12-20T15:30Z",
+     "home": "Panathinaikos",
+     "away": "Iraklis",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.8433,
+     "cuota": 1.154,
+     "cierre": 1.154,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401878304",
+     "liga": "escocia",
+     "kickoff": "2026-12-20T14:30Z",
+     "home": "Rangers",
+     "away": "Heart of Midlothian",
+     "est": "valor",
+     "lado": "A",
+     "prob": 0.3207,
+     "cuota": 4.9,
+     "cierre": 4.9,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.1843,
+     "ev": 0.5714
+    },
+    {
+     "id": "401896802",
+     "liga": "grecia",
+     "kickoff": "2026-12-20T16:30Z",
+     "home": "OFI Crete",
+     "away": "Kalamata",
+     "est": "valor",
+     "lado": "A",
+     "prob": 0.3086,
+     "cuota": 4.4,
+     "cierre": 4.4,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.2078,
+     "ev": 0.3578
+    },
+    {
+     "id": "401874836",
+     "liga": "seriea",
+     "kickoff": "2026-12-20T11:30Z",
+     "home": "Fiorentina",
+     "away": "Bologna",
+     "est": "valor",
+     "lado": "A",
+     "prob": 0.4085,
+     "cuota": 3.25,
+     "cierre": 3.25,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.2845,
+     "ev": 0.3276
+    }
+   ]
   }
  },
  "reglas": {
@@ -4689,5 +4791,5 @@
   "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
   "cambios": []
  },
- "actualizado": "2026-12-19T17:06Z"
+ "actualizado": "2026-12-19T21:19Z"
 }
