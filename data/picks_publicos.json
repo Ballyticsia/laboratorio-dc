@@ -4593,9 +4593,9 @@
      "prob": 0.8758,
      "cuota": 1.125,
      "cierre": 1.133,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 3,
+     "ag": 0
     },
     {
      "id": "401888216",
@@ -4791,5 +4791,5 @@
   "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
   "cambios": []
  },
- "actualizado": "2026-12-19T21:19Z"
+ "actualizado": "2026-12-20T00:58Z"
 }
