@@ -4914,9 +4914,66 @@
      "prob": 0.6972,
      "cuota": 1.392,
      "cierre": 1.444,
+     "res": "G",
+     "hg": 3,
+     "ag": 2
+    }
+   ]
+  },
+  "2026-12-23": {
+   "fijado": "2026-12-22T21:28Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401896717",
+     "liga": "grecia",
+     "kickoff": "2026-12-23T18:00Z",
+     "home": "Olympiacos",
+     "away": "AEK Athens",
+     "est": "valor",
+     "lado": "D",
+     "prob": 0.3596,
+     "cuota": 3.7,
+     "cierre": 3.7,
      "res": null,
      "hg": null,
-     "ag": null
+     "ag": null,
+     "mercado": 0.2505,
+     "ev": 0.3305
+    },
+    {
+     "id": "401878501",
+     "liga": "escocia2",
+     "kickoff": "2026-12-23T19:30Z",
+     "home": "Arbroath",
+     "away": "Inverness Caledonian Thistle",
+     "est": "valor",
+     "lado": "H",
+     "prob": 0.3091,
+     "cuota": 4.1,
+     "cierre": 4.1,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.2229,
+     "ev": 0.2673
+    },
+    {
+     "id": "401878500",
+     "liga": "escocia2",
+     "kickoff": "2026-12-23T19:45Z",
+     "home": "Ayr United",
+     "away": "Greenock Morton",
+     "est": "valor",
+     "lado": "A",
+     "prob": 0.2451,
+     "cuota": 4.9,
+     "cierre": 4.9,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "mercado": 0.186,
+     "ev": 0.201
     }
    ]
   }
@@ -4929,5 +4986,5 @@
   "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
   "cambios": []
  },
- "actualizado": "2026-12-22T15:53Z"
+ "actualizado": "2026-12-22T21:28Z"
 }
