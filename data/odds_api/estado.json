@@ -20,13 +20,15 @@
   "soccer_uefa_europa_league": "sin partidos cerca",
   "soccer_uefa_europa_conference_league": "sin partidos cerca",
   "soccer_conmebol_copa_sudamericana": "sin partidos cerca",
-  "soccer_mexico_ligamx": "sin partidos cerca",
+  "soccer_mexico_ligamx": "error",
   "soccer_turkey_super_league": "sin partidos cerca",
   "soccer_spl": "sin partidos cerca",
   "soccer_belgium_first_div": "sin partidos cerca"
  },
- "errores": [],
+ "errores": [
+  "soccer_mexico_ligamx events: HTTP Error 429: Too Many Requests"
+ ],
  "ligas": {},
  "partidos_con_cuota": 0,
- "actualizado": "2026-12-22T21:34+00:00"
+ "actualizado": "2026-12-23T02:26+00:00"
 }
