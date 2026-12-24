@@ -656,14 +656,37 @@ details.fold > summary::before { display: inline-block; flex: none; }
 .rv-n { min-width: 34px; min-height: 30px; text-align: right; font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; background: none; border: 0; color: var(--text); padding: 0 4px; }
 button.rv-n { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 420px) { .review-sum { grid-template-columns: 1fr; } }
-.eval-graph { position: relative; height: 110px; margin-top: 10px; border-radius: 6px; overflow: hidden; background: #262421; cursor: pointer; }
-.eval-graph svg { width: 100%; height: 100%; display: block; }
-.eg-white { fill: #f2f0eb; }
-.eg-mid { stroke: #8f8b84; stroke-width: 1; stroke-dasharray: 3 3; }
-.eg-cur { stroke: var(--accent-d); stroke-width: 2; }
-.eg-dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; border: 2px solid #fff; pointer-events: none; }
-.eg-dot.bad { background: #c8102e; } .eg-dot.warn { background: #e0a91b; }
-.eval-graph:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.eg { margin: 12px 0 0; --eg-me: #2f7d4f; --eg-opp: #8a857d; }
+[data-ui='dark'] .eg { --eg-me: #5fb07d; --eg-opp: #a39d93; }
+.carlsen .eg, [data-ui='dark'] .carlsen .eg { --eg-me: var(--cz); }
+.eg-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.eg-head b { font-size: .95rem; }
+.eg-now { font-size: .86rem; color: var(--muted); }
+.eg-now strong { color: var(--text); font-weight: 700; }
+.eg-plot { position: relative; height: 120px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); overflow: hidden; cursor: pointer; touch-action: pan-y; }
+.eg-plot:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.eg-plot svg { width: 100%; height: 100%; display: block; }
+.eg-me { fill: color-mix(in srgb, var(--eg-me) 34%, transparent); }
+.eg-opp { fill: color-mix(in srgb, var(--eg-opp) 30%, transparent); }
+.eg-zero { stroke: var(--line-2); stroke-width: 1; }
+.eg-line { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linejoin: round; }
+.eg-cur { stroke: var(--text); stroke-width: 1.5; }
+.eg-hov { stroke: var(--faint); stroke-width: 1; stroke-dasharray: 3 3; }
+.eg-side { position: absolute; left: 8px; padding: 0 6px; border-radius: 4px; background: color-mix(in srgb, var(--card) 85%, transparent); font-size: .72rem; font-weight: 700; line-height: 1.5; pointer-events: none; }
+.eg-side.top { top: 6px; color: color-mix(in srgb, var(--eg-me) 80%, var(--text)); }
+.eg-side.bot { bottom: 6px; color: var(--muted); }
+.eg-curdot { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--text); border: 2px solid var(--card); pointer-events: none; }
+.eg-dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; border: 2px solid var(--card); pointer-events: none; }
+.eg-dot.bad, .eg-sw.bad { background: #c8102e; }
+.eg-dot.warn, .eg-sw.warn { background: #e0a91b; }
+.eg-now.peek { color: var(--faint); }
+.eg-hovdot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--faint); border: 2px solid var(--card); pointer-events: none; }
+.eg-x { position: relative; height: 18px; font-size: .72rem; color: var(--faint); font-variant-numeric: tabular-nums; }
+.eg-x span { position: absolute; top: 2px; transform: translateX(-50%); }
+.eg-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 2px 0 0; font-size: .8rem; color: var(--faint); }
+.eg-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.eg-sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+@media (max-width: 720px) { .eg-plot { height: 100px; } .eg-legend span:last-child { flex-basis: 100%; } }
 .rush-now { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 560px) { .rn-lv { display: none; } .rush-bar { gap: 8px; } .strikes span { width: 22px; height: 22px; } }
 
@@ -970,6 +993,7 @@ button.rv-n { cursor: pointer; text-decoration: underline; text-underline-offset
 .cz-kinds th[scope=row] .rv-ico { display: inline-grid; vertical-align: middle; margin-right: 8px; }
 .cz-keys { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
 .cz-keys li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.cz-play > div:first-child > .cz-themes { margin-top: 16px; }
 .cz-themes h3 { margin: 4px 0 4px; }
 .cz-themes ul { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .cz-themes .btn { gap: 6px; }

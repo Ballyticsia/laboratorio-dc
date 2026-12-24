@@ -23,6 +23,15 @@ import { personaOf } from '../engine/personas';
 
 const reports = new Map<string, GameReport>();
 
+/** «12. Cf3» o «12… Cf6» para la jugada i (1 = la primera), contando desde la posición inicial de la partida. */
+function plyLabel(startFen: string, sans: string[], i: number, n: Parameters<typeof formatSan>[1]): string {
+  if (i === 0) return 'Posición inicial';
+  const [, turn, , , , full] = startFen.split(' ');
+  const k = i - 1 + (turn === 'b' ? 1 : 0);
+  const num = (Number(full) || 1) + Math.floor(k / 2);
+  return `${num}${k % 2 ? '…' : '.'} ${formatSan(sans[i - 1], n)}`;
+}
+
 export default function AnalysisPage() {
   const path = useRoute();
   const p = useProgress();
@@ -206,7 +215,9 @@ function GameAnalysis({ game }: { game: GameRecord }) {
       <div className="play-area" style={{ marginTop: 14 }}>
         <div>
           <Board fen={fens[view]} orientation={game.playerColor} lastMove={lastMove} arrows={cur && cur.best && cur.best !== cur.san ? (() => { const c = new Chess(cur.fenBefore); const b = c.move(cur.best!); return [{ from: b.from, to: b.to, kind: 'good' as const }]; })() : []} badges={cur && lastMove ? [{ square: lastMove.to, kind: BADGE_OF[kindOf(cur).id] }] : []} />
-          {rep && <EvalGraph evals={rep.evals} marks={rep.plies.filter((p) => p.cls === 'error' || p.cls === 'error grave' || p.cls === 'imprecisión').map((p) => ({ ply: p.ply, tone: p.cls === 'imprecisión' ? 'warn' : 'bad' }))} view={view} onGo={setView} />}
+          {rep && <EvalGraph evals={rep.evals} marks={rep.plies.filter((p) => p.cls === 'error' || p.cls === 'error grave' || p.cls === 'imprecisión').map((p) => ({ ply: p.ply, tone: p.cls === 'imprecisión' ? 'warn' : 'bad' }))} view={view} onGo={setView} pov={game.playerColor}
+            sides={{ me: 'Tú', opp: 'Tu rival', meAdv: 'Tu ventaja', oppAdv: 'Ventaja de tu rival' }}
+            labelOf={(i) => plyLabel(game.startFen, game.sans, i, n)} />}
         </div>
         <div className="side-panel">
           <div className="card"><MoveList startFen={game.startFen} sans={game.sans} current={view} onSelect={setView} notation={n} classes={classes} /></div>

@@ -311,8 +311,10 @@ function Viewer({ g, m, start }: { g: CGame; m: CMoves; start: number }) {
       <div>
         <Board fen={fen} orientation={g.carlsen} lastMove={cur ? { from: cur.from as Badge['square'], to: cur.to as Badge['square'] } : null} arrows={cur ? bestArrow(cur) : []} badges={badges} ariaLabel="Tablero de la partida" />
         {phone && <MoveList compact startFen={START_FEN} sans={m.sans} current={view} onSelect={setView} notation={n} classes={classes} />}
-        <EvalGraph evals={evals} marks={marks} view={view} onGo={setView} />
-        <p className="faint small">Arriba de la línea ganan las blancas; abajo, las negras. Los puntos marcan errores e imprecisiones.</p>
+        <EvalGraph evals={evals} marks={marks} view={view} onGo={setView} pov={g.carlsen}
+          sides={{ me: 'Carlsen', opp: names.opp, meAdv: 'Ventaja de Carlsen', oppAdv: `Ventaja de ${names.opp}` }}
+          labelOf={(i) => (i === 0 ? 'Posición inicial' : `${Math.ceil(i / 2)}${i % 2 ? '.' : '…'} ${formatSan(plies[i - 1].san, n)}`)} />
+        {!phone && <GameIdeas g={g} plies={plies} view={view} onGo={setView} />}
       </div>
       <div className="side-panel">
         {!phone && <div className="card"><MoveList startFen={START_FEN} sans={m.sans} current={view} onSelect={setView} notation={n} classes={classes} /></div>}
@@ -338,7 +340,7 @@ function Viewer({ g, m, start }: { g: CGame; m: CMoves; start: number }) {
         ) : (
           <div className="card"><p>Avanza con las flechas o toca una jugada: cada una trae lo que hace, lo que opina el motor y una idea para pensarla.</p><button className="btn primary" onClick={() => setView(1)}>Empezar</button></div>
         )}
-        <GameIdeas g={g} plies={plies} view={view} onGo={setView} />
+        {phone && <GameIdeas g={g} plies={plies} view={view} onGo={setView} />}
         <Summary g={g} plies={plies} onGo={setView} />
       </div>
     </div>

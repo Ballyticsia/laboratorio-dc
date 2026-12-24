@@ -105,6 +105,10 @@ Partidas de Carlsen (24-12-2026):
   y 4 de Carlsen); inicio de la sección y una partida revisados también en oscuro.
 - «Adivina sus jugadas»: la misma jugada suma 3 puntos; «Ver la jugada», 0; otra jugada la juzga
   el motor y la flecha toma su color.
+- Gráfica de ventaja rehecha (también en la revisión de tus partidas): se ve desde Carlsen (o desde
+  ti), con «Ventaja de…» arriba y abajo, cada zona en su color, números de jugada, quién va mejor
+  en la jugada actual y en la que señalas con el ratón o el dedo, y leyenda de los puntos. Antes era
+  una franja oscura sin etiquetas, con la explicación en un texto aparte.
 - Corregido: títulos de ideas que con los datos completos ya no eran ciertos (por ejemplo, «Gana
   finales que parecen tablas»: el 80% de esos finales terminaron en tablas; ahora dice cuántos
   ganó y cuántos perdió), «2851» sin punto de miles y la coma separada en la tabla por año.

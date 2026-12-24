@@ -6,9 +6,10 @@ import { Chess } from 'chess.js';
 import App from '../src/App';
 import { __setState, defaultProgress } from '../src/progress/store';
 import {
-  __setFetcher, loadIndex, loadMoves, reviewGame, carlsenScore, filterGames, fmtEval, mateOf, type CGame, type CMoves, type CIndex, type CPly,
+  __setFetcher, loadIndex, loadMoves, reviewGame, surname, carlsenScore, filterGames, fmtEval, mateOf, type CGame, type CMoves, type CIndex, type CPly,
 } from '../src/carlsen/data';
 import { explainPly } from '../src/carlsen/explain';
+import { advantageText } from '../src/components/EvalGraph';
 
 const DIR = join(__dirname, '../public/carlsen');
 const disk = async (url: string) => JSON.parse(readFileSync(join(DIR, url.replace(/^carlsen\//, '')), 'utf8'));
@@ -154,4 +155,21 @@ test('la página muestra las ideas y una partida con su explicación', async () 
   await waitFor(() => expect(document.querySelector('.rv-card')).not.toBeNull(), { timeout: 10000 });
   expect(document.querySelector('.rv-card .coach-bubble')?.textContent).toMatch(/motor/);
   expect(screen.getByText('Resumen de la partida')).toBeTruthy();
+  // la gráfica se ve desde Carlsen: dice de quién es cada zona y quién va mejor en la jugada actual
+  const opp = surname(g.carlsen === 'w' ? g.black : g.white);
+  expect(screen.getByText('▲ Ventaja de Carlsen')).toBeTruthy();
+  expect(screen.getByText(`▼ Ventaja de ${opp}`)).toBeTruthy();
+  expect(document.querySelector('.eg-now')?.textContent).toMatch(/^11\. /);
+});
+
+test('el texto de la gráfica de ventaja dice quién va mejor y por cuánto', () => {
+  const s = { me: 'Carlsen', opp: 'Anand', meAdv: '', oppAdv: '' };
+  expect(advantageText(10, 'w', s)).toBe('Igualado');
+  expect(advantageText(60, 'w', s)).toBe('Carlsen: ligera ventaja (+0,6)');
+  expect(advantageText(60, 'b', s)).toBe('Anand: ligera ventaja (+0,6)');
+  expect(advantageText(-180, 'b', s)).toBe('Carlsen: clara ventaja (+1,8)');
+  expect(advantageText(400, 'w', s)).toBe('Carlsen: va ganando (+4,0)');
+  expect(advantageText(29997, 'w', s)).toBe('Carlsen: mate en 3'); // datos de Carlsen
+  expect(advantageText(-30000, 'w', s)).toBe('Anand: jaque mate');
+  expect(advantageText(9980, 'b', s)).toBe('Anand: mate en 2'); // motor de la app
 });
