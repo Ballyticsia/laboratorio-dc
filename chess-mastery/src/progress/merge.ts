@@ -64,6 +64,7 @@ export function pruneBeforeReset(p: Progress): Progress {
   return {
     ...p,
     games: p.games.filter((g) => g.date >= r),
+    rush: { best: p.rush.best, runs: p.rush.runs.filter((x) => x.date >= r) },
     errors: p.errors.filter((e) => e.date >= r),
     lessons: Object.fromEntries(Object.entries(p.lessons).filter(([, l]) => l.updatedAt >= r)),
   };
@@ -85,6 +86,11 @@ export function mergeProgress(a0: Progress, b0: Progress): Progress {
   const daily = a.daily.date === b.daily.date
     ? { date: a.daily.date, done: Math.max(a.daily.done, b.daily.done), streak: Math.max(a.daily.streak, b.daily.streak), lastActive: a.daily.lastActive > b.daily.lastActive ? a.daily.lastActive : b.daily.lastActive, ...(a.daily.puzzle || b.daily.puzzle ? { puzzle: a.daily.puzzle ?? b.daily.puzzle } : {}) }
     : (a.daily.date > b.daily.date ? a.daily : b.daily);
+  const rush = {
+    best: mergeMap(a.rush.best, b.rush.best, (x, y) => Math.max(x, y)),
+    runs: unionBy(a.rush.runs, b.rush.runs, (r) => `${r.date}|${r.mode}|${r.score}|${r.tried}`, (x) => x)
+      .sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : x.mode < y.mode ? 1 : -1)).slice(0, 50),
+  };
   const diagnostic = !a.diagnostic ? b.diagnostic : !b.diagnostic ? a.diagnostic : pick(a.diagnostic, b.diagnostic, (d) => [d.date]);
   const settingsSide = pick({ settings: a.settings, settingsAt: a.settingsAt }, { settings: b.settings, settingsAt: b.settingsAt }, (p) => [p.settingsAt]);
   const currentSide = pick({ current: a.current, currentAt: a.currentAt }, { current: b.current, currentAt: b.currentAt }, (p) => [p.currentAt]);
@@ -98,6 +104,7 @@ export function mergeProgress(a0: Progress, b0: Progress): Progress {
     games,
     daily,
     history,
+    rush,
     achievements: [...new Set([...a.achievements, ...b.achievements])].sort(),
     settings: settingsSide.settings,
     settingsAt: settingsSide.settingsAt,

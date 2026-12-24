@@ -18,6 +18,7 @@ import ChallengesPage from './pages/ChallengesPage';
 import SettingsPage from './pages/SettingsPage';
 import DiagnosticPage from './pages/DiagnosticPage';
 import PracticePage from './pages/PracticePage';
+import RushPage from './pages/RushPage';
 import ErrorBoundary from './components/ErrorBoundary';
 
 type Ico = typeof House;
@@ -29,8 +30,8 @@ const SECTIONS: Section[] = [
     pages: [['/academia', 'Academia'], ['/tacticas', 'Táctica'], ['/estrategia', 'Estrategia'], ['/aperturas', 'Aperturas'], ['/medio-juego', 'Medio juego'], ['/finales', 'Finales'], ['/mate', 'Jaque mate'], ['/visualizacion', 'Visualización']] },
   { id: 'jugar', label: 'Jugar', to: '/jugar/guiado', owns: ['/jugar'],
     pages: [['/jugar/guiado', 'Partida guiada'], ['/jugar/semiguiado', 'Semiguiada'], ['/jugar/independiente', 'Contra la computadora']] },
-  { id: 'entrenar', label: 'Entrenar', to: '/practica', owns: ['/practica', '/desafios', '/profesor', '/laboratorio'],
-    pages: [['/practica', 'Práctica rápida'], ['/desafios', 'Desafíos y exámenes'], ['/profesor', 'Profesor personal'], ['/laboratorio', 'Laboratorio']] },
+  { id: 'entrenar', label: 'Entrenar', to: '/practica', owns: ['/practica', '/contrarreloj', '/desafios', '/profesor', '/laboratorio'],
+    pages: [['/practica', 'Práctica rápida'], ['/contrarreloj', 'Contrarreloj'], ['/desafios', 'Desafíos y exámenes'], ['/profesor', 'Profesor personal'], ['/laboratorio', 'Laboratorio']] },
   { id: 'revisar', label: 'Mis partidas', to: '/analisis', owns: ['/analisis', '/errores'],
     pages: [['/analisis', 'Partidas analizadas'], ['/errores', 'Mis errores']] },
 ];
@@ -68,6 +69,7 @@ function route(path: string): ReactNode {
   if ((p = match('/leccion/:id', path))) return lessonsById[p.id] ? <LessonPage id={p.id} /> : <NotFound />;
   if (path === '/profesor') return <TutorPage />;
   if (path === '/practica') return <PracticePage />;
+  if (path === '/contrarreloj') return <RushPage />;
   if ((p = match('/jugar/:mode', path))) return <PlayPage initialMode={p.mode} />;
   if (path === '/jugar') return <PlayPage initialMode="semiguiado" />;
   if (path === '/tacticas') return <ModulePage module="tacticas" />;

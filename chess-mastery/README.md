@@ -3,7 +3,9 @@
 Aplicación web (React + TypeScript) para aprender ajedrez **pensando**, no memorizando:
 lecciones con método de 9 pasos, profesor que explica cada jugada, partidas contra Stockfish,
 laboratorio de posiciones, entrenamiento de visualización, aperturas por ideas, finales,
-academia de mate, análisis de tus partidas e historial de errores con repaso espaciado.
+academia de mate, contrarreloj de problemas con récord, puntuación estimada al estilo Elo,
+revisión de tus partidas con precisión y jugadas por categoría, e historial de errores con
+repaso espaciado.
 
 Pensada también para el **celular**: partida a pantalla completa con relojes, arrastre con
 el dedo, confirmación de jugadas, práctica rápida de 3–10 minutos y progreso sincronizado
@@ -70,6 +72,11 @@ npm run validate:engine    # revisa con Stockfish las soluciones de los ejercici
   una base de datos simulada (no escribe antes de leer, no repite escrituras).
 - `tests/mobile.test.ts`: relojes, material capturado, práctica rápida, ajustes nuevos y
   personalidades de Vega.
+- `tests/rush.test.ts`: la contrarreloj usa problemas reales de los ocho niveles, sube de
+  dificultad y conserva el récord al sincronizar.
+- `tests/rating.test.ts`: la puntuación estimada solo cuenta partidas sin ayuda y sube más
+  al ganar a rivales más fuertes.
+- `tests/diagram.test.ts` y `tests/daily.test.ts`: diagramas de la academia y ejercicio del día.
 - `tests/boundary.test.tsx`: aviso cuando una pantalla falla.
 - `validate:engine`: Stockfish evalúa cada ejercicio de jugada y avisa si la solución
   no está cerca de la mejor jugada (se ejecuta aparte porque Stockfish no arranca

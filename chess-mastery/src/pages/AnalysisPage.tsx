@@ -1,4 +1,6 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ChevronRight } from 'lucide-react';
+import RatingChart from '../components/RatingChart';
+import { computeRating, myScore, PROVISIONAL } from '../progress/rating';
 import { plural } from '../ui/text';
 import { useMemo, useState } from 'react';
 import { copyText, saveFile } from '../ui/files';
@@ -13,7 +15,7 @@ import { formatSan, START_FEN, type Color } from '../chess/util';
 import MoveList from '../components/MoveList';
 import PositionTrainer from '../components/PositionTrainer';
 import { CoachBubble } from '../components/Coach';
-import { describeEval } from '../engine';
+import { describeEval, LEVELS } from '../engine';
 
 const reports = new Map<string, GameReport>();
 
@@ -26,11 +28,18 @@ export default function AnalysisPage() {
   return <GameList />;
 }
 
+const MODE_NAME: Record<string, string> = { guiado: 'Partida guiada', semiguiado: 'Semiguiada', independiente: 'Contra la computadora', importada: 'Importada' };
+
 function GameList() {
   const p = useProgress();
   const [pgn, setPgn] = useState('');
   const [color, setColor] = useState<Color>('w');
   const [err, setErr] = useState('');
+  const rating = useMemo(() => computeRating(p.games), [p.games]);
+  const done = p.games.filter((g) => myScore(g) !== null);
+  const wins = done.filter((g) => myScore(g) === 1).length, draws = done.filter((g) => myScore(g) === 0.5).length;
+  const accs = p.games.filter((g) => g.accuracy !== undefined).map((g) => g.accuracy!);
+  const last = rating.series[rating.series.length - 1];
   function importPgn() {
     try {
       const c = new Chess();
@@ -44,34 +53,66 @@ function GameList() {
     } catch (e) { setErr('No pude leer ese PGN: ' + (e as Error).message); }
   }
   return (
-    <div>
-      <div className="page-head"><h1>Análisis de mis partidas</h1><p>Elige una partida para generar un informe: mejores jugadas, errores, piezas que dejaste desprotegidas, amenazas no detectadas, oportunidades tácticas, problemas de apertura, estrategia y final, y ejercicios recomendados.</p></div>
-      {p.games.length === 0 ? <div className="card empty">Todavía no has terminado ninguna partida. <Link to="/jugar/independiente">Juega una</Link> o importa un PGN.</div> : (
-        <div className="card stack">
-          {p.games.map((g) => {
-            const won = (g.result === '1-0' && g.playerColor === 'w') || (g.result === '0-1' && g.playerColor === 'b');
-            return (
-              <div key={g.id} className="row between" style={{ borderBottom: '1px solid var(--line)', paddingBottom: 8 }}>
-                <div>
-                  <div>{new Date(g.date).toLocaleDateString('es')} · {g.mode} · {g.level ? `nivel ${g.level}` : 'importada'} · con {g.playerColor === 'w' ? 'blancas' : 'negras'}</div>
-                  <div className="faint small">{plural(Math.ceil(g.sans.length / 2), 'jugada')} · {g.result} ({g.reason}) {g.accuracy !== undefined && `· precisión ${Math.round(g.accuracy)}%`}</div>
-                </div>
-                <div className="row"><span className={`chip ${won ? 'good' : g.result === '1/2-1/2' ? '' : 'bad'}`}>{won ? 'victoria' : g.result === '1/2-1/2' ? 'tablas' : g.result === '*' ? '—' : 'derrota'}</span><Link to={`/analisis/${g.id}`} className="btn sm primary">{g.analyzed ? 'Ver informe' : 'Analizar'}</Link></div>
-              </div>
-            );
-          })}
+    <div className="games">
+      <div className="page-head"><h1>Mis partidas</h1><p>Tu puntuación, tus resultados y el informe de cada partida: mejores jugadas, errores, amenazas que no viste y ejercicios para corregirlos.</p></div>
+
+      <section className="band rating-band" aria-labelledby="punt">
+        <div className="rating-fig">
+          <h2 id="punt" className="band-h">Puntuación estimada</h2>
+          <p className="big-fig"><span className="fig-n">{rating.games ? rating.rating : '—'}</span>{last && <span className={`rating-delta ${last.delta >= 0 ? 'up' : 'down'}`}>{last.delta >= 0 ? '+' : '−'}{Math.abs(last.delta)}</span>}</p>
+          <p className="faint small">{rating.games === 0
+            ? 'Juega contra la computadora, sin ayuda, para medirla. Empiezas en 800.'
+            : rating.provisional ? `Provisional: con ${plural(PROVISIONAL - rating.games, 'partida')} más será más fiable.` : `Máxima: ${rating.peak}. Se calcula con tus partidas sin ayuda frente a la fuerza aproximada de cada nivel; no es tu Elo FIDE.`}</p>
+          {rating.games === 0 && <Link to="/jugar/independiente" className="btn primary" style={{ marginTop: 6 }}>Jugar contra la computadora</Link>}
         </div>
-      )}
-      <div className="card" style={{ marginTop: 14 }}>
-        <h3>Importar una partida (PGN)</h3>
-        <textarea rows={5} value={pgn} onChange={(e) => setPgn(e.target.value)} placeholder="1. e4 e5 2. Nf3 Nc6 ..." />
+        <div className="rating-graph">
+          {rating.series.length >= 2 ? <RatingChart points={rating.series} /> : <p className="muted small" style={{ margin: 0 }}>Aquí verás cómo cambia tu puntuación partida a partida.</p>}
+        </div>
+        <dl className="figs">
+          <div><dt>Partidas terminadas</dt><dd>{done.length}</dd></div>
+          <div><dt>Ganadas · tablas · perdidas</dt><dd>{wins} · {draws} · {done.length - wins - draws}</dd></div>
+          <div><dt>Precisión media</dt><dd>{accs.length ? `${Math.round(accs.reduce((a, b) => a + b, 0) / accs.length)}%` : 'Analiza una partida'}</dd></div>
+        </dl>
+      </section>
+
+      <section className="home-sec">
+        <div className="row between" style={{ marginBottom: 6 }}><h2 style={{ margin: 0 }}>Historial</h2><Link to="/jugar/independiente" className="btn ghost sm">Nueva partida<ChevronRight size={16} /></Link></div>
+        {p.games.length === 0 ? <p className="muted">Todavía no has terminado ninguna partida. <Link to="/jugar/guiado">Juega una partida guiada</Link> o importa un PGN.</p> : (
+          <ul className="game-rows">
+            {p.games.map((g) => {
+              const sc = myScore(g);
+              const res = sc === 1 ? ['G', 'Victoria', 'good'] : sc === 0.5 ? ['T', 'Tablas', 'draw'] : sc === 0 ? ['P', 'Derrota', 'bad'] : ['·', 'Sin terminar', 'draw'];
+              const rated = rating.series.find((x) => x.gameId === g.id);
+              return (
+                <li key={g.id}>
+                  <Link to={`/analisis/${g.id}`} className="game-row">
+                    <span className={`gr-res ${res[2]}`} aria-label={res[1]}>{res[0]}</span>
+                    <span className="gr-main">
+                      <span className="gr-t">{MODE_NAME[g.mode] ?? g.mode}{g.level ? ` · ${LEVELS[g.level - 1]?.name ?? ''} (nivel ${g.level})` : ''}</span>
+                      <span className="gr-s">{new Date(g.date).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' })} · con {g.playerColor === 'w' ? 'blancas' : 'negras'} · {plural(Math.ceil(g.sans.length / 2), 'jugada')} · {g.reason}</span>
+                    </span>
+                    <span className="gr-acc">{g.accuracy !== undefined ? <><b>{Math.round(g.accuracy)}%</b><span>precisión</span></> : <span>Sin analizar</span>}</span>
+                    {rated ? <span className={`gr-delta ${rated.delta >= 0 ? 'up' : 'down'}`}>{rated.delta >= 0 ? '+' : '−'}{Math.abs(rated.delta)}</span> : <span className="gr-delta" />}
+                    <ChevronRight size={18} className="gr-go" aria-hidden />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section className="home-sec">
+        <h2>Importar una partida (PGN)</h2>
+        <p className="muted small">Pega una partida jugada en otro sitio o en un torneo y el motor la revisará igual que las tuyas.</p>
+        <textarea rows={5} value={pgn} onChange={(e) => setPgn(e.target.value)} placeholder="1. e4 e5 2. Nf3 Nc6 ..." aria-label="Partida en PGN" />
         <div className="row" style={{ marginTop: 8 }}>
           <span className="small muted">Yo jugaba con:</span>
           <div className="toggle"><button className={color === 'w' ? 'on' : ''} onClick={() => setColor('w')}>blancas</button><button className={color === 'b' ? 'on' : ''} onClick={() => setColor('b')}>negras</button></div>
           <button className="btn primary" disabled={!pgn.trim()} onClick={importPgn}>Importar y analizar</button>
         </div>
         {err && <p className="small" style={{ color: 'var(--bad)' }}>{err}</p>}
-      </div>
+      </section>
     </div>
   );
 }
@@ -126,18 +167,12 @@ function GameAnalysis({ game }: { game: GameRecord }) {
       <div className="play-area" style={{ marginTop: 14 }}>
         <div>
           <Board fen={fens[view]} orientation={game.playerColor} lastMove={lastMove} arrows={cur && cur.best && cur.best !== cur.san ? (() => { const c = new Chess(cur.fenBefore); const b = c.move(cur.best!); return [{ from: b.from, to: b.to, kind: 'good' as const }]; })() : []} />
-          {rep && (
-            <svg viewBox={`0 0 ${rep.evals.length} 100`} preserveAspectRatio="none" style={{ width: '100%', height: 60, marginTop: 8, background: 'var(--card)', borderRadius: 8 }} aria-label="Gráfica de evaluación">
-              <polyline fill="none" stroke="var(--accent)" strokeWidth="0.8" vectorEffect="non-scaling-stroke" points={rep.evals.map((e, i) => `${i},${50 - Math.max(-48, Math.min(48, e / 20))}`).join(' ')} />
-              <line x1="0" x2={rep.evals.length} y1="50" y2="50" stroke="var(--line)" vectorEffect="non-scaling-stroke" />
-              <line x1={view} x2={view} y1="0" y2="100" stroke="var(--info)" vectorEffect="non-scaling-stroke" />
-            </svg>
-          )}
+          {rep && <EvalGraph rep={rep} view={view} onGo={setView} />}
         </div>
         <div className="side-panel">
           <div className="card"><MoveList startFen={game.startFen} sans={game.sans} current={view} onSelect={setView} notation={n} classes={classes} /></div>
           {cur && (
-            <CoachBubble msg={{ tone: cur.cls === 'excelente' || cur.cls === 'buena' ? 'good' : cur.cls === 'razonable' ? 'info' : 'bad', text: `${formatSan(cur.san, n)}: jugada ${cur.cls}. ${cur.notes.join('. ')}${cur.bestLine.length && cur.best !== cur.san ? `. Línea del motor: ${cur.bestLine.map((s) => formatSan(s, n)).join(' ')}` : ''}. ${describeEval(cur.evalAfter, null)}.` }} />
+            <CoachBubble msg={{ tone: cur.cls === 'excelente' || cur.cls === 'buena' ? 'good' : cur.cls === 'razonable' ? 'info' : 'bad', text: [`${formatSan(cur.san, n)}: jugada ${cur.cls}`, ...cur.notes, cur.bestLine.length && cur.best !== cur.san ? `Línea del motor: ${cur.bestLine.map((s) => formatSan(s, n)).join(' ')}` : '', describeEval(cur.evalAfter, null)].filter(Boolean).map((t) => t.charAt(0).toUpperCase() + t.slice(1)).join('. ') + '.' }} />
           )}
           {rep && <ReportSummary rep={rep} onGo={(pl) => setView(pl.ply + 1)} onPractice={setPractice} />}
         </div>
@@ -163,8 +198,8 @@ function ReportSummary({ rep, onGo, onPractice }: { rep: GameReport; onGo: (p: P
   );
   return (
     <div className="card">
-      <div className="row between"><h3 style={{ margin: 0 }}>Resumen</h3><span className="chip accent">Precisión {Math.round(rep.accuracy)}%</span></div>
-      <p className="faint small">Errores e imprecisiones: {rep.mistakes.length}. Una jugada «razonable» no cuenta como error aunque el motor prefiera otra.</p>
+      <ClassSummary rep={rep} onGo={onGo} />
+      <p className="faint small">Una jugada «razonable» no cuenta como error aunque el motor prefiera otra.</p>
       <Section title="Tus mejores jugadas" items={rep.best} empty="No hubo jugadas tácticas destacadas esta vez." />
       <Section title="Errores e imprecisiones" items={rep.mistakes} empty="¡Ningún error significativo!" />
       <Section title="Piezas que dejaste desprotegidas" items={rep.hangingLeft} empty="No dejaste piezas colgando." />
@@ -181,6 +216,69 @@ function ReportSummary({ rep, onGo, onPractice }: { rep: GameReport; onGo: (p: P
         return <div key={r.concept} className="row between small" style={{ marginBottom: 6 }}><span>{conceptName(r.concept)} ({r.count})</span>{l && <Link to={`/leccion/${l.id}`} className="btn sm">Ir a la lección</Link>}</div>;
       })}
       <p className="faint small">Tus errores se han guardado en el <Link to="/errores">historial de errores</Link> como problemas para repetir.</p>
+    </div>
+  );
+}
+
+/** Categorías de la revisión, de mejor a peor, con su icono. */
+const KINDS: { id: string; label: string; ico: string; tone: string; test: (p: PlyReport) => boolean }[] = [
+  { id: 'mejor', label: 'La mejor', ico: '★', tone: 'k-best', test: (p) => p.cls === 'excelente' && (p.best === p.san || p.san.includes('#')) },
+  { id: 'excelente', label: 'Excelente', ico: '!', tone: 'k-good', test: (p) => p.cls === 'excelente' && p.best !== p.san && !p.san.includes('#') },
+  { id: 'buena', label: 'Buena', ico: '✓', tone: 'k-ok', test: (p) => p.cls === 'buena' },
+  { id: 'razonable', label: 'Razonable', ico: '~', tone: 'k-info', test: (p) => p.cls === 'razonable' },
+  { id: 'imprecision', label: 'Imprecisión', ico: '?!', tone: 'k-warn', test: (p) => p.cls === 'imprecisión' },
+  { id: 'error', label: 'Error', ico: '?', tone: 'k-bad', test: (p) => p.cls === 'error' },
+  { id: 'grave', label: 'Error grave', ico: '??', tone: 'k-worst', test: (p) => p.cls === 'error grave' },
+];
+
+function ClassSummary({ rep, onGo }: { rep: GameReport; onGo: (p: PlyReport) => void }) {
+  const missed = rep.plies.filter((p) => p.missedTactic);
+  return (
+    <div className="review-sum">
+      <div className="rv-acc"><span className="stat-label">Precisión</span><b>{Math.round(rep.accuracy)}%</b><span className="faint small">en {plural(rep.plies.length, 'jugada')} tuyas</span></div>
+      <ul className="rv-kinds">
+        {KINDS.map((k) => {
+          const items = rep.plies.filter(k.test);
+          return (
+            <li key={k.id} className={items.length ? '' : 'zero'}>
+              <span className={`rv-ico ${k.tone}`} aria-hidden>{k.ico}</span>
+              <span className="rv-l">{k.label}</span>
+              {items.length ? <button className="rv-n" onClick={() => onGo(items[0])} title="Ir a la primera">{items.length}</button> : <span className="rv-n">0</span>}
+            </li>
+          );
+        })}
+        <li className={missed.length ? '' : 'zero'}>
+          <span className="rv-ico k-miss" aria-hidden>×</span>
+          <span className="rv-l">Golpe que se escapó</span>
+          {missed.length ? <button className="rv-n" onClick={() => onGo(missed[0])} title="Ir a la primera">{missed.length}</button> : <span className="rv-n">0</span>}
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+/** Gráfica de la ventaja: blanco arriba cuando ganan las blancas, negro abajo cuando ganan las negras. */
+function EvalGraph({ rep, view, onGo }: { rep: GameReport; view: number; onGo: (ply: number) => void }) {
+  const n = rep.evals.length;
+  if (n < 2) return null;
+  const W = 600, H = 110;
+  const x = (i: number) => (i / (n - 1)) * W;
+  const y = (cp: number) => H / 2 - (Math.max(-1000, Math.min(1000, cp)) / 1000) * (H / 2 - 4);
+  const pts = rep.evals.map((e, i) => `${x(i).toFixed(1)},${y(e).toFixed(1)}`).join(' ');
+  const bad = rep.plies.filter((p) => p.cls === 'error' || p.cls === 'error grave' || p.cls === 'imprecisión');
+  function pick(e: React.MouseEvent<HTMLDivElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    onGo(Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / r.width) * (n - 1)))));
+  }
+  return (
+    <div className="eval-graph" onClick={pick} role="slider" aria-label="Gráfica de la ventaja; toca para ir a esa jugada" aria-valuemin={0} aria-valuemax={n - 1} aria-valuenow={view} tabIndex={0}
+      onKeyDown={(e) => { if (e.key === 'ArrowLeft') onGo(Math.max(0, view - 1)); if (e.key === 'ArrowRight') onGo(Math.min(n - 1, view + 1)); }}>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden>
+        <polygon points={`0,${H} ${pts} ${W},${H}`} className="eg-white" />
+        <line x1={0} x2={W} y1={H / 2} y2={H / 2} className="eg-mid" vectorEffect="non-scaling-stroke" />
+        <line x1={x(view)} x2={x(view)} y1={0} y2={H} className="eg-cur" vectorEffect="non-scaling-stroke" />
+      </svg>
+      {bad.map((p) => <span key={p.ply} className={`eg-dot ${p.cls === 'imprecisión' ? 'warn' : 'bad'}`} style={{ left: `${(x(p.ply + 1) / W) * 100}%`, top: `${(y(rep.evals[p.ply + 1]) / H) * 100}%` }} />)}
     </div>
   );
 }

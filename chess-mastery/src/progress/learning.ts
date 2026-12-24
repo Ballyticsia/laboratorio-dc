@@ -105,6 +105,8 @@ export const ACHIEVEMENTS: Record<string, { title: string; desc: string; test: (
   partida1: { title: 'A jugar', desc: 'Termina una partida completa.', test: (p) => p.games.some((g) => g.result !== '*') },
   victoria: { title: 'Primera victoria', desc: 'Gana una partida a la computadora.', test: (p) => p.games.some((g) => (g.result === '1-0' && g.playerColor === 'w') || (g.result === '0-1' && g.playerColor === 'b')) },
   errores5: { title: 'Aprender del error', desc: 'Corrige 5 errores de tu historial.', test: (p) => p.errors.filter((e) => e.resolved).length >= 5 },
+  rush10: { title: 'Contra el reloj', desc: 'Resuelve 10 problemas en una contrarreloj.', test: (p) => Object.values(p.rush.best).some((n) => n >= 10) },
+  rush25: { title: 'Vista de lince', desc: 'Resuelve 25 problemas en una contrarreloj.', test: (p) => Object.values(p.rush.best).some((n) => n >= 25) },
   xp1000: { title: 'Mil horas de vuelo', desc: 'Acumula 1000 puntos de experiencia.', test: (p) => p.xp >= 1000 },
 };
 

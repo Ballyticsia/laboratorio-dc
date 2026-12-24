@@ -12,7 +12,7 @@
 | Currículo | 30 lecciones, niveles 0–7, cada una con los 9 pasos (intuitiva, técnica, demostración, ejemplo, guiado, independiente, corrección razonada, transferencia, evaluación) | `tests/curriculum.test.ts` (estructura, legalidad de todas las jugadas) |
 | Calidad de los ejercicios | 95 ejercicios de jugada revisados con Stockfish; posiciones legales | `npm run validate:engine` → «Sin problemas»; test de posiciones legales |
 | Progreso | dominio por concepto, repaso espaciado (SM-2), historial de errores convertido en ejercicios, XP, logros, meta diaria; exportar/importar | `tests/progress.test.ts` |
-| Páginas | Inicio, Academia, Profesor, Pensar, Tácticas, Estrategia, Medio juego, Finales, Mate, Visualización, Laboratorio, Aperturas, Jugar (guiado, semiguiado o independiente; blancas o negras; dificultad ajustable), Análisis, Errores, Desafíos y exámenes, Diagnóstico, Configuración | `tests/ui.test.tsx`; Playwright en 1366 px y iPhone 13: sin errores ni desbordes |
+| Páginas | Inicio, Academia, Profesor, Pensar, Tácticas, Estrategia, Medio juego, Finales, Mate, Visualización, Laboratorio, Aperturas, Jugar (guiado, semiguiado o independiente; blancas o negras; dificultad ajustable), Mis partidas, Errores, Contrarreloj, Desafíos y exámenes, Diagnóstico, Configuración | `tests/ui.test.tsx`; Playwright en 1366 px y iPhone 13: sin errores ni desbordes |
 | Aperturas | Italiana, Española, Escocesa, Londres, Gambito de dama (blancas); Siciliana, Francesa, Caro-Kann (negras): ideas por jugada, plan de peones, trampas, práctica con desvíos juzgados por el motor | `tests/content.test.ts` (líneas legales); navegador |
 | Profesor IA | servidor propio con la clave fuera del cliente; las jugadas que cita la IA se validan contra jugadas legales, líneas del motor y la partida | `tests/server.test.ts` (saneado, /api/health) |
 | Profesor offline | explicaciones, 5 pistas progresivas, plan sugerido, conceptos detectados | pruebas de interfaz y uso en navegador |
@@ -22,6 +22,9 @@
 | Relojes | 3+2, 5+3, 10+5, 15+10, 30 min o sin reloj; incremento por jugada, aviso de poco tiempo, derrota por tiempo; se pausa al cambiar de app | `tests/mobile.test.ts` (formato y lectura); visor: tiempos e incrementos correctos |
 | Partida a medias | La partida en curso se guarda en cada jugada y al cerrar o recargar (con el tiempo que lleva pensando el bando que mueve). Inicio y Jugar ofrecen «Continuar»; una jugada guardada imposible no rompe la pantalla, se recupera la parte válida | Visor: recargar y continuar con los relojes exactos; `tests/ui.test.tsx` |
 | Práctica rápida | Sesiones de 3, 5 o 10 minutos: primero tus errores de partida con repaso pendiente, luego conceptos que tocan o que fallas, luego ejercicios de tus lecciones (sin desafíos largos ni repetidos); resumen y XP al final | `tests/mobile.test.ts`, `tests/ui.test.tsx`; visor |
+| Contrarreloj | Problemas uno tras otro, de menos a más difíciles (tandas de tres por nivel, del 0 al 7), en 3 minutos, 5 minutos o sin reloj; con tres errores termina. Sin pistas y un solo intento. Récord por modalidad y últimas sesiones, sincronizados. Los fallados pasan al historial de errores. Usa los 128 problemas de tablero de las lecciones | `tests/rush.test.ts`; visor: tres fallos terminan la sesión y queda guardada |
+| Puntuación estimada | Al estilo Elo, empieza en 800 y se calcula con tus partidas «contra la computadora» (sin ayuda, desde la posición inicial) frente a la fuerza aproximada de cada nivel. Gráfica partida a partida en Mis partidas, cambio tras cada partida y cifra en el inicio. Es propia de la app: no es un Elo FIDE | `tests/rating.test.ts`; visor con partidas de ejemplo |
+| Revisión de partida | Precisión, jugadas por categoría con icono (la mejor, excelente, buena, razonable, imprecisión, error, error grave, golpe que se escapó), gráfica de ventaja que se toca para ir a la jugada, con los errores marcados | Visor: partida analizada de principio a fin |
 | Sincronización | Dentro de claude.ai el progreso se guarda en tu espacio privado del artefacto (base de datos de claude.ai) y se combina entre celular y computador sin perder nada: lecciones, conceptos, errores, partidas, historial y logros se unen; los ajustes más recientes ganan; reiniciar el progreso se propaga. Nunca escribe antes de leer lo guardado. Se puede desactivar | `tests/sync.test.ts` (combinación, documentos, base de datos simulada: no escribe antes de leer, no repite escrituras, reinicio); visor: «Sincronizado» |
 | Copias de seguridad | Descargar copia (dentro de claude.ai con el permiso de descargas), copiar al portapapeles, importar archivo o pegar copia. PGN de cada partida: copiar o descargar | visor; `tests/progress.test.ts` |
 | Personalización | Color de acento (6), 8 tableros, tamaño de texto, sonidos sintetizados (jugada, captura, enroque, jaque, coronación, aciertos, poco tiempo), vibración donde el navegador la permite, marcar jugadas posibles, resaltar última jugada, coronar siempre a dama, confirmar jugadas (nunca, en pantallas táctiles, siempre), reloj, color y nivel por defecto | `tests/ui.test.tsx` (tema y reinicio); visor |
@@ -69,6 +72,13 @@
 4. División del paquete JS por rutas.
 
 ## Registro de verificación de esta fase
+
+Comparación con Chess.com y Lichess (24-12-2026):
+
+- Añadidos: contrarreloj, puntuación estimada, Mis partidas con gráfica e historial, revisión con categorías.
+- `npx tsc -b`: sin errores. `npm test`: 134 pruebas pasan (1 omitida a propósito).
+- Visor de claude.ai a 390, 700 y 1280 px: 20 pantallas sin desbordes ni errores.
+- Corregido: el comentario de cada jugada en el informe tenía un punto de más.
 
 Academia más didáctica (24-12-2026):
 

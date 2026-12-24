@@ -11,6 +11,7 @@ import Companion, { type Judged } from '../components/Companion';
 import { update, useProgress, useSettings, type SavedGame, type TimeControl } from '../progress/store';
 import { addError, addXp, refreshAchievements } from '../progress/learning';
 import { navigate } from '../router';
+import { computeRating, countsForRating } from '../progress/rating';
 import MoveList from '../components/MoveList';
 import { TIME_CONTROLS, formatClock, material, parseTc } from '../chess/clock';
 import { replay, resumable } from '../chess/replay';
@@ -133,6 +134,9 @@ function GameView({ initial, initialClock, onNew }: { initial: Game; initialCloc
   const moveLock = useRef<string | null>(null);
 
   const tc = useMemo(() => parseTc(g.tc), [g.tc]);
+  const allGames = useProgress().games;
+  const rating = useMemo(() => computeRating(allGames), [allGames]);
+  const ratedHere = rating.series.find((x) => x.gameId === g.id);
   const [clock, setClock] = useState<ClockState | null>(() => {
     if (!tc) return null;
     const c = initialClock ?? { w: tc.base, b: tc.base };
@@ -354,7 +358,7 @@ function GameView({ initial, initialClock, onNew }: { initial: Game; initialCloc
     <PlayerBar
       color={c}
       label={c === g.me ? (settings.name || 'Tú') : `Rival · nivel ${g.level}`}
-      sub={c === g.me ? undefined : LEVELS[g.level - 1].name}
+      sub={c === g.me ? (g.mode === 'independiente' ? `Puntuación ${rating.rating}${rating.provisional ? ' (provisional)' : ''}` : undefined) : `${LEVELS[g.level - 1].name} · ${LEVELS[g.level - 1].elo}`}
       captured={c === 'w' ? mat.byWhite : mat.byBlack}
       adv={c === 'w' ? mat.diff : -mat.diff}
       clock={clock}
@@ -405,6 +409,8 @@ function GameView({ initial, initialClock, onNew }: { initial: Game; initialCloc
             <div className="card" style={{ borderColor: won ? 'var(--good)' : 'var(--line)' }}>
               <h3>{won ? '¡Has ganado!' : g.result === '1/2-1/2' ? 'Tablas' : 'Has perdido'} · {g.result}</h3>
               <p className="muted">Motivo: {g.over}. {won ? 'Ahora analiza la partida: incluso en las victorias hay lecciones.' : 'Lo importante es entender qué pasó. El análisis convierte tus errores en ejercicios.'}</p>
+              {ratedHere && <p className="rating-change">Puntuación estimada: <b>{ratedHere.rating}</b> <span className={ratedHere.delta >= 0 ? 'up' : 'down'}>{ratedHere.delta >= 0 ? '+' : '−'}{Math.abs(ratedHere.delta)}</span></p>}
+              {!ratedHere && g.mode !== 'independiente' && countsForRating({ ...g, mode: 'independiente', startFen: g.startFen, sans: g.sans, playerColor: g.me, date: '', pgn: '', reason: '' }) && <p className="faint small">Las partidas con ayuda no cambian tu puntuación estimada; juega «Contra la computadora» para medirla.</p>}
               <div className="row"><button className="btn primary" onClick={() => navigate(`/analisis/${g.id}`)}>Analizar la partida</button><button className="btn" onClick={onNew}>Otra partida</button></div>
             </div>
           )}

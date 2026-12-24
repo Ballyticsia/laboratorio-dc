@@ -11,7 +11,7 @@ import type { CoachMsg } from '../tutor/coach';
 import { useSettings } from '../progress/store';
 import { recordAttempt, addError } from '../progress/learning';
 
-export type RunMode = 'guiado' | 'independiente' | 'transferencia' | 'evaluacion' | 'practica';
+export type RunMode = 'guiado' | 'independiente' | 'transferencia' | 'evaluacion' | 'practica' | 'contrarreloj';
 
 export interface ExerciseResult { correct: boolean; hints: number; firstTry: boolean; revealed: boolean }
 
@@ -46,7 +46,9 @@ function finish(props: Props, r: ExerciseResult, xp = 10) {
   props.onComplete?.(r);
 }
 
-const hintsAllowed = (m: RunMode) => m !== 'evaluacion';
+const hintsAllowed = (m: RunMode) => m !== 'evaluacion' && m !== 'contrarreloj';
+/** En la contrarreloj el primer fallo cuenta como error y se pasa al siguiente. */
+const oneShot = (m: RunMode) => m === 'contrarreloj';
 const turnOf = (fen: string) => fen.split(' ')[1] as Color;
 
 // ---------------------------------------------------------------------------
@@ -128,6 +130,15 @@ function MoveRunner(props: Props & { ex: MoveExercise }) {
       setStatus('playing');
       if (j.lossCp <= ex.acceptWithinCp && isAcceptable(j.cls)) chk = { ok: true, expected: false, san: played.san };
     }
+    if (!chk.ok && oneShot(mode)) {
+      setStatus('revealed');
+      const sol = new Chess(before).move(ex.solutions[0]);
+      setFb({ marks: [{ square: played.to, kind: 'bad' }], arrows: [{ from: played.from, to: played.to, kind: 'bad' }, { from: sol.from, to: sol.to, kind: 'good' }] });
+      push({ text: `${formatSan(played.san, n)} no era. La solución: ${formatSan(ex.solutions[0], n)}.`, tone: 'bad' });
+      finish(props, { correct: false, hints: 0, firstTry: false, revealed: false });
+      if (!props.silent) addError({ fen: ex.fen, played: played.san, best: ex.solutions[0], concept: ex.concept ?? props.concept, note: 'Fallado en la contrarreloj.', source: 'ejercicio' });
+      return;
+    }
     if (!chk.ok) {
       const facts = analyzeMove(before, played.san);
       const why: string[] = [];
@@ -185,8 +196,8 @@ function MoveRunner(props: Props & { ex: MoveExercise }) {
           {status === 'thinking' && <p className="muted small">El motor está verificando tu jugada…</p>}
           <div className="row" style={{ marginTop: 10 }}>
             {status === 'playing' && hintsAllowed(mode) && <button className="btn" onClick={nextHint}>{hints >= 4 ? 'Ver solución' : `Pista ${hints + 1}`}</button>}
-            {status === 'playing' && !hintsAllowed(mode) && <span className="muted small">Evaluación: sin pistas.</span>}
-            {status === 'playing' && !hintsAllowed(mode) && <button className="btn ghost sm" onClick={reveal}>Rendirse</button>}
+            {status === 'playing' && !hintsAllowed(mode) && <span className="muted small">{oneShot(mode) ? 'Sin pistas: tienes un solo intento.' : 'Evaluación: sin pistas.'}</span>}
+            {status === 'playing' && !hintsAllowed(mode) && <button className="btn ghost sm" onClick={reveal}>{oneShot(mode) ? 'Pasar' : 'Rendirse'}</button>}
           </div>
         </div>
         <div className="chat-log">{msgs.map((m, i) => <CoachBubble key={i} msg={m} />)}</div>
@@ -221,6 +232,13 @@ function SquaresRunner(props: Props & { ex: SquaresExercise }) {
       setFbMarks(answer.map((a) => ({ square: a, kind: 'good' })));
       setMsgs((m) => [...m, { text: `¡Exacto! ${ex.explanation}`, tone: 'good' }]);
       finish(props, { correct: tries === 0, hints, firstTry: tries === 0, revealed: false });
+      return;
+    }
+    if (oneShot(mode)) {
+      setDone(true);
+      setFbMarks([...answer.map((a) => ({ square: a, kind: 'good' as const })), ...extra.map((e) => ({ square: e, kind: 'bad' as const }))]);
+      setMsgs((m) => [...m, { text: `No era exacto. Las casillas correctas están en verde: ${answer.join(', ') || 'ninguna'}.`, tone: 'bad' }]);
+      finish(props, { correct: false, hints: 0, firstTry: false, revealed: false });
       return;
     }
     setTries((t) => t + 1);
@@ -285,7 +303,7 @@ function ChoiceRunner(props: Props & { ex: ChoiceExercise }) {
     if (ex.options[i].correct) {
       setDone(true);
       finish(props, { correct: next.length === 1, hints: hint, firstTry: next.length === 1, revealed: false }, 8);
-    } else if (mode === 'evaluacion') {
+    } else if (mode === 'evaluacion' || oneShot(mode)) {
       setDone(true);
       finish(props, { correct: false, hints: 0, firstTry: false, revealed: false }, 8);
     }

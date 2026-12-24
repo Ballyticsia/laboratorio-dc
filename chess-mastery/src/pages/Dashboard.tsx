@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
+import { computeRating } from '../progress/rating';
 import { ArrowRight, Award, Check, ChevronRight, Circle, Lock, RotateCcw } from 'lucide-react';
 import { useProgress, today, update } from '../progress/store';
 import { ACHIEVEMENTS, playerLevel } from '../progress/learning';
@@ -62,6 +63,8 @@ export default function Dashboard() {
   const gotN = allMedals.filter(([id]) => p.achievements.includes(id)).length;
   const medals = [...allMedals.filter(([id]) => p.achievements.includes(id)), ...allMedals.filter(([id]) => !p.achievements.includes(id))].slice(0, Math.max(5, Math.min(gotN + 2, allMedals.length)));
   const anyXp = days.some((d) => d.xp > 0);
+
+  const rating = useMemo(() => computeRating(p.games), [p.games]);
 
   const aside = (
     <div className="home-aside">
@@ -144,11 +147,13 @@ export default function Dashboard() {
             <div><dt>Racha</dt><dd>{plural(p.daily.streak, 'día')}</dd></div>
             <div><dt>Objetivo de hoy</dt><dd>{Math.min(doneToday, p.settings.dailyGoal)} de {p.settings.dailyGoal} ejercicios</dd></div>
             <div><dt>Aciertos a la primera</dt><dd>{s.attempts ? pct(s.accuracy) : 'Sin datos aún'}</dd></div>
+            <div><dt>Puntuación estimada</dt><dd>{rating.games ? <Link to="/analisis">{rating.rating}{rating.provisional ? ' (provisional)' : ''}</Link> : <Link to="/jugar/independiente">Juega sin ayuda</Link>}</dd></div>
           </dl>
           <dl className="figs">
             <div><dt>Lecciones dominadas</dt><dd>{s.lessonsMastered} de {LESSONS.length}</dd></div>
             <div><dt>Conceptos dominados</dt><dd>{s.mastered.length}</dd></div>
             <div><dt>Pistas por ejercicio</dt><dd>{s.attempts ? s.hintRate.toFixed(1) : 'Sin datos aún'}</dd></div>
+            <div><dt>Récord en contrarreloj</dt><dd>{Math.max(0, ...Object.values(p.rush.best)) || <Link to="/contrarreloj">Pruébala</Link>}</dd></div>
           </dl>
         </div>
       </section>
