@@ -4981,6 +4981,11 @@
    "fijado": "2026-12-24T00:22Z",
    "tarde": false,
    "picks": []
+  },
+  "2026-12-25": {
+   "fijado": "2026-12-24T22:55Z",
+   "tarde": false,
+   "picks": []
   }
  },
  "reglas": {
@@ -4989,7 +4994,20 @@
   "valor": "Hasta 3 por día: el modelo propio ve un valor esperado de 5 % o más con la cuota de la casa y al menos 3 puntos sobre el mercado sin margen; cuota entre 1,50 y 6,00; sin repetir partidos de los seguros.",
   "fijado": "La lista de cada día se fija a las 18:00 (hora de Chile) del día anterior y no cambia.",
   "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
-  "cambios": []
+  "cambios": [
+   {
+    "dia": "2026-12-25",
+    "texto": "La lista Valor quedó en pausa: en 149 picks acertó 20 % cuando el modelo esperaba 37 %, con −39,3 unidades. Desde ese día solo se publican favoritos claros; el historial de Valor sigue a la vista."
+   }
+  ]
  },
- "actualizado": "2026-12-24T19:24Z"
+ "actualizado": "2026-12-24T22:55Z",
+ "valor_pausa": {
+  "dia": "2026-12-25",
+  "n": 149,
+  "acierto": 0.2013,
+  "esperado": 0.3735,
+  "unidades": -39.31,
+  "roi": -0.2638
+ }
 }
