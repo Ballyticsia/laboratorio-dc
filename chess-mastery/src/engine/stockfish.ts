@@ -11,11 +11,15 @@ export class StockfishEngine {
   private listener: ((line: string) => void) | null = null;
   ready: Promise<void>;
 
-  constructor(url: string) {
+  /** Tope de tiempo por análisis (ms): con un motor lento, mejor una respuesta a tiempo que la profundidad pedida. */
+  private maxMs: number;
+
+  constructor(url: string, opts: { timeoutMs?: number; maxMs?: number } = {}) {
+    this.maxMs = opts.maxMs ?? 0;
     this.worker = new Worker(url);
     this.worker.onmessage = (e) => this.listener?.(String(e.data));
     this.ready = new Promise((resolve, reject) => {
-      const t = setTimeout(() => reject(new Error('Stockfish no respondió')), 15000);
+      const t = setTimeout(() => reject(new Error('Stockfish no respondió')), opts.timeoutMs ?? 15000);
       this.worker.onerror = (e) => { clearTimeout(t); reject(new Error('No se pudo cargar Stockfish: ' + e.message)); };
       this.listener = (line) => {
         if (line === 'uciok') this.send('isready');
@@ -64,7 +68,8 @@ export class StockfishEngine {
       this.send('ucinewgame');
       this.send(`setoption name MultiPV value ${multipv}`);
       this.send(`position fen ${fen}`);
-      this.send(opts.movetime ? `go movetime ${opts.movetime}` : `go depth ${opts.depth ?? 12}`);
+      const cap = this.maxMs ? ` movetime ${this.maxMs}` : '';
+      this.send(opts.movetime ? `go movetime ${opts.movetime}` : `go depth ${opts.depth ?? 12}${cap}`);
     });
   }
 

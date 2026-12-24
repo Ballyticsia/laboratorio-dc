@@ -1,3 +1,4 @@
+import { plural } from '../ui/text';
 import { useEffect, useMemo, useState } from 'react';
 import Board, { type Arrow, type Mark } from '../board/Board';
 import CoachChat from '../components/CoachChat';
@@ -87,7 +88,7 @@ export default function TutorPage() {
               <p className="faint small" style={{ marginTop: 10 }}>Tus partidas recientes (se carga la posición final; usa Deshacer para retroceder):</p>
               <div className="stack" style={{ gap: 4 }}>{recentGames.map((g) => (
                 <button key={g.id} className="btn sm ghost" style={{ justifyContent: 'flex-start' }} onClick={() => { load(g.startFen, g.sans); setMe(g.playerColor); }}>
-                  {new Date(g.date).toLocaleDateString('es')} · {g.result} · {Math.ceil(g.sans.length / 2)} jugadas
+                  {new Date(g.date).toLocaleDateString('es')} · {g.result} · {plural(Math.ceil(g.sans.length / 2), 'jugada')}
                 </button>))}</div>
             </>}
             {recentErrors.length > 0 && <>

@@ -1,6 +1,6 @@
 # Seguimiento del proyecto — Chess Mastery AI
 
-Última actualización: 17-12-2026.
+Última actualización: 24-12-2026.
 
 ## Terminado y verificado
 
@@ -17,10 +17,31 @@
 | Profesor IA | servidor propio con la clave fuera del cliente; las jugadas que cita la IA se validan contra jugadas legales, líneas del motor y la partida | `tests/server.test.ts` (saneado, /api/health) |
 | Profesor offline | explicaciones, 5 pistas progresivas, plan sugerido, conceptos detectados | pruebas de interfaz y uso en navegador |
 | Vega, asistente de voz | Habla durante las partidas: saluda, comenta tus jugadas y las del rival, avisa de amenazas y del final; responde preguntas (con Claude dentro de claude.ai, sin clave; si no, servidor propio o modo offline); entiende jugadas dictadas («caballo a f3», «enroque corto»), «silencio», «repite»; micrófono con botón o barra espaciadora; ajustes de voz, velocidad y cuánto habla | `tests/voice.test.ts` (dictado, lectura, saneado de jugadas, comentarios); `tests/ui.test.tsx` (jugada dictada en una partida); visor de claude.ai: saludo, comentarios y permiso para usar Claude |
-| Accesibilidad | tema claro/oscuro, paleta para daltonismo, coordenadas, notación en español o inglés | navegador |
+| Accesibilidad | tema claro/oscuro, paleta para daltonismo, coordenadas, notación en español o inglés, tamaño de texto (normal, grande, muy grande) | navegador |
+| Celular | Partida en pantalla completa: tablero ancho, barras de jugador con piezas capturadas y ventaja de material, barra de evaluación horizontal, botones grandes (Girar, Deshacer, Abandonar con doble toque, Nueva), jugadas en una tira deslizable, Vega compacta (solo su último mensaje), rutina plegable. Al arrastrar con el dedo la pieza se dibuja por encima del dedo y se marca la casilla de destino. Confirmación opcional antes de jugar. Barra inferior con Inicio, Academia, Práctica, Jugar y Táctica | Visor de claude.ai a 390×844: ninguna de las 19 pantallas se desborda; partida jugada con toques (jugada, confirmación, respuesta del rival y comentario de Vega). `tests/ui.test.tsx` |
+| Relojes | 3+2, 5+3, 10+5, 15+10, 30 min o sin reloj; incremento por jugada, aviso de poco tiempo, derrota por tiempo; se pausa al cambiar de app | `tests/mobile.test.ts` (formato y lectura); visor: tiempos e incrementos correctos |
+| Partida a medias | La partida en curso se guarda en cada jugada y al cerrar o recargar (con el tiempo que lleva pensando el bando que mueve). Inicio y Jugar ofrecen «Continuar»; una jugada guardada imposible no rompe la pantalla, se recupera la parte válida | Visor: recargar y continuar con los relojes exactos; `tests/ui.test.tsx` |
+| Práctica rápida | Sesiones de 3, 5 o 10 minutos: primero tus errores de partida con repaso pendiente, luego conceptos que tocan o que fallas, luego ejercicios de tus lecciones (sin desafíos largos ni repetidos); resumen y XP al final | `tests/mobile.test.ts`, `tests/ui.test.tsx`; visor |
+| Sincronización | Dentro de claude.ai el progreso se guarda en tu espacio privado del artefacto (base de datos de claude.ai) y se combina entre celular y computador sin perder nada: lecciones, conceptos, errores, partidas, historial y logros se unen; los ajustes más recientes ganan; reiniciar el progreso se propaga. Nunca escribe antes de leer lo guardado. Se puede desactivar | `tests/sync.test.ts` (combinación, documentos, base de datos simulada: no escribe antes de leer, no repite escrituras, reinicio); visor: «Sincronizado» |
+| Copias de seguridad | Descargar copia (dentro de claude.ai con el permiso de descargas), copiar al portapapeles, importar archivo o pegar copia. PGN de cada partida: copiar o descargar | visor; `tests/progress.test.ts` |
+| Personalización | Color de acento (6), 8 tableros, tamaño de texto, sonidos sintetizados (jugada, captura, enroque, jaque, coronación, aciertos, poco tiempo), vibración donde el navegador la permite, marcar jugadas posibles, resaltar última jugada, coronar siempre a dama, confirmar jugadas (nunca, en pantallas táctiles, siempre), reloj, color y nivel por defecto | `tests/ui.test.tsx` (tema y reinicio); visor |
+| Vega personalizable | Nombre propio y 5 personalidades (cercana, tranquila, entusiasta, exigente, divertida) que cambian sus frases y su estilo con Claude; los hechos siguen saliendo del motor | `tests/mobile.test.ts` |
+| Motor dentro de claude.ai | Stockfish 10 (asm.js) cargado desde jsDelivr dentro de un worker, con tiempo máximo por jugada; si no carga, el motor interno | Visor con el archivo servido localmente: carga y juega; sin red: cae al motor interno sin errores visibles |
+| Protección ante fallos | Si una pantalla falla aparece un aviso con «Reintentar», «Ir al inicio» y, en una partida, «Descartar la partida a medias», en vez de una página en blanco | `tests/boundary.test.tsx` |
 
 ## Limitaciones conocidas (honestas)
 
+- **Motor desde jsDelivr**: en este entorno no hay salida a internet, así que la carga real
+  desde cdn.jsdelivr.net no se pudo probar; se comprobó con el mismo archivo servido en local
+  (las reglas de seguridad del visor lo permitieron). Si la red o el sitio lo bloquean, la app
+  usa el motor interno (más débil) y Configuración lo indica.
+- **Sincronización**: probada con la base de datos del emulador de claude.ai y con una base
+  simulada. Funciona solo dentro de claude.ai y entre dispositivos con la misma cuenta.
+  Fuera de claude.ai el progreso queda en el navegador (usa «Descargar copia»).
+- **Vibración**: los iPhone no permiten vibrar desde una página web; la opción solo aparece
+  donde el navegador lo admite.
+- **Dictado por voz en la app del celular**: depende de que claude.ai ofrezca el micrófono a
+  los artefactos en esa app; si no está, Vega se usa escribiendo.
 - **Vega con Claude**: la respuesta real de Claude y la voz real solo se pueden oír abriendo la página en claude.ai (aquí se comprobó hasta el permiso de uso). Fuera de claude.ai usa la voz y el micrófono del navegador si existen.
 - **Profesor con IA (servidor propio)**: no se probó con una llamada real a la API porque este entorno no tiene
   credenciales. El servidor, el saneado y el modo sin credenciales sí están probados.
@@ -47,7 +68,12 @@
 ## Registro de verificación de esta fase
 
 - `npx tsc -b`: sin errores.
-- `npm test`: 97 pruebas pasan (tras añadir a Vega; antes 69) (1 omitida a propósito: imprime respuestas solo si `PRINT=1`).
+- `npm test`: 120 pruebas pasan (antes 97) (1 omitida a propósito: imprime respuestas solo si `PRINT=1`).
+- Visor de claude.ai (emulador) a 390×844 y 1280×860: 19 pantallas sin desbordes ni errores;
+  partida con reloj 5+3, confirmación, recarga y continuación con los tiempos exactos;
+  práctica rápida; sincronización «Sincronizado». Se corrigieron: Configuración se salía de
+  la pantalla en el celular, una jugada repetida por un toque doble podía romper la partida,
+  y el reloj guardado perdía el incremento y lo pensado antes de recargar.
 - `npm run validate:engine`: 95 ejercicios, sin problemas. Corrigió 5 posiciones ilegales
   (una pieza ya daba jaque al bando que no movía) y quitó soluciones malas: Cf3 permitía
   …Dxf2 mate, Cb5 dejaba el caballo atrapado, Cc5+ no ganaba la dama (…De7), …d6 permitía

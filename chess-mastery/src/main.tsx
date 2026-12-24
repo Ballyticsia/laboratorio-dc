@@ -4,6 +4,16 @@ import App from './App';
 import './styles/app.css';
 import './styles/board.css';
 import { initEngine } from './engine';
+import { getProgress, onLocalChange } from './progress/store';
+import { applySyncSetting, startSync } from './progress/sync';
 
 initEngine();
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+
+// Sincronización entre dispositivos (solo dentro de claude.ai; si no, todo queda en este navegador)
+void startSync();
+let syncOn = getProgress().settings.sync;
+onLocalChange(() => {
+  const now = getProgress().settings.sync;
+  if (now !== syncOn) { syncOn = now; applySyncSetting(); }
+});

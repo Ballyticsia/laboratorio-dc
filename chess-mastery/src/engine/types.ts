@@ -12,7 +12,8 @@ export interface EngineLine {
 
 export interface AnalyzeOptions { depth?: number; movetime?: number; multipv?: number }
 
-export type EngineKind = 'stockfish' | 'js';
+/** stockfish = Stockfish 19 (WebAssembly, archivos propios); stockfish10 = Stockfish 10 (asm.js, desde jsDelivr); js = motor interno. */
+export type EngineKind = 'stockfish' | 'stockfish10' | 'js';
 
 /** Convierte una línea a una puntuación numérica comparable (cp, mate = ±10000). */
 export function lineScore(l: EngineLine | undefined): number {

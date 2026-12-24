@@ -14,22 +14,46 @@ let kind: EngineKind = 'js';
 let initPromise: Promise<EngineKind> | null = null;
 const listeners = new Set<(k: EngineKind) => void>();
 
+/**
+ * Stockfish 10 en asm.js (no necesita WebAssembly), servido por jsDelivr desde el paquete npm
+ * `stockfish`. Se usa cuando la app no tiene sus propios archivos de Stockfish (p. ej. dentro de
+ * claude.ai). Versión fija para que el archivo no cambie.
+ */
+export const STOCKFISH_CDN = 'https://cdn.jsdelivr.net/npm/stockfish@10.0.2/src/stockfish.asm.js';
+
 export function engineKind(): EngineKind { return kind; }
+export function engineLabel(k: EngineKind): string {
+  return k === 'stockfish' ? 'Stockfish 19 (WebAssembly, en tu dispositivo)'
+    : k === 'stockfish10' ? 'Stockfish 10 (asm.js, cargado desde jsDelivr, corre en tu dispositivo)'
+    : 'motor interno de respaldo (más débil; Stockfish no se pudo cargar o aún está cargando)';
+}
 export function onEngineChange(fn: (k: EngineKind) => void) { listeners.add(fn); return () => listeners.delete(fn); }
 
 export function initEngine(): Promise<EngineKind> {
   if (initPromise) return initPromise;
   initPromise = (async () => {
-    if (typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') return (kind = 'js');
-    try {
-      const url = new URL('stockfish/stockfish-19-lite-single.js', document.baseURI).href;
-      const e = new StockfishEngine(url);
-      await e.ready;
-      sf = e;
-      kind = 'stockfish';
-    } catch (err) {
-      console.warn('[motor] Stockfish no disponible, se usa el motor interno:', err);
-      kind = 'js';
+    if (typeof Worker === 'undefined') return (kind = 'js');
+    if (typeof WebAssembly !== 'undefined') {
+      try {
+        const url = new URL('stockfish/stockfish-19-lite-single.js', document.baseURI).href;
+        const e = new StockfishEngine(url);
+        await e.ready;
+        sf = e; kind = 'stockfish';
+      } catch (err) {
+        console.warn('[motor] Stockfish 19 no disponible:', err);
+      }
+    }
+    if (!sf) {
+      try {
+        // un worker propio (blob) que importa el motor del CDN
+        const src = URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(STOCKFISH_CDN)});`], { type: 'text/javascript' }));
+        const e = new StockfishEngine(src, { timeoutMs: 30000, maxMs: 6000 });
+        await e.ready;
+        sf = e; kind = 'stockfish10';
+      } catch (err) {
+        console.warn('[motor] Stockfish 10 no disponible, se usa el motor interno:', err);
+        kind = 'js';
+      }
     }
     listeners.forEach((l) => l(kind));
     return kind;
@@ -40,10 +64,11 @@ export function initEngine(): Promise<EngineKind> {
 const cache = new Map<string, EngineLine[]>();
 
 export async function analyze(fen: string, opts: AnalyzeOptions = {}): Promise<EngineLine[]> {
-  const key = `${fen}|${opts.depth ?? ''}|${opts.movetime ?? ''}|${opts.multipv ?? 1}`;
+  // mientras Stockfish carga (puede tardar en el celular) responde el motor interno
+  await Promise.race([initEngine(), new Promise((r) => setTimeout(r, 5000))]);
+  const key = `${kind}|${fen}|${opts.depth ?? ''}|${opts.movetime ?? ''}|${opts.multipv ?? 1}`;
   const hit = cache.get(key);
   if (hit) return hit;
-  await initEngine();
   const c = new Chess(fen);
   if (c.isGameOver()) return [];
   let res: EngineLine[];

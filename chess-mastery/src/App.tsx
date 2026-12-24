@@ -16,11 +16,14 @@ import ErrorsPage from './pages/ErrorsPage';
 import ChallengesPage from './pages/ChallengesPage';
 import SettingsPage from './pages/SettingsPage';
 import DiagnosticPage from './pages/DiagnosticPage';
+import PracticePage from './pages/PracticePage';
+import ErrorBoundary from './components/ErrorBoundary';
 
 interface NavItem { to: string; label: string; ico: string; group: string }
 const NAV: NavItem[] = [
   { to: '/', label: 'Inicio y progreso', ico: '◉', group: 'Tu academia' },
   { to: '/academia', label: 'Academia', ico: '▤', group: 'Tu academia' },
+  { to: '/practica', label: 'Práctica rápida', ico: '⏱', group: 'Tu academia' },
   { to: '/profesor', label: 'Profesor personal', ico: '✦', group: 'Tu academia' },
   { to: '/jugar/guiado', label: 'Partidas guiadas', ico: '♞', group: 'Jugar' },
   { to: '/jugar/independiente', label: 'Contra la computadora', ico: '♚', group: 'Jugar' },
@@ -44,6 +47,7 @@ function route(path: string): ReactNode {
   if (path === '/academia') return <Academy />;
   if ((p = match('/leccion/:id', path))) return lessonsById[p.id] ? <LessonPage id={p.id} /> : <NotFound />;
   if (path === '/profesor') return <TutorPage />;
+  if (path === '/practica') return <PracticePage />;
   if ((p = match('/jugar/:mode', path))) return <PlayPage initialMode={p.mode} />;
   if (path === '/jugar') return <PlayPage initialMode="semiguiado" />;
   if (path === '/tacticas') return <ModulePage module="tacticas" />;
@@ -72,9 +76,12 @@ export default function App() {
   const { settings } = useProgress();
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    document.documentElement.dataset.theme = settings.theme;
-    document.documentElement.dataset.palette = settings.palette;
-  }, [settings.theme, settings.palette]);
+    const d = document.documentElement.dataset;
+    d.theme = settings.theme;
+    d.palette = settings.palette;
+    d.accent = settings.accent;
+    d.text = settings.textSize;
+  }, [settings.theme, settings.palette, settings.accent, settings.textSize]);
   useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [path]);
 
   const base = '/' + (path.split('/')[1] ?? '');
@@ -100,10 +107,10 @@ export default function App() {
           <button className="btn ghost sm" onClick={() => setOpen(true)} aria-label="Abrir menú">☰</button>
           <div className="brand"><img src="pieces/wN.svg" alt="" />Chess Mastery</div>
         </header>
-        <main className="main">{route(path)}</main>
+        <main className="main"><ErrorBoundary resetKey={path}>{route(path)}</ErrorBoundary></main>
       </div>
       <nav className="bottom-nav" aria-label="Navegación rápida">
-        {[['/', '◉', 'Inicio'], ['/academia', '▤', 'Academia'], ['/jugar/guiado', '♞', 'Jugar'], ['/tacticas', '⚡', 'Táctica'], ['/profesor', '✦', 'Profesor']].map(([to, i, l]) => (
+        {[['/', '◉', 'Inicio'], ['/academia', '▤', 'Academia'], ['/practica', '⏱', 'Práctica'], ['/jugar/guiado', '♞', 'Jugar'], ['/tacticas', '⚡', 'Táctica']].map(([to, i, l]) => (
           <Link key={to} to={to} className={isActive(to) ? 'active' : ''}><span>{i}</span>{l}</Link>
         ))}
       </nav>

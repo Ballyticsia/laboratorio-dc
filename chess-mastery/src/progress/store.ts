@@ -54,14 +54,34 @@ export interface GameRecord {
   analyzed?: boolean;
 }
 
+export type Accent = 'ambar' | 'azul' | 'verde' | 'violeta' | 'rosa' | 'turquesa';
+export type BoardTheme = 'grafito' | 'bosque' | 'arena' | 'oceano' | 'marmol' | 'nogal' | 'lavanda' | 'contraste';
+export type VegaStyle = 'cercana' | 'tranquila' | 'entusiasta' | 'exigente' | 'divertida';
+export type TextSize = 'normal' | 'grande' | 'muy-grande';
+/** Control de tiempo: '' = sin reloj; si no, "minutos+incremento". */
+export type TimeControl = '' | '3+2' | '5+3' | '10+5' | '15+10' | '30+0';
+
 export interface Settings {
   theme: 'dark' | 'light';
+  accent: Accent;
+  textSize: TextSize;
   notation: Notation;
   palette: 'normal' | 'daltonico';
-  boardTheme: 'grafito' | 'bosque' | 'arena' | 'oceano';
+  boardTheme: BoardTheme;
   animations: boolean;
   sound: boolean;
+  vibrate: boolean;
   showCoords: boolean;
+  /** Puntos en las casillas a las que puede ir la pieza elegida. */
+  showLegal: boolean;
+  highlightLast: boolean;
+  /** Pedir confirmación antes de jugar: evita toques accidentales en el celular. */
+  confirmMove: 'nunca' | 'celular' | 'siempre';
+  autoQueen: boolean;
+  /** Valores por defecto al empezar una partida. */
+  clock: TimeControl;
+  defaultLevel: number;
+  defaultColor: 'w' | 'b' | 'r';
   /** Nivel de ayuda visual del laboratorio y partidas: 3 = máxima, 0 = ninguna. */
   assist: number;
   /** Rutina mental: 'completa' (8 preguntas), 'breve' (3) o 'oculta'. */
@@ -72,8 +92,25 @@ export interface Settings {
   talk: 'poco' | 'normal' | 'mucho';
   voiceName: '' | 'buttery' | 'airy' | 'glassy' | 'rounded';
   voiceRate: number;
+  vegaName: string;
+  vegaStyle: VegaStyle;
   dailyGoal: number;
   name: string;
+  /** Guardar el progreso en tu cuenta para verlo en el celular y en el computador. */
+  sync: boolean;
+}
+
+/** Partida sin terminar: se puede continuar tras recargar o en otro dispositivo. */
+export interface SavedGame {
+  id: string;
+  startFen: string;
+  sans: string[];
+  me: 'w' | 'b';
+  level: number;
+  mode: string;
+  tc: string;
+  clock: { w: number; b: number } | null;
+  savedAt: string;
 }
 
 export interface Progress {
@@ -89,11 +126,27 @@ export interface Progress {
   achievements: string[];
   diagnostic?: { date: string; results: Record<string, boolean> };
   settings: Settings;
+  /** Momento del último cambio de ajustes (para elegir los más nuevos al sincronizar). */
+  settingsAt: string;
+  current: SavedGame | null;
+  currentAt: string;
+  /** Fecha del último «reiniciar progreso»; los datos anteriores a ella se descartan al sincronizar. */
+  resetAt: string;
+  updatedAt: string;
 }
 
 const KEY = 'chess-mastery-progress-v1';
 
 export const today = () => new Date().toISOString().slice(0, 10);
+
+export const DEFAULT_SETTINGS: Settings = {
+  theme: 'dark', accent: 'ambar', textSize: 'normal',
+  notation: 'es', palette: 'normal', boardTheme: 'grafito', animations: true, sound: true, vibrate: true,
+  showCoords: true, showLegal: true, highlightLast: true, confirmMove: 'nunca', autoQueen: false,
+  clock: '', defaultLevel: 2, defaultColor: 'w',
+  assist: 3, routine: 'completa', aiTutor: true, voiceOn: true, talk: 'normal', voiceName: '', voiceRate: 1.05,
+  vegaName: 'Vega', vegaStyle: 'cercana', dailyGoal: 10, name: '', sync: true,
+};
 
 export function defaultProgress(): Progress {
   return {
@@ -108,10 +161,14 @@ export function defaultProgress(): Progress {
     history: [],
     achievements: [],
     settings: {
+      ...DEFAULT_SETTINGS,
       theme: typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark',
-      notation: 'es', palette: 'normal', boardTheme: 'grafito', animations: true, sound: true,
-      showCoords: true, assist: 3, routine: 'completa', aiTutor: true, voiceOn: true, talk: 'normal', voiceName: '', voiceRate: 1.05, dailyGoal: 10, name: '',
     },
+    settingsAt: '',
+    current: null,
+    currentAt: '',
+    resetAt: '',
+    updatedAt: '',
   };
 }
 
@@ -136,11 +193,15 @@ export function migrate(p: Partial<Progress>): Progress {
     daily: { ...d.daily, ...(p.daily ?? {}) },
     lessons: p.lessons ?? {}, concepts: p.concepts ?? {}, errors: p.errors ?? [], games: p.games ?? [],
     history: p.history ?? [], achievements: p.achievements ?? [],
+    settingsAt: p.settingsAt ?? '', current: p.current ?? null, currentAt: p.currentAt ?? '',
+    resetAt: p.resetAt ?? '', updatedAt: p.updatedAt ?? '',
   };
 }
 
 let state: Progress = load();
 const subs = new Set<() => void>();
+/** Avisos de cambios hechos en ESTE dispositivo (los usa la sincronización). */
+const localSubs = new Set<() => void>();
 
 function persist() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* almacenamiento lleno o privado */ }
@@ -152,19 +213,40 @@ export function getProgress(): Progress { return state; }
 export function update(fn: (draft: Progress) => void) {
   const next: Progress = structuredClone(state);
   fn(next);
+  const now = new Date().toISOString();
+  if (JSON.stringify(next.settings) !== JSON.stringify(state.settings)) next.settingsAt = now;
+  if (JSON.stringify(next.current) !== JSON.stringify(state.current)) next.currentAt = now;
+  next.updatedAt = now;
   state = next;
   persist();
+  localSubs.forEach((s) => s());
 }
 
-export function resetProgress() { state = defaultProgress(); persist(); }
+/** Reemplaza el estado con datos llegados de otro dispositivo (ya combinados). */
+export function replaceState(p: Progress) { state = p; persist(); }
+
+export function onLocalChange(fn: () => void) { localSubs.add(fn); return () => { localSubs.delete(fn); }; }
+
+export function resetProgress() {
+  const d = defaultProgress();
+  d.settings = state.settings; // reiniciar el progreso no borra tus preferencias
+  d.settingsAt = state.settingsAt;
+  d.resetAt = d.updatedAt = new Date().toISOString();
+  state = d;
+  persist();
+  localSubs.forEach((s) => s());
+}
 
 export function exportProgress(): string { return JSON.stringify(state, null, 2); }
 
 export function importProgress(json: string) {
-  const parsed = JSON.parse(json);
-  if (parsed.version !== 1) throw new Error('Versión de archivo desconocida');
+  let parsed;
+  try { parsed = JSON.parse(json); } catch { throw new Error('el texto no es una copia de progreso válida'); }
+  if (!parsed || parsed.version !== 1) throw new Error('versión de archivo desconocida');
   state = migrate(parsed);
+  state.updatedAt = new Date().toISOString();
   persist();
+  localSubs.forEach((s) => s());
 }
 
 export function useProgress(): Progress {

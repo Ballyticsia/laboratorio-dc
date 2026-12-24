@@ -58,3 +58,9 @@
 .promo button { width: 18%; aspect-ratio: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
 .promo button img { width: 100%; }
 .promo-cancel { width: 9% !important; font-size: 1.2rem; }
+.theme-marmol { --sq-light: #ecebe7; --sq-dark: #a6a39c; --coord-l: #8c8982; --coord-d: #ecebe7; }
+.theme-nogal { --sq-light: #e8cfa6; --sq-dark: #8a5a3b; --coord-l: #8a5a3b; --coord-d: #e8cfa6; }
+.theme-lavanda { --sq-light: #ebe6f3; --sq-dark: #9584bf; --coord-l: #8574b0; --coord-d: #ebe6f3; }
+.theme-contraste { --sq-light: #ffffff; --sq-dark: #3d4350; --coord-l: #3d4350; --coord-d: #ffffff; }
+.sq.hover::after { content: ''; position: absolute; inset: -8%; border-radius: 50%; background: rgba(20, 20, 30, .22); z-index: 4; }
+.piece { -webkit-user-drag: none; }

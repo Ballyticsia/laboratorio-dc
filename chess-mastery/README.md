@@ -5,6 +5,10 @@ lecciones con método de 9 pasos, profesor que explica cada jugada, partidas con
 laboratorio de posiciones, entrenamiento de visualización, aperturas por ideas, finales,
 academia de mate, análisis de tus partidas e historial de errores con repaso espaciado.
 
+Pensada también para el **celular**: partida a pantalla completa con relojes, arrastre con
+el dedo, confirmación de jugadas, práctica rápida de 3–10 minutos y progreso sincronizado
+entre dispositivos cuando se usa dentro de claude.ai.
+
 Todo lo esencial funciona **sin conexión y sin API de pago**: el motor (Stockfish 19 en
 WebAssembly) corre en tu navegador y el profesor tiene un modo offline basado en reglas.
 El profesor con IA (Claude) es opcional y se conecta a través de un servidor propio.
@@ -59,15 +63,25 @@ npm run validate:engine    # revisa con Stockfish las soluciones de los ejercici
   posición deja en jaque al bando que no mueve.
 - `tests/progress.test.ts`: repaso espaciado, dominio, errores, exportar/importar.
 - `tests/server.test.ts`: saneado de jugadas de la IA y endpoints del servidor.
-- `tests/ui.test.tsx`: todas las rutas se renderizan; un ejercicio registra el intento.
+- `tests/ui.test.tsx`: todas las rutas se renderizan; un ejercicio registra el intento;
+  Vega juega una jugada dictada; reinicio con confirmación; práctica rápida; partida
+  guardada dañada.
+- `tests/sync.test.ts`: combinación del progreso entre dispositivos y sincronización con
+  una base de datos simulada (no escribe antes de leer, no repite escrituras).
+- `tests/mobile.test.ts`: relojes, material capturado, práctica rápida, ajustes nuevos y
+  personalidades de Vega.
+- `tests/boundary.test.tsx`: aviso cuando una pantalla falla.
 - `validate:engine`: Stockfish evalúa cada ejercicio de jugada y avisa si la solución
   no está cerca de la mejor jugada (se ejecuta aparte porque Stockfish no arranca
   dentro del ejecutor de pruebas).
 
 ## Datos
 
-El progreso se guarda en `localStorage` del navegador. En **Configuración** puedes
-exportarlo a un archivo JSON, importarlo en otro equipo o reiniciarlo.
+El progreso se guarda en `localStorage` del navegador. Dentro de claude.ai además se
+sincroniza con tu espacio privado del artefacto, así continúas en el celular lo que
+empezaste en el computador (se puede desactivar en **Configuración**). Allí también puedes
+descargar o copiar una copia de seguridad, importarla o reiniciar el progreso (tus ajustes
+se conservan).
 
 ## Estado del proyecto
 
@@ -75,6 +89,7 @@ Ver [PROYECTO.md](PROYECTO.md): qué está terminado, qué falta y cómo se veri
 
 ## Licencias de terceros
 
-- Stockfish 19 (paquete `stockfish`): GPL-3.0.
+- Stockfish 19 (paquete `stockfish`) y Stockfish 10 asm.js (cargado desde jsDelivr dentro
+  de claude.ai): GPL-3.0.
 - Piezas «cburnett»: CC BY-SA 3.0 (Colin M. L. Burnett).
 - chess.js: BSD-2-Clause.

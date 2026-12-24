@@ -1,4 +1,6 @@
+import { plural } from '../ui/text';
 import { useMemo, useState } from 'react';
+import { copyText, saveFile } from '../ui/files';
 import { Chess } from 'chess.js';
 import Board from '../board/Board';
 import { useProgress, update, type GameRecord } from '../progress/store';
@@ -51,7 +53,7 @@ function GameList() {
               <div key={g.id} className="row between" style={{ borderBottom: '1px solid var(--line)', paddingBottom: 8 }}>
                 <div>
                   <div>{new Date(g.date).toLocaleDateString('es')} · {g.mode} · {g.level ? `nivel ${g.level}` : 'importada'} · con {g.playerColor === 'w' ? 'blancas' : 'negras'}</div>
-                  <div className="faint small">{g.sans.length} jugadas · {g.result} ({g.reason}) {g.accuracy !== undefined && `· precisión ${Math.round(g.accuracy)}%`}</div>
+                  <div className="faint small">{plural(Math.ceil(g.sans.length / 2), 'jugada')} · {g.result} ({g.reason}) {g.accuracy !== undefined && `· precisión ${Math.round(g.accuracy)}%`}</div>
                 </div>
                 <div className="row"><span className={`chip ${won ? 'good' : g.result === '1/2-1/2' ? '' : 'bad'}`}>{won ? 'victoria' : g.result === '1/2-1/2' ? 'tablas' : g.result === '*' ? '—' : 'derrota'}</span><Link to={`/analisis/${g.id}`} className="btn sm primary">{g.analyzed ? 'Ver informe' : 'Analizar'}</Link></div>
               </div>
@@ -80,6 +82,7 @@ function GameAnalysis({ game }: { game: GameRecord }) {
   const [prog, setProg] = useState<[number, number] | null>(null);
   const [view, setView] = useState(game.sans.length);
   const [practice, setPractice] = useState<PlyReport | null>(null);
+  const [fileMsg, setFileMsg] = useState('');
 
   const fens = useMemo(() => { const c = new Chess(game.startFen); const out = [c.fen()]; for (const s of game.sans) { c.move(s); out.push(c.fen()); } return out; }, [game]);
   const classes = useMemo(() => { const arr: (string | undefined)[] = []; rep?.plies.forEach((pl) => { arr[pl.ply] = pl.cls; }); return arr; }, [rep]);
@@ -111,6 +114,12 @@ function GameAnalysis({ game }: { game: GameRecord }) {
     <div>
       <div className="row between"><Link to="/analisis" className="btn ghost sm">← Mis partidas</Link><span className="faint small">{game.result} · {game.reason}</span></div>
       <h1 style={{ marginTop: 10 }}>Informe de la partida</h1>
+      <div className="row" style={{ marginBottom: 10 }}>
+        <button className="btn sm" onClick={async () => setFileMsg((await copyText(game.pgn)) ? 'PGN copiado.' : 'No se pudo copiar; selecciona el texto de abajo.')}>Copiar PGN</button>
+        <button className="btn sm" onClick={async () => setFileMsg((await saveFile(`partida-${game.date.slice(0, 10)}-${game.id}.txt`, game.pgn)).msg)}>Descargar PGN</button>
+        {fileMsg && <span className="faint small">{fileMsg}</span>}
+      </div>
+      {fileMsg.startsWith('No se pudo copiar') && <textarea readOnly rows={4} value={game.pgn} onFocus={(e) => e.target.select()} />}
       {!rep && !prog && <div className="card"><p>El motor revisará cada una de tus jugadas (tarda unos segundos por jugada).</p><button className="btn primary" onClick={run}>Generar informe</button></div>}
       {prog && <div className="card"><p>Analizando jugada {prog[0]} de {prog[1]}…</p><div className="bar"><div style={{ width: `${(prog[0] / Math.max(1, prog[1])) * 100}%` }} /></div></div>}
       <div className="play-area" style={{ marginTop: 14 }}>

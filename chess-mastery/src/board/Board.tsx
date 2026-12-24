@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from '
 import { Chess, type Move } from 'chess.js';
 import { FILES, type Color, type Square, type PieceSymbol, fileIndex, rankIndex, makeChess } from '../chess/util';
 import { useSettings } from '../progress/store';
+import { moveFeedback } from '../ui/feedback';
 
 export type MarkKind =
   | 'attack' | 'defend' | 'hanging' | 'escape' | 'blocked' | 'controlled' | 'hint' | 'select'
@@ -32,6 +33,11 @@ export interface BoardProps {
   hideCoords?: boolean;
   /** Oculta las piezas (entrenamiento a ciegas). */
   hidePieces?: boolean;
+}
+
+/** Arrastre con el dedo que ya se alejó del punto de partida (un toque simple no cuenta). */
+function lifted(d: { touch: boolean; x: number; y: number; x0: number; y0: number }) {
+  return d.touch && Math.hypot(d.x - d.x0, d.y - d.y0) > 10;
 }
 
 interface PieceSprite { key: string; square: Square; type: PieceSymbol; color: Color }
@@ -77,7 +83,7 @@ export default function Board({
   const settings = useSettings();
   const ref = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<Square | null>(null);
-  const [drag, setDrag] = useState<{ from: Square; x: number; y: number; type: PieceSymbol; color: Color } | null>(null);
+  const [drag, setDrag] = useState<{ from: Square; x: number; y: number; type: PieceSymbol; color: Color; touch: boolean; x0: number; y0: number } | null>(null);
   const [promo, setPromo] = useState<{ from: Square; to: Square; color: Color } | null>(null);
   const [userArrows, setUserArrows] = useState<Arrow[]>([]);
   const [userMarks, setUserMarks] = useState<Square[]>([]);
@@ -124,13 +130,17 @@ export default function Board({
     const needsPromo = p.type === 'p' && (to[1] === '8' || to[1] === '1');
     const legal = (chess.moves({ square: from, verbose: true }) as Move[]).filter((m) => m.to === to);
     if (!legal.length) { setSelected(null); return; }
-    if (needsPromo && !promotion) { setPromo({ from, to, color: p.color }); return; }
+    if (needsPromo && !promotion) {
+      if (settings.autoQueen) promotion = 'q';
+      else { setPromo({ from, to, color: p.color }); return; }
+    }
     const test = new Chess(fen);
     const m = test.move({ from, to, promotion });
     const ok = onMove?.({ from, to, promotion, san: m.san });
     setSelected(null);
     setPromo(null);
     if (ok === false) return;
+    moveFeedback(m.san, true);
   }
 
   function onPointerDown(e: RPE<HTMLDivElement>) {
@@ -148,8 +158,8 @@ export default function Board({
     }
     if (p && canMoveColor(p.color)) {
       setSelected(sq);
-      setDrag({ from: sq, x: e.clientX, y: e.clientY, type: p.type, color: p.color });
-      (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+      setDrag({ from: sq, x: e.clientX, y: e.clientY, type: p.type, color: p.color, touch: e.pointerType === 'touch', x0: e.clientX, y0: e.clientY });
+      try { (e.target as HTMLElement).setPointerCapture?.(e.pointerId); } catch { /* puntero ya liberado */ }
     } else setSelected(null);
   }
   function onPointerMove(e: RPE<HTMLDivElement>) {
@@ -171,10 +181,15 @@ export default function Board({
     if (drag) {
       const from = drag.from;
       setDrag(null);
-      if (sq && sq !== from) tryMove(from, sq);
+      // con el dedo, la pieza se dibuja por encima del toque: se suelta en la casilla que se ve
+      const target = lifted(drag) && ref.current ? squareAt(e.clientX, e.clientY - ref.current.getBoundingClientRect().width / 8 * 0.6) : sq;
+      if (target && target !== from) tryMove(from, target);
     }
   }
+  function onPointerCancel() { setDrag(null); drawStart.current = null; }
 
+  const hoverSq = drag && lifted(drag) && ref.current
+    ? squareAt(drag.x, drag.y - ref.current.getBoundingClientRect().width / 8 * 0.6) : null;
   const markMap = new Map<string, Mark[]>();
   for (const m of marks) markMap.set(m.square, [...(markMap.get(m.square) ?? []), m]);
   const legalTargets = new Map(legalFrom.map((m) => [m.to, !!m.captured]));
@@ -186,14 +201,15 @@ export default function Board({
     const light = (f + r) % 2 === 1;
     const ms = markMap.get(sq) ?? [];
     const cls = ['sq', light ? 'light' : 'dark'];
-    if (lastMove && (lastMove.from === sq || lastMove.to === sq)) cls.push('last');
+    if (settings.highlightLast && lastMove && (lastMove.from === sq || lastMove.to === sq)) cls.push('last');
+    if (hoverSq === sq) cls.push('hover');
     if (selected === sq) cls.push('selected');
     if (checkSq === sq) cls.push('check');
     if (userMarks.includes(sq)) cls.push('user-mark');
     squares.push(
       <div key={sq} className={cls.join(' ')} style={{ left: `${x * 12.5}%`, top: `${y * 12.5}%` }} data-square={sq}>
         {ms.map((m, i) => <div key={i} className={`mark mark-${m.kind}`}>{m.label && <span className="mark-label">{m.label}</span>}</div>)}
-        {legalTargets.has(sq) && <div className={legalTargets.get(sq) ? 'dot capture' : 'dot'} />}
+        {settings.showLegal && legalTargets.has(sq) && <div className={legalTargets.get(sq) ? 'dot capture' : 'dot'} />}
         {settings.showCoords && !hideCoords && x === 0 && <span className="coord rank">{r + 1}</span>}
         {settings.showCoords && !hideCoords && y === 7 && <span className="coord file">{FILES[f]}</span>}
       </div>,
@@ -212,6 +228,7 @@ export default function Board({
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
         onContextMenu={(e) => drawable && e.preventDefault()}
       >
         {squares}
@@ -222,7 +239,9 @@ export default function Board({
           if (dragging && ref.current) {
             const rect = ref.current.getBoundingClientRect();
             const size = rect.width / 8;
-            style = { transform: `translate(${drag.x - rect.left - size / 2}px, ${drag.y - rect.top - size / 2}px)`, zIndex: 20, transition: 'none' };
+            const up = lifted(drag);
+            const lift = up ? size * 0.6 : 0; // con el dedo encima no se vería la pieza
+            style = { transform: `translate(${drag.x - rect.left - size / 2}px, ${drag.y - rect.top - size / 2 - lift}px)`, zIndex: 20, transition: 'none', scale: up ? '1.45' : undefined };
           }
           return (
             <img key={s.key} className={`piece ${dragging ? 'dragging' : ''}`} src={pieceUrl(s.color, s.type)} alt="" draggable={false} style={style} />

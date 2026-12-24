@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { formatSan, type Notation } from '../chess/util';
 
 interface Props {
@@ -8,10 +9,40 @@ interface Props {
   onSelect: (plies: number) => void;
   notation: Notation;
   classes?: (string | undefined)[];
+  /** Una sola fila desplazable (celular). */
+  compact?: boolean;
 }
 
 /** Lista de jugadas navegable (también con flechas del teclado). */
-export default function MoveList({ startFen, sans, current, onSelect, notation, classes }: Props) {
+export default function MoveList({ startFen, sans, current, onSelect, notation, classes, compact }: Props) {
+  const strip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!compact) return;
+    const el = strip.current?.querySelector('.cur') as HTMLElement | null;
+    el?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+  }, [compact, current, sans.length]);
+  if (compact) {
+    const blackFirst0 = startFen.split(' ')[1] === 'b';
+    const no0 = Number(startFen.split(' ')[5] || 1);
+    return (
+      <div className="move-strip" ref={strip} aria-label="Jugadas">
+        <button className="btn sm" onClick={() => onSelect(Math.max(0, current - 1))} aria-label="Jugada anterior">◀</button>
+        <div className="move-strip-in">
+          {sans.map((s, k) => {
+            const ply = k + (blackFirst0 ? 1 : 0);
+            const num = no0 + Math.floor(ply / 2);
+            return (
+              <span key={k}>
+                {(ply % 2 === 0 || k === 0) && <span className="no">{num}.{ply % 2 === 1 ? '..' : ''}</span>}
+                <button className={`${current === k + 1 ? 'cur' : ''} ${classes?.[k] ? 'cls-' + classes[k] : ''}`} onClick={() => onSelect(k + 1)}>{formatSan(s, notation)}</button>
+              </span>
+            );
+          })}
+        </div>
+        <button className="btn sm" onClick={() => onSelect(Math.min(sans.length, current + 1))} aria-label="Jugada siguiente">▶</button>
+      </div>
+    );
+  }
   const blackFirst = startFen.split(' ')[1] === 'b';
   let no = Number(startFen.split(' ')[5] || 1);
   const rows: { no: number; w?: number; b?: number }[] = [];

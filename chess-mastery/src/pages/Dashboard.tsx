@@ -1,10 +1,12 @@
+import { resumable } from '../chess/replay';
+import { plural } from '../ui/text';
 import { useProgress, today } from '../progress/store';
 import { ACHIEVEMENTS, playerLevel } from '../progress/learning';
 import { overallStats, recommendedLesson, lastDays, lessonForConcept } from '../progress/stats';
 import { conceptName, LESSONS } from '../curriculum';
 import { Link } from '../router';
 import { useEffect, useState } from 'react';
-import { engineKind, onEngineChange } from '../engine';
+import { engineLabel, engineKind, onEngineChange } from '../engine';
 
 const pct = (x: number | null) => (x === null ? '—' : `${Math.round(x * 100)}%`);
 
@@ -35,6 +37,20 @@ export default function Dashboard() {
           </div>
         </div>
       )}
+
+      {resumable(p.current) && (
+        <div className="card resume-card">
+          <div style={{ flex: 1 }}><strong>Tienes una partida a medias</strong><div className="faint small">{plural(Math.ceil(resumable(p.current)!.length / 2), 'jugada')} · rival nivel {p.current!.level}{p.current!.tc ? ` · reloj ${p.current!.tc}` : ''}</div></div>
+          <Link to={`/jugar/${p.current!.mode}`} className="btn primary">Continuar partida</Link>
+        </div>
+      )}
+      <div className="card quick-card" style={{ marginBottom: 14 }}>
+        <div style={{ flex: 1 }}>
+          <h3 style={{ margin: 0 }}>Práctica rápida</h3>
+          <p className="muted small" style={{ margin: 0 }}>3, 5 o 10 minutos: tus errores pendientes, repasos y ejercicios de lo que estudias.</p>
+        </div>
+        <Link to="/practica" className="btn primary">Practicar 5 min</Link>
+      </div>
 
       <div className="grid cols-4">
         <div className="card"><div className="stat-label">Nivel de jugador</div><div className="stat">{lvl.level}</div><div className="bar"><div style={{ width: `${(lvl.into / lvl.need) * 100}%` }} /></div><div className="faint small" style={{ marginTop: 4 }}>{lvl.into}/{lvl.need} XP</div></div>
@@ -100,7 +116,7 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
-      <p className="faint small" style={{ marginTop: 14 }}>Motor de análisis: {eng === 'stockfish' ? 'Stockfish 19 (WASM)' : 'motor interno de respaldo (Stockfish no disponible o cargando)'}.</p>
+      <p className="faint small" style={{ marginTop: 14 }}>Motor de análisis: {engineLabel(eng)}.</p>
     </div>
   );
 }

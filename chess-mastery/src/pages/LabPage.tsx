@@ -1,4 +1,6 @@
+import { plural } from '../ui/text';
 import { useEffect, useMemo, useState } from 'react';
+import { copyText } from '../ui/files';
 import { Chess, type Move } from 'chess.js';
 import Board, { type Arrow, type Mark } from '../board/Board';
 import { MarkLegend } from '../components/Coach';
@@ -192,7 +194,7 @@ export default function LabPage() {
                     {variants.slice().reverse().map((v) => (
                       <button key={v.id} className="btn sm ghost" style={{ justifyContent: 'flex-start', textAlign: 'left' }}
                         onClick={() => { const cut = line.slice(cur); setVariants((vs) => [...vs.filter((x) => x.id !== v.id), ...(cut.length && line.length > v.prefix.length ? [{ id: Date.now(), prefix: line.slice(0, v.prefix.length), tail: line.slice(v.prefix.length) }] : [])]); setLine([...v.prefix, ...v.tail]); setCur(v.prefix.length + 1); }}>
-                        Tras {v.prefix.length} jugadas: {formatLine(v.tail.slice(0, 6), fensAfter(startFen, v.prefix).pop()!, n)}{v.tail.length > 6 ? ' …' : ''}
+                        Tras {plural(v.prefix.length, 'jugada')}: {formatLine(v.tail.slice(0, 6), fensAfter(startFen, v.prefix).pop()!, n)}{v.tail.length > 6 ? ' …' : ''}
                       </button>
                     ))}
                   </div>
@@ -241,7 +243,7 @@ export default function LabPage() {
             </div>
             <div className="row" style={{ marginTop: 8 }}>
               <button className="btn sm" onClick={() => loadFen(START_FEN)}>Posición inicial</button>
-              <button className="btn sm" onClick={() => { navigator.clipboard?.writeText(fen).then(() => setMsg('FEN copiado.'), () => setMsg(fen)); }}>Copiar FEN</button>
+              <button className="btn sm" onClick={async () => setMsg((await copyText(fen)) ? 'FEN copiado.' : `Copia este FEN: ${fen}`)}>Copiar FEN</button>
             </div>
             {msg && <p className="faint small" style={{ wordBreak: 'break-all' }}>{msg}</p>}
           </div>

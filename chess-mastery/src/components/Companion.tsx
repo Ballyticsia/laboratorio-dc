@@ -5,7 +5,7 @@ import { answerQuestion, type MoveVerdict } from '../tutor/coach';
 import { renderMoves } from '../tutor/llm';
 import { speakableText, parseSpokenMove } from '../tutor/speech';
 import { getListener, getSample, getSpeaker, type Listener, type Speaker } from '../tutor/voice';
-import { askCompanion, gameOverLine, greeting, reactToMyMove, reactToOpponent, type CompanionTurn, type Mode, type Talk } from '../tutor/companion';
+import { askCompanion, cleanName, gameOverLine, greeting, reactToMyMove, reactToOpponent, type CompanionTurn, type Mode, type Persona, type Talk } from '../tutor/companion';
 import { update, useProgress } from '../progress/store';
 import { weakConcepts } from '../progress/learning';
 import { conceptName } from '../curriculum';
@@ -24,13 +24,15 @@ interface Props {
   judged: Judged | null;
   onVoiceMove: (san: string) => boolean;
   onShow?: (v: { marks?: Mark[]; arrows?: Arrow[] }) => void;
+  /** En el celular: solo el último mensaje; la conversación se despliega con un toque. */
+  compact?: boolean;
 }
 
 type Line = { who: 'vega' | 'tu'; text: string; note?: string; source?: string };
 
 const QUICK = ['¿Qué amenaza mi rival?', '¿Qué debería mirar ahora?', '¿Cuál es mi plan?', '¿Cómo voy?'];
 
-export default function Companion({ startFen, sans, me, mode, canMove, over, result, judged, onVoiceMove, onShow }: Props) {
+export default function Companion({ startFen, sans, me, mode, canMove, over, result, judged, onVoiceMove, onShow, compact = false }: Props) {
   const p = useProgress();
   const s = p.settings;
   const [lines, setLines] = useState<Line[]>([]);
@@ -42,6 +44,7 @@ export default function Companion({ startFen, sans, me, mode, canMove, over, res
   const [hasMic, setHasMic] = useState<boolean | null>(null);
   const [hasVoice, setHasVoice] = useState<boolean | null>(null);
   const [aiKind, setAiKind] = useState<'claude' | 'otra' | null>(null);
+  const [open, setOpen] = useState(false);
   const speaker = useRef<Speaker | null>(null);
   const listener = useRef<Listener | null>(null);
   const queue = useRef<string[]>([]);
@@ -51,6 +54,7 @@ export default function Companion({ startFen, sans, me, mode, canMove, over, res
   const logRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef(s);
   settingsRef.current = s;
+  const persona = (): Persona => ({ name: cleanName(settingsRef.current.vegaName), style: settingsRef.current.vegaStyle });
   const stateRef = useRef({ sans, canMove });
   stateRef.current = { sans, canMove };
 
@@ -86,7 +90,7 @@ export default function Companion({ startFen, sans, me, mode, canMove, over, res
       speaker.current = sp;
       setHasVoice(!!sp);
       sp?.onState((st) => setSpeaking(st === 'speaking'));
-      say(greeting(settingsRef.current.name, me, mode));
+      say(greeting(settingsRef.current.name, me, mode, undefined, persona()));
     });
     getListener().then((li) => {
       if (!alive) return;
@@ -136,7 +140,7 @@ export default function Companion({ startFen, sans, me, mode, canMove, over, res
   useEffect(() => {
     if (!judged || judged === seenJudged.current) return;
     seenJudged.current = judged;
-    const line = reactToMyMove(judged.verdict, judged.san, judged.fenBefore, s.talk as Talk, mode);
+    const line = reactToMyMove(judged.verdict, judged.san, judged.fenBefore, s.talk as Talk, mode, undefined, persona());
     if (line) say(line);
   }, [judged, mode, s.talk, say]);
 
@@ -145,7 +149,7 @@ export default function Companion({ startFen, sans, me, mode, canMove, over, res
     if (!over || saidOver.current) return;
     saidOver.current = true;
     const won = (result === '1-0' && me === 'w') || (result === '0-1' && me === 'b');
-    say(gameOverLine(won, result === '1/2-1/2', over));
+    say(gameOverLine(won, result === '1/2-1/2', over, persona()));
   }, [over, result, me, say]);
 
   // ---- lo que dice el alumno
@@ -184,7 +188,7 @@ export default function Companion({ startFen, sans, me, mode, canMove, over, res
       const last = verbose[verbose.length - 1];
       const chat: CompanionTurn[] = lines.slice(-6).map((l) => ({ who: l.who, text: l.text }));
       const weak = weakConcepts(p).slice(0, 4).map((w) => conceptName(w.id));
-      const r = await askCompanion(question, { fen: c.fen(), me, history: hist, weakConcepts: weak, mode, notation: s.notation, lastFen: last?.before ?? null, lastSan: last?.san ?? null }, chat, s.aiTutor);
+      const r = await askCompanion(question, { fen: c.fen(), me, history: hist, weakConcepts: weak, mode, notation: s.notation, lastFen: last?.before ?? null, lastSan: last?.san ?? null }, chat, s.aiTutor, persona());
       say(r.text, { note: r.note, source: r.source });
       // las ayudas visuales vienen del análisis verificado, no del modelo
       if (onShow && mode !== 'independiente') {
@@ -223,52 +227,70 @@ export default function Companion({ startFen, sans, me, mode, canMove, over, res
   const state = listening ? 'listening' : speaking ? 'speaking' : busy ? 'thinking' : 'idle';
   const status = listening ? 'Te escucho…' : speaking ? 'Hablando' : busy ? 'Pensando…' : 'Atenta';
 
+  const name = cleanName(s.vegaName);
+  const lastVega = [...lines].reverse().find((l) => l.who === 'vega');
+  const showLog = !compact || open;
+  const talkToggle = (
+    <div className="toggle sm" role="group" aria-label={`Cuánto habla ${name}`}>
+      {(['poco', 'normal', 'mucho'] as Talk[]).map((t) => <button key={t} className={s.talk === t ? 'on' : ''} onClick={() => update((d) => { d.settings.talk = t; })}>{t}</button>)}
+    </div>
+  );
+
   return (
-    <div className="card vega">
+    <div className={`card vega ${compact ? 'compact' : ''}`}>
       <div className="vega-head">
         <div className={`vega-orb ${state}`} aria-hidden><i /><i /><i /><b /></div>
-        <div style={{ flex: 1 }}>
-          <strong>Vega</strong>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <strong>{name}</strong>
           <div className="faint small" aria-live="polite">{status}{aiKind === 'claude' && s.aiTutor ? ' · con Claude' : ''}</div>
         </div>
-        <div className="row" style={{ gap: 6 }}>
+        <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
           {hasVoice !== false && (
-            <button className="btn sm" aria-pressed={s.voiceOn} title={s.voiceOn ? 'Silenciar a Vega' : 'Activar la voz'} onClick={() => { if (s.voiceOn) hush(); update((d) => { d.settings.voiceOn = !d.settings.voiceOn; }); }}>
+            <button className="btn sm" aria-pressed={s.voiceOn} title={s.voiceOn ? `Silenciar a ${name}` : 'Activar la voz'} onClick={() => { if (s.voiceOn) hush(); update((d) => { d.settings.voiceOn = !d.settings.voiceOn; }); }}>
               <SpeakerIcon on={s.voiceOn} /><span className="sr-only">{s.voiceOn ? 'Silenciar' : 'Activar voz'}</span>
             </button>
           )}
-          <div className="toggle sm" role="group" aria-label="Cuánto habla Vega">
-            {(['poco', 'normal', 'mucho'] as Talk[]).map((t) => <button key={t} className={s.talk === t ? 'on' : ''} onClick={() => update((d) => { d.settings.talk = t; })}>{t}</button>)}
-          </div>
+          {compact
+            ? <button className="btn sm" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Ocultar' : `Conversación${lines.length > 1 ? ` (${lines.length})` : ''}`}</button>
+            : talkToggle}
         </div>
       </div>
-      <div className="chat-log vega-log" ref={logRef}>
-        {lines.map((l, i) => (
-          <div key={i} className={l.who === 'tu' ? 'user-msg' : 'vega-msg'}>
-            {renderMoves(l.text, n)}
-            {l.note && <div className="faint small">{l.note}</div>}
-          </div>
-        ))}
-        {partial && <div className="user-msg faint">{partial}…</div>}
-      </div>
-      {mode !== 'independiente' && (
-        <div className="row" style={{ gap: 6, marginTop: 8 }}>
-          {QUICK.map((q) => <button key={q} className="chip" style={{ cursor: 'pointer' }} disabled={busy} onClick={() => handle(q)}>{q}</button>)}
+      {showLog ? (
+        <div className="chat-log vega-log" ref={logRef}>
+          {lines.map((l, i) => (
+            <div key={i} className={l.who === 'tu' ? 'user-msg' : 'vega-msg'}>
+              {renderMoves(l.text, n)}
+              {l.note && <div className="faint small">{l.note}</div>}
+            </div>
+          ))}
+          {partial && <div className="user-msg faint">{partial}…</div>}
+        </div>
+      ) : (
+        <div className="vega-last" aria-live="polite">
+          {partial ? <div className="user-msg faint">{partial}…</div> : lastVega && <div className="vega-msg" key={lines.length}>{renderMoves(lastVega.text, n)}{lastVega.note && <div className="faint small">{lastVega.note}</div>}</div>}
         </div>
       )}
-      <form className="row" style={{ marginTop: 10, gap: 6, flexWrap: 'nowrap' }} onSubmit={(e) => { e.preventDefault(); const t = input; setInput(''); handle(t); }}>
+      {compact && open && <div className="row" style={{ marginTop: 8 }}><span className="faint small">Cuánto habla:</span>{talkToggle}</div>}
+      {mode !== 'independiente' && (
+        <div className="vega-quick">
+          {QUICK.map((q) => <button key={q} className="chip" disabled={busy} onClick={() => handle(q)}>{q}</button>)}
+        </div>
+      )}
+      <form className="row" style={{ marginTop: 8, gap: 6, flexWrap: 'nowrap' }} onSubmit={(e) => { e.preventDefault(); const t = input; setInput(''); handle(t); }}>
         {hasMic && (
-          <button type="button" className={`btn mic ${listening ? 'on' : ''}`} onClick={toggleMic} aria-pressed={listening} title="Hablar con Vega (también con la barra espaciadora)">
+          <button type="button" className={`btn mic ${listening ? 'on' : ''}`} onClick={toggleMic} aria-pressed={listening} title={`Hablar con ${name} (también con la barra espaciadora)`}>
             <MicIcon on={listening} /><span className="sr-only">{listening ? 'Dejar de escuchar' : 'Hablar'}</span>
           </button>
         )}
-        <input type="text" value={input} onChange={(e) => setInput(e.target.value)} placeholder={mode === 'independiente' ? 'Dicta o escribe tu jugada: «caballo a f3»' : 'Pregunta o dicta una jugada: «caballo a f3»'} style={{ flex: 1, minWidth: 0 }} aria-label="Mensaje para Vega" />
+        <input type="text" value={input} onChange={(e) => setInput(e.target.value)} placeholder={compact ? 'Pregunta o dicta: «caballo a f3»' : mode === 'independiente' ? 'Dicta o escribe tu jugada: «caballo a f3»' : 'Pregunta o dicta una jugada: «caballo a f3»'} style={{ flex: 1, minWidth: 0 }} aria-label={`Mensaje para ${name}`} enterKeyHint="send" />
         <button className="btn primary" disabled={busy || !input.trim()}>Enviar</button>
       </form>
-      <p className="faint small" style={{ marginTop: 6 }}>
-        {hasMic ? 'Pulsa el micrófono o la barra espaciadora y habla. ' : hasMic === false ? 'El micrófono no está disponible en este navegador: escríbeme. ' : ''}
-        Puedes decir «juega e4», «caballo a f3», «enroque corto», «silencio» o «repite».
-      </p>
+      {(!compact || open) && (
+        <p className="faint small" style={{ marginTop: 6 }}>
+          {hasMic ? 'Pulsa el micrófono o la barra espaciadora y habla. ' : hasMic === false ? 'El micrófono no está disponible aquí: escríbeme. ' : ''}
+          Puedes decir «juega e4», «caballo a f3», «enroque corto», «silencio» o «repite».
+        </p>
+      )}
     </div>
   );
 }
