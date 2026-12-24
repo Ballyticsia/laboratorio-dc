@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
 import { computeRating } from '../progress/rating';
-import { ArrowRight, Award, Check, ChevronRight, Circle, Dumbbell, Lock, Puzzle, RotateCcw, Timer } from 'lucide-react';
+import { ArrowRight, Award, Check, ChevronRight, Circle, Crown, Dumbbell, Lock, Puzzle, RotateCcw, Timer } from 'lucide-react';
 import { useProgress, today, update } from '../progress/store';
 import { ACHIEVEMENTS, playerLevel } from '../progress/learning';
 import { overallStats, recommendedLesson, lastDays, lessonForConcept } from '../progress/stats';
@@ -171,6 +171,12 @@ export default function Dashboard() {
             <span className="tile-t">Juega contra {rival.name}</span>
             <span className="tile-n sm">nivel {rival.level}</span>
             <span className="tile-s">{STYLE_INFO[rival.style].label.toLowerCase()} · {rating.games ? 'a tu altura' : 'para empezar'}</span>
+          </Link></li>
+          <li><Link to="/carlsen" className="tile" style={{ ['--tc' as string]: '#1d4f91' }}>
+            <span className="tile-ico" aria-hidden><Crown size={24} strokeWidth={2.2} /></span>
+            <span className="tile-t">Partidas de Carlsen</span>
+            <span className="tile-n sm">adivina sus jugadas</span>
+            <span className="tile-s">analizadas jugada a jugada, con sus ideas</span>
           </Link></li>
         </ul>
       </section>

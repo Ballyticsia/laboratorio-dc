@@ -20,6 +20,7 @@ import DiagnosticPage from './pages/DiagnosticPage';
 import PracticePage from './pages/PracticePage';
 import RushPage from './pages/RushPage';
 import PuzzlesPage from './pages/PuzzlesPage';
+import CarlsenPage from './pages/CarlsenPage';
 import ErrorBoundary from './components/ErrorBoundary';
 
 type Ico = typeof House;
@@ -27,8 +28,8 @@ interface Section { id: string; label: string; to: string; pages: [string, strin
 /** Navegación por secciones, como en un sitio de ajedrez: pocas entradas arriba y sus páginas debajo. */
 const SECTIONS: Section[] = [
   { id: 'inicio', label: 'Inicio', to: '/', pages: [], owns: [] },
-  { id: 'aprender', label: 'Aprender', to: '/academia', owns: ['/academia', '/leccion', '/diagnostico', '/pensar', '/tacticas', '/estrategia', '/medio-juego', '/finales', '/mate', '/aperturas', '/visualizacion'],
-    pages: [['/academia', 'Academia'], ['/tacticas', 'Táctica'], ['/estrategia', 'Estrategia'], ['/aperturas', 'Aperturas'], ['/medio-juego', 'Medio juego'], ['/finales', 'Finales'], ['/mate', 'Jaque mate'], ['/visualizacion', 'Visualización']] },
+  { id: 'aprender', label: 'Aprender', to: '/academia', owns: ['/academia', '/leccion', '/diagnostico', '/pensar', '/tacticas', '/estrategia', '/medio-juego', '/finales', '/mate', '/aperturas', '/visualizacion', '/carlsen'],
+    pages: [['/academia', 'Academia'], ['/tacticas', 'Táctica'], ['/estrategia', 'Estrategia'], ['/aperturas', 'Aperturas'], ['/medio-juego', 'Medio juego'], ['/finales', 'Finales'], ['/mate', 'Jaque mate'], ['/visualizacion', 'Visualización'], ['/carlsen', 'Partidas de Carlsen']] },
   { id: 'jugar', label: 'Jugar', to: '/jugar/guiado', owns: ['/jugar'],
     pages: [['/jugar/guiado', 'Partida guiada'], ['/jugar/semiguiado', 'Semiguiada'], ['/jugar/independiente', 'Contra la computadora']] },
   { id: 'entrenar', label: 'Entrenar', to: '/practica', owns: ['/practica', '/problemas', '/contrarreloj', '/desafios', '/profesor', '/laboratorio'],
@@ -72,6 +73,7 @@ function route(path: string): ReactNode {
   if (path === '/practica') return <PracticePage />;
   if (path === '/contrarreloj') return <RushPage />;
   if (path === '/problemas') return <PuzzlesPage />;
+  if (path === '/carlsen' || path.startsWith('/carlsen/')) return <CarlsenPage />;
   if ((p = match('/jugar/:mode', path))) return <PlayPage initialMode={p.mode} />;
   if (path === '/jugar') return <PlayPage initialMode="semiguiado" />;
   if (path === '/tacticas') return <ModulePage module="tacticas" />;

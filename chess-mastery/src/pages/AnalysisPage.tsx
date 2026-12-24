@@ -6,7 +6,8 @@ import { plural } from '../ui/text';
 import { useMemo, useState } from 'react';
 import { copyText, saveFile } from '../ui/files';
 import { Chess } from 'chess.js';
-import Board, { type BadgeKind } from '../board/Board';
+import Board from '../board/Board';
+import { KINDS, BADGE_OF, kindOf } from '../tutor/kinds';
 import { useProgress, update, type GameRecord } from '../progress/store';
 import { useRoute, match, navigate, Link } from '../router';
 import { analyzeGame, type GameReport, type PlyReport } from '../tutor/gameReport';
@@ -14,6 +15,7 @@ import { addError, reviewError } from '../progress/learning';
 import { conceptName, lessonForConcept } from '../curriculum';
 import { formatSan, START_FEN, type Color } from '../chess/util';
 import MoveList from '../components/MoveList';
+import EvalGraph from '../components/EvalGraph';
 import PositionTrainer from '../components/PositionTrainer';
 import { CoachBubble } from '../components/Coach';
 import { describeEval } from '../engine';
@@ -204,7 +206,7 @@ function GameAnalysis({ game }: { game: GameRecord }) {
       <div className="play-area" style={{ marginTop: 14 }}>
         <div>
           <Board fen={fens[view]} orientation={game.playerColor} lastMove={lastMove} arrows={cur && cur.best && cur.best !== cur.san ? (() => { const c = new Chess(cur.fenBefore); const b = c.move(cur.best!); return [{ from: b.from, to: b.to, kind: 'good' as const }]; })() : []} badges={cur && lastMove ? [{ square: lastMove.to, kind: BADGE_OF[kindOf(cur).id] }] : []} />
-          {rep && <EvalGraph rep={rep} view={view} onGo={setView} />}
+          {rep && <EvalGraph evals={rep.evals} marks={rep.plies.filter((p) => p.cls === 'error' || p.cls === 'error grave' || p.cls === 'imprecisión').map((p) => ({ ply: p.ply, tone: p.cls === 'imprecisión' ? 'warn' : 'bad' }))} view={view} onGo={setView} />}
         </div>
         <div className="side-panel">
           <div className="card"><MoveList startFen={game.startFen} sans={game.sans} current={view} onSelect={setView} notation={n} classes={classes} /></div>
@@ -272,20 +274,6 @@ function ReportSummary({ rep, onGo, onPractice }: { rep: GameReport; onGo: (p: P
   );
 }
 
-/** Categorías de la revisión, de mejor a peor, con su icono. */
-const KINDS: { id: string; label: string; ico: string; tone: string; test: (p: PlyReport) => boolean }[] = [
-  { id: 'mejor', label: 'La mejor', ico: '★', tone: 'k-best', test: (p) => p.cls === 'excelente' && (p.best === p.san || p.san.includes('#')) },
-  { id: 'excelente', label: 'Excelente', ico: '!', tone: 'k-good', test: (p) => p.cls === 'excelente' && p.best !== p.san && !p.san.includes('#') },
-  { id: 'buena', label: 'Buena', ico: '✓', tone: 'k-ok', test: (p) => p.cls === 'buena' },
-  { id: 'razonable', label: 'Razonable', ico: '~', tone: 'k-info', test: (p) => p.cls === 'razonable' },
-  { id: 'imprecision', label: 'Imprecisión', ico: '?!', tone: 'k-warn', test: (p) => p.cls === 'imprecisión' },
-  { id: 'error', label: 'Error', ico: '?', tone: 'k-bad', test: (p) => p.cls === 'error' },
-  { id: 'grave', label: 'Error grave', ico: '??', tone: 'k-worst', test: (p) => p.cls === 'error grave' },
-];
-
-const BADGE_OF: Record<string, BadgeKind> = { mejor: 'best', excelente: 'great', buena: 'good', razonable: 'fine', imprecision: 'inacc', error: 'mistake', grave: 'blunder' };
-const kindOf = (pl: PlyReport) => KINDS.find((k) => k.test(pl)) ?? KINDS[3];
-
 function ClassSummary({ rep, onGo }: { rep: GameReport; onGo: (p: PlyReport) => void }) {
   const missed = rep.plies.filter((p) => p.missedTactic);
   return (
@@ -308,32 +296,6 @@ function ClassSummary({ rep, onGo }: { rep: GameReport; onGo: (p: PlyReport) => 
           {missed.length ? <button className="rv-n" onClick={() => onGo(missed[0])} title="Ir a la primera">{missed.length}</button> : <span className="rv-n">0</span>}
         </li>
       </ul>
-    </div>
-  );
-}
-
-/** Gráfica de la ventaja: blanco arriba cuando ganan las blancas, negro abajo cuando ganan las negras. */
-function EvalGraph({ rep, view, onGo }: { rep: GameReport; view: number; onGo: (ply: number) => void }) {
-  const n = rep.evals.length;
-  if (n < 2) return null;
-  const W = 600, H = 110;
-  const x = (i: number) => (i / (n - 1)) * W;
-  const y = (cp: number) => H / 2 - (Math.max(-1000, Math.min(1000, cp)) / 1000) * (H / 2 - 4);
-  const pts = rep.evals.map((e, i) => `${x(i).toFixed(1)},${y(e).toFixed(1)}`).join(' ');
-  const bad = rep.plies.filter((p) => p.cls === 'error' || p.cls === 'error grave' || p.cls === 'imprecisión');
-  function pick(e: React.MouseEvent<HTMLDivElement>) {
-    const r = e.currentTarget.getBoundingClientRect();
-    onGo(Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / r.width) * (n - 1)))));
-  }
-  return (
-    <div className="eval-graph" onClick={pick} role="slider" aria-label="Gráfica de la ventaja; toca para ir a esa jugada" aria-valuemin={0} aria-valuemax={n - 1} aria-valuenow={view} tabIndex={0}
-      onKeyDown={(e) => { if (e.key === 'ArrowLeft') onGo(Math.max(0, view - 1)); if (e.key === 'ArrowRight') onGo(Math.min(n - 1, view + 1)); }}>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden>
-        <polygon points={`0,${H} ${pts} ${W},${H}`} className="eg-white" />
-        <line x1={0} x2={W} y1={H / 2} y2={H / 2} className="eg-mid" vectorEffect="non-scaling-stroke" />
-        <line x1={x(view)} x2={x(view)} y1={0} y2={H} className="eg-cur" vectorEffect="non-scaling-stroke" />
-      </svg>
-      {bad.map((p) => <span key={p.ply} className={`eg-dot ${p.cls === 'imprecisión' ? 'warn' : 'bad'}`} style={{ left: `${(x(p.ply + 1) / W) * 100}%`, top: `${(y(rep.evals[p.ply + 1]) / H) * 100}%` }} />)}
     </div>
   );
 }

@@ -1,0 +1,544 @@
+/** Partidas de Carlsen: ideas sacadas de todas sus partidas, buscador, visor jugada a jugada y «Adivina la jugada». */
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, BookOpen, Check, Clock, Crown, Eye, Feather, Flag, Lightbulb, Search, Shield, Target, TrendingUp, X } from 'lucide-react';
+import Board, { type Arrow, type Badge, type Mark } from '../board/Board';
+import MiniBoard from '../board/MiniBoard';
+import MoveList from '../components/MoveList';
+import EvalGraph, { type EvalMark } from '../components/EvalGraph';
+import { CoachBubble } from '../components/Coach';
+import { Link, match, navigate, useRoute } from '../router';
+import { useProgress } from '../progress/store';
+import { judgeMove, isAcceptable } from '../engine';
+import { openingOf } from '../chess/openingNames';
+import { formatSan, START_FEN, type Color } from '../chess/util';
+import { plural } from '../ui/text';
+import { useMedia, PHONE } from '../ui/useMedia';
+import { BADGE_OF, KINDS, kindOf } from '../tutor/kinds';
+import {
+  loadIndex, loadMoves, reviewGame, accuracy, filterGames, carlsenScore, surname, opponentOf, yearOf, RESULT_WORD, TC_NAME,
+  type CGame, type CIndex, type CMoves, type CPly, type GameFilter, type Idea, type Tc,
+} from '../carlsen/data';
+import { explainPly } from '../carlsen/explain';
+
+const ICONS: Record<string, typeof Flag> = { opening: BookOpen, flag: Flag, trend: TrendingUp, shield: Shield, clock: Clock, feather: Feather, crown: Crown, king: Crown, book: BookOpen };
+const fmtN = (n: number) => n.toLocaleString('es');
+const kb = (n: number) => `${Math.round(n / 1024)} KB`;
+
+function useIndex() {
+  const [idx, setIdx] = useState<CIndex | null>(null);
+  const [bytes, setBytes] = useState(0);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    let live = true;
+    loadIndex((b) => live && setBytes(b)).then((i) => live && setIdx(i), (e: Error) => live && setErr(e.message));
+    return () => { live = false; };
+  }, []);
+  return { idx, bytes, err };
+}
+
+function Loading({ bytes, err, what }: { bytes: number; err: string; what: string }) {
+  if (err) return <div className="card"><p>No pude cargar {what}: {err}</p><button className="btn" onClick={() => window.location.reload()}>Reintentar</button></div>;
+  return <div className="card" role="status"><p>Cargando {what}… {bytes > 0 && <span className="faint">{kb(bytes)} recibidos</span>}</p><div className="bar"><div className="bar-indet" /></div></div>;
+}
+
+export default function CarlsenPage() {
+  const path = useRoute();
+  const { idx, bytes, err } = useIndex();
+  if (!idx) return <div className="carlsen"><div className="page-head"><h1>Partidas de Carlsen</h1></div><Loading bytes={bytes} err={err} what="las partidas" /></div>;
+  let p;
+  if ((p = match('/carlsen/partida/:id/:ply', path) ?? match('/carlsen/partida/:id', path))) return <GamePage key={path} idx={idx} id={Number(p.id)} ply={Number(p.ply ?? 0)} guess={false} />;
+  if ((p = match('/carlsen/adivina/:id/:ply', path))) return <GamePage key={path} idx={idx} id={Number(p.id)} ply={Number(p.ply)} guess />;
+  return <Home idx={idx} focus={match('/carlsen/idea/:id', path)?.id} />;
+}
+
+// ---------------------------------------------------------------------------
+// Portada
+
+function Home({ idx, focus }: { idx: CIndex; focus?: string }) {
+  const listRef = useRef<HTMLElement>(null);
+  const [filter, setFilter] = useState<GameFilter>({ q: '', tc: '', color: '', result: '' });
+  const [col, setCol] = useState('');
+  const [shown, setShown] = useState(30);
+  useEffect(() => {
+    if (focus) document.getElementById(`idea-${focus}`)?.scrollIntoView?.({ block: 'start' });
+  }, [focus]);
+  const collection = idx.collections.find((c) => c.id === col);
+  const list = useMemo(() => {
+    const base = collection ? collection.ids.map((i) => idx.byId.get(i)!).filter(Boolean) : [...idx.games].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id));
+    return filterGames(base, filter);
+  }, [idx, filter, collection]);
+  const fast = (idx.byTc.r ?? 0) + (idx.byTc.b ?? 0);
+  const goList = () => listRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  const set = (k: keyof GameFilter, v: string) => { setFilter((f) => ({ ...f, [k]: v })); setShown(30); };
+  return (
+    <div className="carlsen">
+      <section className="cz-hero">
+        <div className="cz-hero-t">
+          <p className="lh-kicker">Aprende de un campeón</p>
+          <h1>Partidas de Carlsen</h1>
+          <p className="cz-lead">{fmtN(idx.count)} partidas de {idx.from} a {idx.to}, analizadas jugada a jugada con Stockfish. Cada jugada trae su evaluación, la mejor jugada del motor y una explicación. Con todas juntas, la app saca {idx.ideas.length} ideas sobre su forma de jugar.</p>
+          <ul className="cz-figs">
+            <li><b>{fmtN(idx.count)}</b><span>partidas</span></li>
+            <li><b>{fmtN(idx.positions)}</b><span>posiciones analizadas</span></li>
+            <li><b>{fmtN(idx.byTc.c ?? 0)}</b><span>clásicas</span></li>
+            <li><b>{fmtN(fast)}</b><span>rápidas y relámpago</span></li>
+          </ul>
+          <div className="row">
+            <button className="btn primary" onClick={() => document.getElementById('cz-ideas')?.scrollIntoView?.({ behavior: 'smooth' })}>Ver sus ideas</button>
+            <button className="btn" onClick={goList}><Search size={16} />Buscar una partida</button>
+          </div>
+        </div>
+        <HeroPuzzle idx={idx} />
+      </section>
+
+      <section className="home-sec" id="cz-ideas">
+        <h2>Cómo juega, según sus partidas</h2>
+        <p className="muted cz-note">Las cifras salen de sus {fmtN(idx.byTc.c ?? 0)} partidas clásicas de la colección. Los consejos y las preguntas son una interpretación de la app a partir de esas cifras, no frases de Carlsen.</p>
+        <ol className="cz-ideas">{idx.ideas.map((i) => <IdeaCard key={i.id} idea={i} idx={idx} on={focus === i.id} />)}</ol>
+      </section>
+
+      <Years idx={idx} />
+
+      <section className="home-sec">
+        <h2>Colecciones</h2>
+        <ul className="cz-cols">
+          {idx.collections.filter((c) => c.ids.length).map((c) => (
+            <li key={c.id} className={`cz-col ${col === c.id ? 'on' : ''}`}>
+              <h3>{c.title}</h3>
+              <p className="small muted">{c.text}</p>
+              <ul className="cz-mini">
+                {c.ids.slice(0, 3).map((i) => { const g = idx.byId.get(i); return g ? <li key={i}><Link to={`/carlsen/partida/${i}`}>{vsLine(g)}</Link></li> : null; })}
+              </ul>
+              <button className="btn sm" onClick={() => { setCol(col === c.id ? '' : c.id); setShown(30); goList(); }}>{col === c.id ? 'Ver todas las partidas' : `Ver las ${c.ids.length}`}</button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="home-sec" ref={listRef} aria-labelledby="cz-all">
+        <h2 id="cz-all">{collection ? collection.title : 'Todas las partidas'}</h2>
+        <div className="cz-filters">
+          <label className="cz-search"><Search size={16} aria-hidden /><input type="search" id="cz-q" value={filter.q} onChange={(e) => set('q', e.target.value)} placeholder="Rival, torneo, ciudad o año" aria-label="Buscar por rival, torneo, ciudad o año" /></label>
+          <select id="cz-tc" value={filter.tc} onChange={(e) => set('tc', e.target.value)} aria-label="Ritmo">
+            <option value="">Todos los ritmos</option>{(['c', 'r', 'b', 'o'] as Tc[]).map((t) => <option key={t} value={t}>{TC_NAME[t]}</option>)}
+          </select>
+          <select id="cz-color" value={filter.color} onChange={(e) => set('color', e.target.value)} aria-label="Color de Carlsen">
+            <option value="">Blancas y negras</option><option value="w">Carlsen con blancas</option><option value="b">Carlsen con negras</option>
+          </select>
+          <select id="cz-res" value={filter.result} onChange={(e) => set('result', e.target.value)} aria-label="Resultado">
+            <option value="">Cualquier resultado</option><option value="w">Ganó</option><option value="d">Tablas</option><option value="l">Perdió</option>
+          </select>
+          {collection && <button className="btn sm" onClick={() => setCol('')}><X size={14} />Quitar «{collection.title}»</button>}
+        </div>
+        <p className="faint small" aria-live="polite">{fmtN(list.length)} {list.length === 1 ? 'partida' : 'partidas'}</p>
+        <ul className="cz-list">{list.slice(0, shown).map((g) => <GameRow key={g.id} g={g} />)}</ul>
+        {list.length > shown && <button className="btn" onClick={() => setShown(shown + 30)}>Ver 30 más</button>}
+      </section>
+
+      <p className="faint small cz-source">Fuente: {idx.source}. Análisis: {idx.engine}. El ritmo de cada partida (clásica, rápida, relámpago) se deduce del nombre del torneo y puede fallar en algunos casos.</p>
+    </div>
+  );
+}
+
+const vsLine = (g: CGame) => `${surname(g.white)} – ${surname(g.black)}, ${yearOf(g)}`;
+const resClass = (s: number | null) => (s === 1 ? 'w' : s === 0 ? 'l' : 'd');
+
+function GameRow({ g }: { g: CGame }) {
+  const s = carlsenScore(g);
+  return (
+    <li>
+      <Link className="cz-row" to={`/carlsen/partida/${g.id}`}>
+        <span className={`cz-res r-${resClass(s)}`} title={RESULT_WORD(s)}>{s === 1 ? 'G' : s === 0 ? 'P' : 'T'}</span>
+        <span className="cz-who">
+          <span><i className="cz-sq w" aria-label="blancas" />{g.carlsen === 'w' ? <b>{surname(g.white)}</b> : surname(g.white)} <span className="faint">–</span> <i className="cz-sq b" aria-label="negras" />{g.carlsen === 'b' ? <b>{surname(g.black)}</b> : surname(g.black)}</span>
+          <span className="faint small">{[g.event, g.site, yearOf(g)].filter(Boolean).join(' · ')}</span>
+        </span>
+        <span className="chip">{TC_NAME[g.tc]}</span>
+        <span className="cz-n small muted">{Math.ceil(g.plies / 2)} jug.</span>
+        <span className="cz-acc small" title="Precisión de Carlsen">{g.acc !== null ? `${Math.round(g.acc)}%` : '—'}</span>
+      </Link>
+    </li>
+  );
+}
+
+function IdeaCard({ idea, idx, on }: { idea: Idea; idx: CIndex; on: boolean }) {
+  const Ico = ICONS[idea.icon] ?? Lightbulb;
+  return (
+    <li className={`cz-idea ${on ? 'on' : ''}`} id={`idea-${idea.id}`}>
+      <div className="cz-idea-h"><span className="cz-ico" aria-hidden><Ico size={22} /></span><h3>{idea.title}</h3></div>
+      <p className="cz-fig"><b>{idea.fig}</b><span>{idea.figLabel}</span></p>
+      <p className="small muted">{idea.data}</p>
+      <p className="cz-ask"><Lightbulb size={16} aria-hidden /><span><b>Pregúntate:</b> {idea.think}</span></p>
+      <p className="small">{idea.tip}</p>
+      {idea.examples.length > 0 && (
+        <div className="cz-ex">
+          <span className="faint small">Míralo en sus partidas:</span>
+          {idea.examples.filter((e) => idx.byId.has(e.id)).map((e) => <Link key={`${e.id}-${e.ply}`} className="btn sm" to={`/carlsen/partida/${e.id}/${e.ply}`}>{e.label}</Link>)}
+        </div>
+      )}
+    </li>
+  );
+}
+
+function Years({ idx }: { idx: CIndex }) {
+  const ys = idx.years.filter((y) => y.n >= 3);
+  if (ys.length < 2) return null;
+  const lo = Math.max(0, Math.floor(Math.min(...ys.map((y) => y.good)) / 10) * 10 - 10);
+  return (
+    <section className="home-sec">
+      <h2>De niño a campeón del mundo</h2>
+      <p className="muted cz-note">Porcentaje de sus jugadas excelentes o buenas (pierden 0,4 peones o menos) en las partidas clásicas de cada año, y cuántos errores cometió cada 100 jugadas. La barra va de {lo}% a 100%. Solo años con 3 partidas o más.</p>
+      <ol className="cz-years">
+        {ys.map((y) => (
+          <li key={y.y}>
+            <span className="cz-y">{y.y}</span>
+            <span className="cz-bar"><span style={{ width: `${Math.max(2, ((y.good - lo) / (100 - lo)) * 100)}%` }} /></span>
+            <span className="cz-yv"><b>{y.good}%</b> <span className="faint small">{String(y.err).replace('.', ',')} errores cada 100 · {plural(y.n, 'partida')} · {y.score}% de los puntos</span></span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** Una posición de sus partidas para adivinar, distinta cada día. */
+function HeroPuzzle({ idx }: { idx: CIndex }) {
+  const pool = useMemo(() => idx.ideas.flatMap((i) => i.examples).filter((e) => e.ply > 0 && idx.byId.has(e.id)), [idx]);
+  const day = Math.floor(Date.now() / 86400000);
+  const ex = pool.length ? pool[day % pool.length] : undefined;
+  const [fen, setFen] = useState<string | null>(null);
+  useEffect(() => {
+    if (!ex) return;
+    let live = true;
+    loadMoves(ex.id, idx.chunk).then((m) => {
+      if (!m || !live) return;
+      const ps = reviewGame(idx.byId.get(ex.id)!, m);
+      setFen(ps[ex.ply]?.fenBefore ?? ps[ps.length - 1]?.fenAfter ?? START_FEN);
+    }, () => undefined);
+    return () => { live = false; };
+  }, [ex, idx]);
+  if (!ex) return null;
+  const g = idx.byId.get(ex.id)!;
+  const turn = (fen ?? START_FEN).split(' ')[1] as Color;
+  const carlsenMoves = turn === g.carlsen;
+  return (
+    <div className="cz-hero-b">
+      <div className="cz-hero-board">{fen ? <MiniBoard fen={fen} orientation={g.carlsen} label={`Posición de ${vsLine(g)}`} /> : <div className="cz-board-ph" />}</div>
+      <div className="cz-hero-cap">
+        <p><b>{carlsenMoves ? '¿Qué jugó Carlsen aquí?' : '¿Qué jugará su rival?'}</b> <span className="faint small">{vsLine(g)} · juegan las {turn === 'w' ? 'blancas' : 'negras'}</span></p>
+        <Link className="btn primary sm" to={carlsenMoves ? `/carlsen/adivina/${g.id}/${ex.ply}` : `/carlsen/partida/${g.id}/${ex.ply}`}>{carlsenMoves ? 'Adivínalo' : 'Ver la partida'}</Link>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Una partida
+
+function GamePage({ idx, id, ply, guess }: { idx: CIndex; id: number; ply: number; guess: boolean }) {
+  const g = idx.byId.get(id);
+  const [moves, setMoves] = useState<CMoves | null>(null);
+  const [bytes, setBytes] = useState(0);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    let live = true;
+    loadMoves(id, idx.chunk, (b) => live && setBytes(b)).then((m) => { if (live) m ? setMoves(m) : setErr('la partida no está en los datos'); }, (e: Error) => live && setErr(e.message));
+    return () => { live = false; };
+  }, [id, idx]);
+  if (!g) return <div className="carlsen"><BackLink /><p>No encuentro esa partida.</p></div>;
+  const s = carlsenScore(g);
+  const opening = moves ? openingOf(START_FEN, moves.sans)?.name : undefined;
+  return (
+    <div className="carlsen">
+      <BackLink />
+      <h1 className="cz-title">
+        <span><i className="cz-sq w" aria-hidden />{surname(g.white)}{g.whiteElo && <small> {g.whiteElo}</small>}</span>
+        <span className="faint">–</span>
+        <span><i className="cz-sq b" aria-hidden />{surname(g.black)}{g.blackElo && <small> {g.blackElo}</small>}</span>
+      </h1>
+      <p className="muted cz-meta">{[g.event, g.site, /^\d{4}\.\d\d\.\d\d$/.test(g.date) ? g.date.split('.').reverse().join('/') : yearOf(g), g.round && g.round !== '?' ? `ronda ${g.round}` : ''].filter(Boolean).join(' · ')}</p>
+      <div className="row cz-chips">
+        <span className={`chip ${s === 1 ? 'good' : s === 0 ? 'bad' : ''}`}>{RESULT_WORD(s)} · {g.result.replace('1/2', '½').replace('1/2', '½')}</span>
+        <span className="chip">{TC_NAME[g.tc]}</span>
+        {opening && <span className="chip">{opening}</span>}
+        {g.eco && <span className="chip">{g.eco}</span>}
+      </div>
+      <div className="toggle cz-mode" role="tablist" aria-label="Modo">
+        <button role="tab" aria-selected={!guess} className={!guess ? 'on' : ''} onClick={() => navigate(`/carlsen/partida/${id}/${ply}`)}><Eye size={15} /> Ver la partida</button>
+        <button role="tab" aria-selected={guess} className={guess ? 'on' : ''} onClick={() => navigate(`/carlsen/adivina/${id}/${ply}`)}><Target size={15} /> Adivina sus jugadas</button>
+      </div>
+      {!moves ? <Loading bytes={bytes} err={err} what="las jugadas" /> : guess ? <Guess g={g} m={moves} start={ply} /> : <Viewer g={g} m={moves} start={ply} />}
+    </div>
+  );
+}
+
+const BackLink = () => <Link to="/carlsen" className="btn ghost sm back"><ArrowLeft size={16} />Partidas de Carlsen</Link>;
+const moveNo = (p: CPly) => `${Math.floor(p.ply / 2) + 1}${p.color === 'w' ? '.' : '…'}`;
+const judged = (p: CPly) => ({ cls: p.cls, san: p.san, best: p.isBest ? p.san : p.best });
+
+function bestArrow(p: CPly): Arrow[] {
+  if (p.isBest || !p.bestUci || p.loss <= 15) return [];
+  return [{ from: p.bestUci.slice(0, 2) as Arrow['from'], to: p.bestUci.slice(2, 4) as Arrow['to'], kind: 'good' }];
+}
+
+function Viewer({ g, m, start }: { g: CGame; m: CMoves; start: number }) {
+  const n = useProgress().settings.notation;
+  const phone = useMedia(PHONE);
+  const plies = useMemo(() => reviewGame(g, m), [g, m]);
+  const [view, setView] = useState(Math.min(start, plies.length));
+  const cur = view > 0 ? plies[view - 1] : undefined;
+  const names = { carlsen: 'Carlsen', opp: surname(opponentOf(g)) };
+  const ex = cur ? explainPly(plies, view - 1, names, n) : undefined;
+  const fen = view === 0 ? START_FEN : plies[view - 1].fenAfter;
+  const evals = useMemo(() => [m.evals[0], ...plies.map((p) => p.evalAfter)].map((v, i) => (i === 0 ? Math.max(-1500, Math.min(1500, v)) : v)), [m, plies]);
+  const marks: EvalMark[] = plies.filter((p) => p.loss > 80).map((p) => ({ ply: p.ply, tone: p.loss > 160 ? 'bad' : 'warn' }));
+  const classes = plies.map((p) => (p.loss > 80 ? p.cls : undefined));
+  const k = cur ? kindOf(judged(cur)) : undefined;
+  const badges: Badge[] = cur && k ? [{ square: cur.to as Badge['square'], kind: BADGE_OF[k.id] }] : [];
+  return (
+    <div className="play-area cz-play">
+      <div>
+        <Board fen={fen} orientation={g.carlsen} lastMove={cur ? { from: cur.from as Badge['square'], to: cur.to as Badge['square'] } : null} arrows={cur ? bestArrow(cur) : []} badges={badges} ariaLabel="Tablero de la partida" />
+        {phone && <MoveList compact startFen={START_FEN} sans={m.sans} current={view} onSelect={setView} notation={n} classes={classes} />}
+        <EvalGraph evals={evals} marks={marks} view={view} onGo={setView} />
+        <p className="faint small">Arriba de la línea ganan las blancas; abajo, las negras. Los puntos marcan errores e imprecisiones.</p>
+      </div>
+      <div className="side-panel">
+        {!phone && <div className="card"><MoveList startFen={START_FEN} sans={m.sans} current={view} onSelect={setView} notation={n} classes={classes} /></div>}
+        {cur && ex && k ? (
+          <div className={`rv-card ${k.tone}`}>
+            <div className="rv-card-h">
+              <span className={`rv-ico big ${k.tone}`} aria-hidden>{k.ico}</span>
+              <div><b>{k.label}</b><span className="faint small"> · {moveNo(cur)} {formatSan(cur.san, n)} · {ex.who}</span></div>
+              {cur.carlsen && <Link className="btn sm" to={`/carlsen/adivina/${g.id}/${cur.ply}`}>Adivínala</Link>}
+            </div>
+            <CoachBubble name="Profesor" msg={{ tone: isAcceptable(cur.cls) ? (cur.carlsen ? 'good' : 'info') : 'bad', text: [...ex.facts.map((f) => f + '.'), ex.engine].join(' ') }} />
+            {ex.think && (
+              <div className="cz-think">
+                <Lightbulb size={18} aria-hidden />
+                <div>
+                  <b>Cómo pensarlo: {ex.think.title}</b>
+                  <p>{ex.think.text}</p>
+                  {ex.think.idea && <Link to={`/carlsen/idea/${ex.think.idea}`} className="small">Ver esta idea con los datos de sus partidas</Link>}
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="card"><p>Avanza con las flechas o toca una jugada: cada una trae lo que hace, lo que opina el motor y una idea para pensarla.</p><button className="btn primary" onClick={() => setView(1)}>Empezar</button></div>
+        )}
+        <GameIdeas g={g} plies={plies} view={view} onGo={setView} />
+        <Summary g={g} plies={plies} onGo={setView} />
+      </div>
+    </div>
+  );
+}
+
+/** Las ideas de «Cómo pensarlo» que aparecen en las jugadas de Carlsen de esta partida; cada una lleva a la siguiente vez que aparece. */
+function GameIdeas({ g, plies, view, onGo }: { g: CGame; plies: CPly[]; view: number; onGo: (v: number) => void }) {
+  const n = useProgress().settings.notation;
+  const [themes, setThemes] = useState<{ id: string; title: string; at: number[] }[] | null>(null);
+  useEffect(() => {
+    // se calcula en tandas pequeñas después de pintar, para no congelar la página (unas decenas de análisis de jugada)
+    let t = 0, i = 0;
+    const m = new Map<string, { id: string; title: string; at: number[] }>();
+    const names = { carlsen: 'Carlsen', opp: surname(opponentOf(g)) };
+    const step = () => {
+      const end = Math.min(plies.length, i + 6);
+      for (; i < end; i++) {
+        if (!plies[i].carlsen) continue;
+        const th = explainPly(plies, i, names, n).think;
+        if (!th) continue;
+        const e = m.get(th.id) ?? { id: th.id, title: th.title, at: [] };
+        e.at.push(i);
+        m.set(th.id, e);
+      }
+      if (i < plies.length) t = window.setTimeout(step, 0);
+      else setThemes([...m.values()].sort((a, b) => b.at.length - a.at.length));
+    };
+    t = window.setTimeout(step, 60);
+    return () => clearTimeout(t);
+  }, [g, plies, n]);
+  if (!themes || !themes.length) return null;
+  return (
+    <div className="card cz-themes">
+      <h3>Ideas de Carlsen en esta partida</h3>
+      <p className="faint small">Toca una idea para ir a la siguiente jugada donde aparece.</p>
+      <ul>
+        {themes.map((t) => {
+          const nextAt = t.at.find((i) => i + 1 > view) ?? t.at[0];
+          return (
+            <li key={t.id}>
+              <button className="btn sm" onClick={() => onGo(nextAt + 1)}>
+                <Lightbulb size={14} aria-hidden />{t.title}<span className="cz-count">{t.at.length}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function Summary({ g, plies, onGo }: { g: CGame; plies: CPly[]; onGo: (v: number) => void }) {
+  const n = useProgress().settings.notation;
+  const mine = plies.filter((p) => p.carlsen), theirs = plies.filter((p) => !p.carlsen);
+  const key = plies.filter((p) => p.loss >= 100).sort((a, b) => b.loss - a.loss).slice(0, 6).sort((a, b) => a.ply - b.ply);
+  const opp = surname(opponentOf(g));
+  return (
+    <div className="card cz-sum">
+      <h3>Resumen de la partida</h3>
+      <div className="cz-accs">
+        <div><span className="stat-label">Precisión de Carlsen</span><b>{Math.round(accuracy(mine))}%</b></div>
+        <div><span className="stat-label">Precisión de {opp}</span><b>{Math.round(accuracy(theirs))}%</b></div>
+      </div>
+      <table className="cz-kinds">
+        <thead><tr><th scope="col">Jugadas</th><th scope="col">Carlsen</th><th scope="col">{opp}</th></tr></thead>
+        <tbody>
+          {KINDS.map((k) => (
+            <tr key={k.id}>
+              <th scope="row"><span className={`rv-ico ${k.tone}`} aria-hidden>{k.ico}</span>{k.label}</th>
+              <td>{mine.filter((p) => k.test(judged(p))).length}</td>
+              <td>{theirs.filter((p) => k.test(judged(p))).length}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <h3>Momentos clave</h3>
+      {key.length === 0 ? <p className="faint small">Ningún error de más de un peón en toda la partida.</p> : (
+        <ul className="cz-keys">
+          {key.map((p) => (
+            <li key={p.ply}>
+              <button className="btn ghost sm" onClick={() => onGo(p.ply + 1)}>{moveNo(p)} {formatSan(p.san, n)}</button>
+              <span className="small muted">{p.carlsen ? 'Carlsen' : opp} pierde {(p.loss / 100).toFixed(1).replace('.', ',')}; la mejor era {formatSan(p.best ?? '', n)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Adivina la jugada
+
+interface Verdict { same: boolean; pts: number; uci: string; san: string; text: string; badge: Badge['kind'] }
+const GUESS_KEY = 'cm-carlsen-guess';
+function saveBest(id: number, pts: number, max: number) {
+  try {
+    const all = JSON.parse(localStorage.getItem(GUESS_KEY) ?? '{}') as Record<string, [number, number]>;
+    const prev = all[id];
+    if (!prev || pts / max > prev[0] / prev[1]) { all[id] = [pts, max]; localStorage.setItem(GUESS_KEY, JSON.stringify(all)); }
+  } catch { /* sin almacenamiento */ }
+}
+export function bestGuess(id: number): [number, number] | undefined {
+  try { return (JSON.parse(localStorage.getItem(GUESS_KEY) ?? '{}') as Record<string, [number, number]>)[id]; } catch { return undefined; }
+}
+
+function Guess({ g, m, start }: { g: CGame; m: CMoves; start: number }) {
+  const n = useProgress().settings.notation;
+  const plies = useMemo(() => reviewGame(g, m), [g, m]);
+  const turns = useMemo(() => plies.filter((p) => p.carlsen).map((p) => p.ply), [plies]);
+  const first = turns.find((t) => t >= start) ?? turns[0];
+  const [k, setK] = useState<number | undefined>(first);
+  const [v, setV] = useState<Verdict | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [hint, setHint] = useState(false);
+  const [score, setScore] = useState({ pts: 0, max: 0, same: 0, n: 0 });
+  const done = k === undefined;
+  useEffect(() => { if (done && score.n) saveBest(g.id, score.pts, score.max); }, [done, score, g.id]);
+  const prev = useMemo(() => bestGuess(g.id), [g.id, done]);
+  const p = k !== undefined ? plies[k] : undefined;
+  const opp = surname(opponentOf(g));
+
+  async function onMove(mv: { from: string; to: string; promotion?: string; san: string }) {
+    if (!p || v || busy) return false;
+    const uci = mv.from + mv.to + (mv.promotion ?? '');
+    let verdict: Verdict;
+    if (uci === p.uci) {
+      verdict = { same: true, pts: hint ? 2 : 3, uci, san: mv.san, text: `¡La misma jugada que Carlsen! (${formatSan(p.san, n)})`, badge: 'ok' };
+    } else {
+      setBusy(true);
+      let cls: string = '';
+      try { cls = (await judgeMove(p.fenBefore, uci, 12)).cls; } catch { cls = ''; }
+      setBusy(false);
+      const pts = cls === 'excelente' || cls === 'buena' ? 2 : cls === 'razonable' ? 1 : 0;
+      const word = cls === 'excelente' || cls === 'buena' ? 'Tu jugada también es buena' : cls === 'razonable' ? 'Tu jugada es razonable' : cls ? 'Tu jugada pierde ventaja' : 'No pude evaluar tu jugada';
+      verdict = { same: false, pts, uci, san: mv.san, text: `${word} (${formatSan(mv.san, n)}). Carlsen jugó ${formatSan(p.san, n)}.`, badge: pts >= 2 ? 'good' : pts === 1 ? 'fine' : 'no' };
+    }
+    setV(verdict);
+    setScore((s) => ({ pts: s.pts + verdict.pts, max: s.max + 3, same: s.same + (verdict.same ? 1 : 0), n: s.n + 1 }));
+    return false;
+  }
+  function reveal() {
+    if (!p || v) return;
+    setV({ same: false, pts: 0, uci: '', san: '', text: `Carlsen jugó ${formatSan(p.san, n)}.`, badge: 'no' });
+    setScore((s) => ({ ...s, max: s.max + 3, n: s.n + 1 }));
+  }
+  function next() {
+    setV(null); setHint(false);
+    setK(turns.find((t) => k !== undefined && t > k));
+  }
+
+  if (done || !p) {
+    return (
+      <div className="card cz-done">
+        <h2>Fin de la partida</h2>
+        {score.n > 0 ? <p>Coincidiste con Carlsen en <b>{score.same} de {score.n}</b> jugadas y sumaste <b>{score.pts} de {score.max}</b> puntos.</p> : <p>No quedan jugadas de Carlsen desde esa posición.</p>}
+        {prev && <p className="faint small">Tu mejor resultado en esta partida: {prev[0]} de {prev[1]} puntos (guardado solo en este navegador).</p>}
+        <div className="row"><Link className="btn primary" to={`/carlsen/partida/${g.id}/0`}>Ver la partida con explicaciones</Link><Link className="btn" to="/carlsen">Elegir otra</Link></div>
+      </div>
+    );
+  }
+  const shownFen = v ? p.fenAfter : p.fenBefore;
+  const last = v ? { from: p.from, to: p.to } : k! > 0 ? { from: plies[k! - 1].from, to: plies[k! - 1].to } : null;
+  const arrows: Arrow[] = v && !v.same && v.uci ? [{ from: v.uci.slice(0, 2) as Arrow['from'], to: v.uci.slice(2, 4) as Arrow['to'], kind: v.pts >= 2 ? 'good' : v.pts === 1 ? 'alt' : 'bad' }] : [];
+  const badges: Badge[] = v ? [{ square: (v.same || !v.uci ? p.to : v.uci.slice(2, 4)) as Badge['square'], kind: v.badge }] : [];
+  const marks: Mark[] = hint && !v ? [{ square: p.from as Mark['square'], kind: 'focus' as Mark['kind'] }] : [];
+  const left = turns.filter((t) => t >= k!).length;
+  const ex = v ? explainPly(plies, k!, { carlsen: 'Carlsen', opp }, n) : undefined;
+  return (
+    <div className="play-area cz-play">
+      <div>
+        <Board fen={shownFen} orientation={g.carlsen} movable={v || busy ? 'none' : g.carlsen} onMove={(mv) => { void onMove(mv); return false; }} lastMove={last as never} arrows={arrows} badges={badges} marks={marks} ariaLabel="Tablero: juega la jugada que crees que hizo Carlsen" />
+      </div>
+      <div className="side-panel">
+        <div className="card cz-guess">
+          <div className="row between"><b>Adivina sus jugadas</b><span className="chip accent">{score.pts} / {score.max} puntos</span></div>
+          <p className="small muted">Jugada {Math.floor(p.ply / 2) + 1} · quedan {plural(left, 'jugada')} de Carlsen. Coincidir vale 3 puntos (2 con pista); otra jugada buena según el motor, 2; una razonable, 1.</p>
+          {k! > 0 && !v && <p>{opp} acaba de jugar <b>{formatSan(plies[k! - 1].san, n)}</b>. Juegan las {p.color === 'w' ? 'blancas' : 'negras'}: ¿qué jugó Carlsen?</p>}
+          {busy && <p className="faint" role="status">El motor revisa tu jugada…</p>}
+          {v && (
+            <div className={`outcome ${v.same ? 'ok' : v.pts >= 2 ? 'ok' : 'ko'}`} role="status">
+              <span className="oc-ico" aria-hidden>{v.same || v.pts >= 2 ? <Check size={20} strokeWidth={3} /> : <X size={20} strokeWidth={3} />}</span>
+              <span className="oc-t">{v.text}</span>
+              <span className="oc-xp">+{v.pts}</span>
+            </div>
+          )}
+          {ex?.think && v && <div className="cz-think"><Lightbulb size={18} aria-hidden /><div><b>Cómo pensarlo: {ex.think.title}</b><p>{ex.think.text}</p></div></div>}
+          {ex && v && <p className="small muted">{ex.engine}</p>}
+          <div className="row">
+            {!v ? <>
+              <button className="btn" disabled={hint || busy} onClick={() => setHint(true)}>Pista: qué pieza mueve</button>
+              <button className="btn ghost" disabled={busy} onClick={reveal}>Ver la jugada</button>
+            </> : <button className="btn primary" onClick={next}>{left > 1 ? 'Siguiente jugada' : 'Terminar'}</button>}
+          </div>
+        </div>
+        <div className="card"><h3 className="small">Jugadas hasta aquí</h3><SoFar sans={m.sans.slice(0, v ? k! + 1 : k!)} /></div>
+      </div>
+    </div>
+  );
+}
+
+/** Las jugadas ya hechas, en una línea que se desplaza hasta la última. */
+function SoFar({ sans }: { sans: string[] }) {
+  const n = useProgress().settings.notation;
+  const ref = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (ref.current) ref.current.scrollTop = ref.current.scrollHeight; }, [sans.length]);
+  if (!sans.length) return <p className="faint small">Aún no hay jugadas.</p>;
+  return (
+    <p className="cz-sofar" ref={ref}>
+      {sans.map((s, i) => <span key={i}>{i % 2 === 0 ? `${i / 2 + 1}. ` : ''}{i === sans.length - 1 ? <b>{formatSan(s, n)}</b> : formatSan(s, n)} </span>)}
+    </p>
+  );
+}

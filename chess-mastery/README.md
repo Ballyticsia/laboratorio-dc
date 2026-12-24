@@ -6,7 +6,9 @@ laboratorio de posiciones, entrenamiento de visualización, aperturas por ideas,
 academia de mate, problemas por tema con su propia puntuación, contrarreloj de problemas con
 récord, diez rivales con nombre y estilo de juego, puntuación estimada al estilo Elo, nombre de
 la apertura mientras juegas y resultados por apertura, revisión de tus partidas con precisión y
-jugadas por categoría, e historial de errores con repaso espaciado. Diseño didáctico: color e
+jugadas por categoría, historial de errores con repaso espaciado, y las partidas de Carlsen
+analizadas jugada a jugada (con ideas de juego sacadas de los datos y un modo para adivinar
+sus jugadas). Diseño didáctico: color e
 icono por módulo, profesor dibujado que explica cada paso, y ✓/✕ e iconos de categoría sobre el
 tablero.
 
@@ -87,6 +89,9 @@ npm run validate:engine    # revisa con Stockfish las soluciones de los ejercici
   también por transposición.
 - `tests/visual.test.tsx`: colores e iconos de cada módulo y paso, iconos sobre el tablero,
   etapas de la lección y la experiencia que se anuncia.
+- `tests/carlsen.test.tsx`: las partidas de Carlsen son legales, cada posición tiene su
+  evaluación, las cifras de las ideas se recalculan igual en TypeScript que en el script que
+  las genera, las explicaciones salen de los hechos y la página funciona.
 - `tests/diagram.test.ts` y `tests/daily.test.ts`: diagramas de la academia y ejercicio del día.
 - `tests/boundary.test.tsx`: aviso cuando una pantalla falla.
 - `validate:engine`: Stockfish evalúa cada ejercicio de jugada y avisa si la solución
@@ -100,6 +105,25 @@ sincroniza con tu espacio privado del artefacto, así continúas en el celular l
 empezaste en el computador (se puede desactivar en **Configuración**). Allí también puedes
 descargar o copiar una copia de seguridad, importarla o reiniciar el progreso (tus ajustes
 se conservan).
+
+### Partidas de Carlsen
+
+`public/carlsen/` contiene las partidas y su análisis; la app los descarga solo al abrir esa
+sección (el índice y, al abrir una partida, el archivo de 100 partidas que la contiene). Se
+generan con dos scripts (necesitan `python-chess` y Stockfish):
+
+```bash
+curl -LO https://raw.githubusercontent.com/goatchess/goatchess.github.io/master/pgn/Carlsen.pgn
+python3 -I scripts/carlsen/analyze.py Carlsen.pgn all.jsonl 40000   # ~1 h 15 min con 4 núcleos
+python3 -I scripts/carlsen/build_data.py Carlsen.pgn all.jsonl public/carlsen
+```
+
+`analyze.py` guarda la evaluación de Stockfish y su mejor jugada para cada posición de cada
+partida (se puede interrumpir y seguir). `build_data.py` calcula la pérdida y la categoría de
+cada jugada (con la misma regla que la revisión de tus partidas), las cifras de las ideas, la
+evolución por año y las colecciones. Las explicaciones de cada jugada se escriben en la app a
+partir de hechos (`src/carlsen/explain.ts`); «Cómo pensarlo» es una interpretación de la app,
+no lo que Carlsen dijo.
 
 ## Diseño
 
@@ -124,3 +148,6 @@ Ver [PROYECTO.md](PROYECTO.md): qué está terminado, qué falta y cómo se veri
 - chess.js: BSD-2-Clause.
 - Schibsted Grotesk y Literata: SIL Open Font License 1.1.
 - Lucide: ISC.
+- Partidas de Carlsen: colección `Carlsen.pgn` de goatchess (github.com/goatchess/goatchess.github.io),
+  licencia MIT (copia en `public/carlsen/LICENSE-goatchess.txt`). Análisis propio con Stockfish 16
+  (GPL-3.0), que se usa solo para generar los datos y no se distribuye con la app.
