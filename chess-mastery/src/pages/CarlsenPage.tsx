@@ -21,7 +21,8 @@ import {
 import { explainPly } from '../carlsen/explain';
 
 const ICONS: Record<string, typeof Flag> = { opening: BookOpen, flag: Flag, trend: TrendingUp, shield: Shield, clock: Clock, feather: Feather, crown: Crown, king: Crown, book: BookOpen };
-const fmtN = (n: number) => n.toLocaleString('es');
+/** 2851 → «2.851» (toLocaleString('es') no agrupa los números de cuatro cifras). */
+const fmtN = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const kb = (n: number) => `${Math.round(n / 1024)} KB`;
 
 function useIndex() {
@@ -184,19 +185,29 @@ function Years({ idx }: { idx: CIndex }) {
   const ys = idx.years.filter((y) => y.n >= 3);
   if (ys.length < 2) return null;
   const lo = Math.max(0, Math.floor(Math.min(...ys.map((y) => y.good)) / 10) * 10 - 10);
+  const wch = new Set((idx.collections.find((c) => c.id === 'mundial')?.ids ?? []).map((id) => Number(yearOf(idx.byId.get(id)!))));
   return (
     <section className="home-sec">
       <h2>De niño a campeón del mundo</h2>
-      <p className="muted cz-note">Porcentaje de sus jugadas excelentes o buenas (pierden 0,4 peones o menos) en las partidas clásicas de cada año, y cuántos errores cometió cada 100 jugadas. La barra va de {lo}% a 100%. Solo años con 3 partidas o más.</p>
-      <ol className="cz-years">
-        {ys.map((y) => (
-          <li key={y.y}>
-            <span className="cz-y">{y.y}</span>
-            <span className="cz-bar"><span style={{ width: `${Math.max(2, ((y.good - lo) / (100 - lo)) * 100)}%` }} /></span>
-            <span className="cz-yv"><b>{y.good}%</b> <span className="faint small">{String(y.err).replace('.', ',')} errores cada 100 · {plural(y.n, 'partida')} · {y.score}% de los puntos</span></span>
-          </li>
-        ))}
-      </ol>
+      <p className="muted cz-note">Porcentaje de sus jugadas excelentes o buenas (pierden 0,4 peones o menos) en las partidas clásicas de cada año, y cuántos errores cometió cada 100 jugadas, con su resultado (porcentaje de los puntos). La barra va de {lo}% a 100%. Solo años con 3 partidas clásicas o más.</p>
+      <div className="cz-ywrap">
+        <table className="cz-ytable">
+          <thead>
+            <tr><th scope="col">Año</th><th scope="col">Jugadas excelentes o buenas</th><th scope="col">Errores cada 100</th><th scope="col" className="cz-yn">Partidas</th><th scope="col">Puntos</th></tr>
+          </thead>
+          <tbody>
+            {ys.map((y) => (
+              <tr key={y.y}>
+                <th scope="row">{y.y}{wch.has(y.y) && <span className="chip cz-wch" title="Ese año jugó un match por el título mundial">Mundial</span>}</th>
+                <td><span className="cz-ybar"><span className="cz-bar"><span style={{ width: `${Math.max(2, ((y.good - lo) / (100 - lo)) * 100)}%` }} /></span><b>{y.good}%</b></span></td>
+                <td className="num">{String(y.err).replace('.', ',')}</td>
+                <td className="num cz-yn">{y.n}</td>
+                <td className="num">{y.score}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

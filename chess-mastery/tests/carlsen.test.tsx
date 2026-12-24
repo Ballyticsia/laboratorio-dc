@@ -6,7 +6,7 @@ import { Chess } from 'chess.js';
 import App from '../src/App';
 import { __setState, defaultProgress } from '../src/progress/store';
 import {
-  __setFetcher, loadIndex, loadMoves, reviewGame, carlsenScore, filterGames, fmtEval, mateOf, type CGame, type CIndex, type CPly,
+  __setFetcher, loadIndex, loadMoves, reviewGame, carlsenScore, filterGames, fmtEval, mateOf, type CGame, type CMoves, type CIndex, type CPly,
 } from '../src/carlsen/data';
 import { explainPly } from '../src/carlsen/explain';
 
@@ -15,26 +15,31 @@ const disk = async (url: string) => JSON.parse(readFileSync(join(DIR, url.replac
 beforeEach(() => { __setFetcher(disk); __setState(defaultProgress()); window.location.hash = '#/'; });
 afterEach(cleanup);
 
-async function allGames(idx: CIndex) {
-  const out: { g: CGame; ps: CPly[]; evals: number[] }[] = [];
-  for (const g of idx.games) {
-    const m = (await loadMoves(g.id, idx.chunk))!;
-    out.push({ g, ps: reviewGame(g, m), evals: m.evals });
-  }
-  return out;
+type Reviewed = { g: CGame; m: CMoves | undefined; ps: CPly[]; evals: number[] };
+let reviewed: Promise<Reviewed[]> | null = null;
+/** Reproduce todas las partidas una sola vez (lo usan dos pruebas); cede el hilo de vez en cuando para que el ejecutor de pruebas siga respondiendo. */
+function allGames(idx: CIndex) {
+  reviewed ??= (async () => {
+    const out: Reviewed[] = [];
+    for (const g of idx.games) {
+      const m = await loadMoves(g.id, idx.chunk);
+      out.push({ g, m, ps: m ? reviewGame(g, m) : [], evals: m?.evals ?? [] }); // reviewGame lanzaría con una jugada ilegal
+      if (out.length % 40 === 0) await new Promise((r) => setTimeout(r, 0));
+    }
+    return out;
+  })();
+  return reviewed;
 }
 
 test('cada partida del índice tiene sus jugadas, todas legales, con una evaluación por posición', async () => {
   const idx = await loadIndex();
   expect(idx.games.length).toBe(idx.count);
   let positions = 0;
-  for (const g of idx.games) {
-    const m = await loadMoves(g.id, idx.chunk);
+  for (const { g, m, ps } of await allGames(idx)) {
     expect(m, `partida ${g.id}`).toBeTruthy();
     expect(m!.sans.length).toBe(g.plies);
     expect(m!.evals.length).toBe(g.plies + 1);
     expect(m!.bests.length).toBe(g.plies);
-    const ps = reviewGame(g, m!); // reproduce con chess.js: lanzaría con una jugada ilegal
     for (const p of ps) if (!p.isBest) expect(p.best, `${g.id} jugada ${p.ply}: la mejor jugada guardada es legal`).toBeTruthy();
     positions += m!.evals.length;
     expect(g.white.startsWith('Carlsen,M') || g.black.startsWith('Carlsen,M')).toBe(true);
@@ -87,7 +92,7 @@ test('cada idea tiene cifra, consejo y ejemplos que existen', async () => {
 });
 
 // partida inventada para probar las explicaciones: el mate del pastor, con evaluaciones a mano
-const fake: CGame = { id: -1, white: 'Carlsen,M', black: 'Rival,X', result: '1-0', date: '2020.01.01', event: 'Prueba', site: '', round: '', eco: '', whiteElo: '', blackElo: '', plies: 7, carlsen: 'w', tc: 'c', acc: null, oppAcc: null };
+const fake: CGame = { id: -1, white: 'Carlsen,M', black: 'Rival,X', result: '1-0', date: '2020.01.01', event: 'Prueba', site: '', round: '', eco: '', whiteElo: '', blackElo: '', plies: 7, carlsen: 'w', tc: 'c', acc: null };
 const sans = ['e4', 'e5', 'Bc4', 'Nc6', 'Qh5', 'Nf6', 'Qxf7#'];
 const moves = { id: -1, sans, evals: [30, 30, 30, 30, 30, 0, 29999, 30000], bests: [null, null, null, null, null, 'd8e7', null] };
 

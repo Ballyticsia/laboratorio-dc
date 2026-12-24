@@ -29,6 +29,7 @@
 | Rivales con personalidad | Cada nivel de la computadora es un personaje inventado con nombre, avatar, historia y estilo (impulsivo, agresivo, sólido, atacante, posicional, táctico, clásico, preciso; el 10 es Stockfish). El estilo solo desempata entre jugadas de valor parecido (nunca más de 1,2 peones peores) y pesa menos en los niveles fuertes. Dicen frases al empezar, al capturar, al dar jaque y al terminar | `tests/personas.test.ts`; visor: Lucía saluda y responde a 1.e4 |
 | Nombre de la apertura | Unas 100 líneas en español (abiertas, semiabiertas, cerradas, indias y de flanco), reconocidas por la posición para que valgan las transposiciones. Se ve encima de las jugadas mientras juegas y en el informe, con enlace al repertorio si la apertura está en Aperturas. En Mis partidas, tabla de puntos por apertura | `tests/openings-names.test.ts`; visor con partidas de ejemplo |
 | Revisión de partida | Precisión, jugadas por categoría con icono (la mejor, excelente, buena, razonable, imprecisión, error, error grave, golpe que se escapó), gráfica de ventaja que se toca para ir a la jugada, con los errores marcados | Visor: partida analizada de principio a fin |
+| Partidas de Carlsen | 2.851 partidas de Magnus Carlsen (2001–2019, colección goatchess con licencia MIT) con sus 261.332 posiciones analizadas por Stockfish 16 (40.000 nodos por posición). Visor jugada a jugada: categoría sobre el tablero, evaluación, mejor jugada del motor con flecha, qué hace la jugada y «Cómo pensarlo»; gráfica de ventaja, precisión de los dos jugadores, momentos clave e ideas de Carlsen en esa partida. Nueve ideas de juego calculadas con sus 1.513 partidas clásicas (cifra, datos, pregunta para hacerse, consejo y ejemplos que abren la jugada). Evolución por año, colecciones (mundiales, de niño, remontadas, finales, contra los mejores) y buscador por rival, torneo, año, ritmo, color y resultado. «Adivina sus jugadas»: 3 puntos si coincides, y si no, el motor juzga tu alternativa; récord guardado. Los datos se descargan solo al abrir la sección | `tests/carlsen.test.tsx`: las 2.851 partidas se reproducen con chess.js (todas legales), una evaluación por posición, las mejores jugadas guardadas son legales, las cifras de las ideas se recalculan igual en TypeScript que en Python, explicaciones con casos conocidos; visor: inicio, partida y adivinanza en claro, oscuro, 390 y 1280 px |
 | Sincronización | Dentro de claude.ai el progreso se guarda en tu espacio privado del artefacto (base de datos de claude.ai) y se combina entre celular y computador sin perder nada: lecciones, conceptos, errores, partidas, historial y logros se unen; los ajustes más recientes ganan; reiniciar el progreso se propaga. Nunca escribe antes de leer lo guardado. Se puede desactivar | `tests/sync.test.ts` (combinación, documentos, base de datos simulada: no escribe antes de leer, no repite escrituras, reinicio); visor: «Sincronizado» |
 | Copias de seguridad | Descargar copia (dentro de claude.ai con el permiso de descargas), copiar al portapapeles, importar archivo o pegar copia. PGN de cada partida: copiar o descargar | visor; `tests/progress.test.ts` |
 | Personalización | Color de acento (6), 8 tableros, tamaño de texto, sonidos sintetizados (jugada, captura, enroque, jaque, coronación, aciertos, poco tiempo), vibración donde el navegador la permite, marcar jugadas posibles, resaltar última jugada, coronar siempre a dama, confirmar jugadas (nunca, en pantallas táctiles, siempre), reloj, color y nivel por defecto | `tests/ui.test.tsx` (tema y reinicio); visor |
@@ -75,6 +76,14 @@
   parecidas; no imitan a jugadores reales.
 - **No incluido**: partidas en línea contra otras personas, torneos y clubes (necesitan un
   servidor con cuentas) y juegos de piezas nuevos (necesitan dibujos con licencia).
+- **Partidas de Carlsen**: son las 2.851 partidas de una colección pública (2001–2019), no todas
+  las que jugó: faltan las de 2020 en adelante y la mayoría de sus partidas en línea. El ritmo
+  (clásica, rápida, relámpago, exhibición) se deduce del nombre del torneo, así que alguna
+  partida puede estar mal clasificada. El análisis es de Stockfish 16 con 40.000 nodos por
+  posición (unos segundos de motor en total por partida): fiable para errores claros, menos
+  para matices de pocas centésimas. Las ideas y los consejos son una interpretación de la app
+  a partir de las cifras, no frases ni opiniones de Carlsen. En el visor, «Adivina sus jugadas»
+  juzga tu alternativa con el motor interno (más débil); en claude.ai usa Stockfish.
 - El paquete JS principal pesa ~670 KB (sin dividir en trozos); funciona, pero se podría
   cargar por partes.
 
@@ -86,6 +95,19 @@
 4. División del paquete JS por rutas.
 
 ## Registro de verificación de esta fase
+
+Partidas de Carlsen (24-12-2026):
+
+- Análisis: las 2.851 partidas, sin errores (Stockfish 16, 4 procesos, ~1 h 20 min).
+- `npx tsc -b`: sin errores. `npm test`: 155 pruebas pasan (1 omitida a propósito); la de las
+  partidas de Carlsen reproduce las 2.851 partidas en ~40 s.
+- Visor de claude.ai a 390, 700 y 1280 px: 26 pantallas sin desbordes ni errores (las 22 de antes
+  y 4 de Carlsen); inicio de la sección y una partida revisados también en oscuro.
+- «Adivina sus jugadas»: la misma jugada suma 3 puntos; «Ver la jugada», 0; otra jugada la juzga
+  el motor y la flecha toma su color.
+- Corregido: títulos de ideas que con los datos completos ya no eran ciertos (por ejemplo, «Gana
+  finales que parecen tablas»: el 80% de esos finales terminaron en tablas; ahora dice cuántos
+  ganó y cuántos perdió), «2851» sin punto de miles y la coma separada en la tabla por año.
 
 Diseño más didáctico (24-12-2026):
 

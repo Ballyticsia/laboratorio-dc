@@ -11,7 +11,7 @@ export const TC_NAME: Record<Tc, string> = { c: 'Clásica', r: 'Rápida', b: 'Re
 
 export interface CGame {
   id: number; white: string; black: string; result: string; date: string; event: string; site: string; round: string;
-  eco: string; whiteElo: string; blackElo: string; plies: number; carlsen: Color; tc: Tc; acc: number | null; oppAcc: number | null;
+  eco: string; whiteElo: string; blackElo: string; plies: number; carlsen: Color; tc: Tc; acc: number | null;
 }
 export interface IdeaExample { id: number; ply: number; label: string }
 export interface Idea {

@@ -49,6 +49,14 @@ def material(b):
     return sum(VAL[p.piece_type] for p in b.piece_map().values())
 
 
+def ratio_txt(a, b):
+    r = a / b if b else 0
+    if r >= 2.5: return f"más de {int(r)} veces más victorias que derrotas"
+    if r >= 1.75: return 'casi el doble de victorias que de derrotas'
+    if r >= 1.2: return 'más victorias que derrotas'
+    return 'tantas victorias como derrotas'
+
+
 def dec1(x):
     return f"{x:.1f}".replace('.', ',')
 
@@ -162,9 +170,9 @@ ed = [(g, k) for g, k in ends if g['score'] == 0.5]
 el = [(g, k) for g, k in ends if g['score'] == 0]
 exs = sorted(ew, key=lambda t: -(len(t[0]['sans']) - t[1]) - t[0]['oelo'] / 50)[:3]
 ideas.append({
-    'id': 'finales', 'icon': 'flag', 'title': 'Gana finales que parecen tablas',
-    'fig': f"{pct(len(ew), len(ends))}%", 'figLabel': 'de los finales igualados que jugó (partidas clásicas) los terminó ganando',
-    'data': f"En {len(ends)} partidas clásicas llegó a un final con la evaluación entre −0,5 y +0,5. Ganó {len(ew)}, empató {len(ed)} y perdió {len(el)}.",
+    'id': 'finales', 'icon': 'flag', 'title': 'Sigue jugando los finales igualados',
+    'fig': f"{len(ew)} a {len(el)}", 'figLabel': 'victorias contra derrotas en finales que el motor veía igualados (partidas clásicas)',
+    'data': f"En {len(ends)} partidas clásicas llegó a un final con la evaluación entre −0,5 y +0,5. La mayoría terminaron en tablas ({len(ed)}, el {pct(len(ed), len(ends))}%), pero ganó {len(ew)} ({pct(len(ew), len(ends))}%) y perdió solo {len(el)} ({pct(len(el), len(ends))}%): {ratio_txt(len(ew), len(el))}.",
     'tip': 'Un final igualado no es un final terminado. Sigue haciendo jugadas útiles sin arriesgar: activa el rey, mejora la peor pieza, crea un peón pasado y espera a que el rival tenga que encontrar jugadas difíciles.',
     'think': '¿Puedo seguir presionando sin arriesgar nada? Si es así, todavía no son tablas.',
     'examples': [ex(g, k, f"Contra {vs(g)}: final igualado en la jugada {k // 2 + 1}") for g, k in exs],
@@ -188,7 +196,7 @@ saved = [t for t in dis if t[0]['score'] >= 0.5]
 turned = [t for t in dis if t[0]['score'] == 1]
 exs = sorted(aw, key=lambda t: -(len(t[0]['sans']) - t[1]) - t[0]['oelo'] / 50)[:2] + sorted(turned, key=lambda t: -t[0]['oelo'])[:1]
 ideas.append({
-    'id': 'ventaja', 'icon': 'trend', 'title': 'Con ventaja no la suelta; con desventaja, resiste',
+    'id': 'ventaja', 'icon': 'trend', 'title': 'Cuando tiene ventaja, no la suelta',
     'fig': f"{pct(len(aw), len(adv))}%", 'figLabel': 'de las partidas clásicas en que llegó a +2 terminaron en victoria',
     'data': f"En {len(adv)} partidas clásicas tuvo al menos +2 (dos peones de ventaja, según el motor) y ganó {len(aw)}. En las {len(dis)} en que fue el rival quien tuvo +2, Carlsen salvó {len(saved)} ({pct(len(saved), len(dis))}%), y {len(turned)} las terminó ganando.",
     'tip': 'Con ventaja: no tengas prisa, quita primero el contrajuego del rival y después cambia piezas. En desventaja: busca la defensa más tenaz y crea problemas; convertir una ventaja también es difícil para el rival.',
@@ -210,7 +218,7 @@ ideas.append({
     'data': f"Revisando {len(mineP)} jugadas suyas en partidas clásicas, el {good(mineP)}% fueron excelentes o buenas (pierden 0,4 peones o menos). Sus rivales, en esas mismas partidas, cometieron un error cada {every(oppP)} jugadas.",
     'tip': 'Antes de soltar la pieza, haz siempre la misma revisión: ¿qué deja sin defensa mi jugada? ¿qué amenaza el rival? ¿qué jaques y capturas tiene después? Evitar un error grave suma más que encontrar una jugada genial.',
     'think': 'Si juego esto, ¿cuál es la mejor respuesta del rival?',
-    'examples': [ex(g, 0, f"Contra {vs(g)}: precisión del {round(g['acc'])}%") for g in exs],
+    'examples': [ex(g, 0, f"Contra {vs(g)}: precisión del {int(g['acc'])}%") for g in exs],
     'n': {'mine': len(mineP), 'mineErr': errs(mineP), 'opp': len(oppP), 'oppErr': errs(oppP)},
 })
 
@@ -234,8 +242,8 @@ late = sum(1 for m in moves if m > 40)
 long_w = sum(1 for g in wins if len(g['sans']) > 120)
 exs = sorted([t for t in dec if t[1] // 2 + 1 >= 45], key=lambda t: -t[0]['oelo'])[:3]
 ideas.append({
-    'id': 'paciencia', 'icon': 'clock', 'title': 'Paciencia: el error del rival llega tarde',
-    'fig': f"jugada {med}", 'figLabel': 'es la mediana del momento en que se decidieron sus victorias clásicas',
+    'id': 'paciencia', 'icon': 'clock', 'title': f"Paciencia: 1 de cada {round(len(dec) / max(1, late))} victorias se decide tarde",
+    'fig': f"{pct(late, len(dec))}%", 'figLabel': 'de sus victorias clásicas se decidieron después de la jugada 40',
     'data': f"En {len(dec)} de sus {len(wins)} victorias clásicas se puede ver el momento en que la evaluación pasó de menos de +1,5 a más de +1,5 para no volver a bajar. La mitad de esos momentos llegaron después de la jugada {med}, y en {late} ({pct(late, len(dec))}%) después de la jugada 40. {long_w} victorias ({pct(long_w, len(wins))}%) duraron más de 60 jugadas.",
     'tip': 'No te apresures a forzar. Mantén la tensión, haz jugadas que no empeoren tu posición y que le den al rival algo que resolver. Con el tiempo y el cansancio, los errores aparecen.',
     'think': '¿Hay una jugada útil que no arriesga nada? Hazla y deja que el rival piense.',
@@ -297,12 +305,12 @@ for g in classical:
     per_game.append((g, gk))
 exs = [g for g, k in sorted([t for t in per_game if t[0]['score'] == 1], key=lambda t: -t[1] - t[0]['oelo'] / 400)[:3]]
 ideas.append({
-    'id': 'rey', 'icon': 'king', 'title': 'En el final, el rey sale a pelear',
-    'fig': f"{pct(km, tot)}%", 'figLabel': 'de sus jugadas en finales sin damas son jugadas de rey',
-    'data': f"En las posiciones de final sin damas de sus partidas clásicas, {km} de sus {tot} jugadas movieron el rey. Su rey estuvo, de media, a {dec1(statistics.mean(kd_m))} casillas del centro; el del rival, a {dec1(statistics.mean(kd_o))}.",
+    'id': 'rey', 'icon': 'king', 'title': 'En el final, el rey trabaja',
+    'fig': f"{pct(km, tot)}%", 'figLabel': 'de sus jugadas en finales sin damas mueven el rey',
+    'data': f"En los finales sin damas de sus partidas clásicas, {km} de sus {tot} jugadas movieron el rey ({pct(km, tot)}%); sus rivales, el {pct(okm, otot)}%. No es un truco suyo sino un principio que siguen los dos jugadores: el rey de Carlsen estuvo, de media, a {dec1(statistics.mean(kd_m))} casillas del centro, y el del rival a {dec1(statistics.mean(kd_o))}.",
     'tip': 'Cuando salen las damas, el rey ya no corre peligro: llévalo al centro o hacia los peones. Un rey activo defiende, ataca peones y escolta a los suyos hasta coronar.',
     'think': 'Ya no hay damas: ¿a dónde va mi rey?',
-    'examples': [ex(g, next((i for i, p in enumerate(g['plies']) if p['mat'] <= 26 and p['queens'] == 0), 0), f"Contra {vs(g)}: el rey decide el final") for g in exs],
+    'examples': [ex(g, next((i for i, p in enumerate(g['plies']) if p['mat'] <= 26 and p['queens'] == 0), 0), f"Contra {vs(g)}: muchas jugadas de rey en el final") for g in exs],
     'n': {'kingMoves': km, 'endMoves': tot, 'oppKingMoves': okm, 'oppEndMoves': otot},
 })
 
@@ -340,6 +348,15 @@ for g in classical:
     for p in g['plies']:
         if not p['mine']: continue
         e['mv'] += 1; e['good'] += p['loss'] <= 40; e['err'] += p['loss'] > 160
+# Separador de miles en los textos (67445 → 67.445); los años (1990–2030) se dejan como están.
+def thousands(txt):
+    return re.sub(r'(?<![\d,.])(\d{4,})(?![\d,])', lambda m: m.group(1) if len(m.group(1)) == 4 and 1990 <= int(m.group(1)) <= 2030 else f"{int(m.group(1)):,}".replace(',', '.'), txt)
+
+
+for i in ideas:
+    for k in ('fig', 'figLabel', 'data'):
+        i[k] = thousands(i[k])
+
 years = [{'y': e['y'], 'n': e['n'], 'acc': round(e['acc'] / e['n'], 1), 'good': pct(e['good'], e['mv']), 'err': round(100 * e['err'] / e['mv'], 1), 'score': pct(e['pts'], e['n'])}
          for e in sorted(by_year.values(), key=lambda e: e['y'])]
 
@@ -381,10 +398,10 @@ meta = {
     'engine': 'Stockfish 16, 40.000 nodos por posición',
     'chunk': CHUNK, 'count': len(games), 'positions': positions, 'byTc': cnt,
     'from': min(g['date'][:4] for g in games), 'to': max(g['date'][:4] for g in games),
-    'fields': ['id', 'white', 'black', 'result', 'date', 'event', 'site', 'round', 'eco', 'whiteElo', 'blackElo', 'plies', 'carlsen', 'tc', 'acc', 'oppAcc'],  # acc: precisión de Carlsen
+    'fields': ['id', 'white', 'black', 'result', 'date', 'event', 'site', 'round', 'eco', 'whiteElo', 'blackElo', 'plies', 'carlsen', 'tc', 'acc'],  # acc: precisión de Carlsen
     'ideas': ideas, 'years': years, 'collections': cols,
 }
-rows = [[g['id'], g['white'], g['black'], g['result'], g['date'], g['event'], g['site'], g['round'], g['eco'], g['welo'], g['belo'], len(g['sans']), g['color'], g['tc'], g['acc'], g['oacc']] for g in games]
+rows = [[g['id'], g['white'], g['black'], g['result'], g['date'], g['event'], g['site'], g['round'], g['eco'], g['welo'], g['belo'], len(g['sans']), g['color'], g['tc'], g['acc']] for g in games]
 dump_lines(os.path.join(OUT, 'index.json'), meta, rows)
 chunks = {}
 for g in games:
