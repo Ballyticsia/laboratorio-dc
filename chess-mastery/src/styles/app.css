@@ -505,26 +505,7 @@ details.fold > summary::before { display: inline-block; flex: none; }
 }
 
 /* ---------- Academia ---------- */
-.method { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 6px 4px; font-size: .875rem; color: var(--muted); }
-.method li { display: inline-flex; align-items: center; gap: 4px; }
-.method li svg { color: var(--faint); }
-.method-short { display: none; }
-@media (max-width: 560px) { .method { display: none; } .method-short { display: block; color: var(--muted); font-size: .95rem; margin: 10px 0 0; } }
 .lv-steps.compact { margin-bottom: 18px; }
-.toc-level { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 16px clamp(24px, 4vw, 56px); padding: 30px 0; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--mast-h) + 12px); }
-.toc-meta h2 { font-size: 1.45rem; font-weight: 800; letter-spacing: -.022em; margin: 2px 0 6px; }
-.toc-meta .bar { max-width: 220px; margin: 4px 0 6px; }
-.toc-lessons { list-style: none; margin: 0; padding: 0; columns: 2 300px; column-gap: 28px; }
-.toc-lessons li { border-bottom: 1px solid var(--line); break-inside: avoid; }
-.toc-row { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 8px 0; color: var(--text); text-decoration: none; }
-.toc-row:hover .toc-t { text-decoration: underline; }
-.toc-i { width: 2.4em; flex: none; color: var(--faint); font-variant-numeric: tabular-nums; font-weight: 600; font-size: .9rem; }
-.toc-t { flex: 1; min-width: 0; font-weight: 500; }
-.toc-row.dominada .toc-t { color: var(--muted); }
-.toc-row.next .toc-t { font-weight: 700; }
-.toc-s { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: .84rem; font-weight: 600; }
-.toc-s.good { color: var(--good); } .toc-s.warn { color: var(--warn); } .toc-s.accent { color: var(--accent); }
-@media (max-width: 760px) { .toc-level { grid-template-columns: minmax(0, 1fr); padding: 24px 0; } }
 
 .home-aside { display: flex; flex-direction: column; gap: 0; margin-top: 6px; }
 .aside-block { padding: 18px 0; border-top: 1px solid var(--line); }
@@ -535,3 +516,52 @@ details.fold > summary::before { display: inline-block; flex: none; }
 .home-aside .todo a { min-height: 44px; padding: 8px 0; }
 .band .figs { margin: 0; }
 @media (min-width: 761px) { .band .figs div:first-child { border-top: 0; } }
+
+/* ---------- Academia: método y diagramas ---------- */
+.method3 { margin: 4px 0 40px; }
+.method3 > h2 { font-size: 1.2rem; margin-bottom: 16px; }
+.method3 > ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 2px solid var(--ink); }
+.method3 > ol > li { padding: 18px 24px 4px 0; }
+.method3 > ol > li + li { padding-left: 24px; border-left: 1px solid var(--line); }
+.method3 h3 { font-size: 1.15rem; margin: 10px 0 6px; }
+.method3 p { font-size: .97rem; margin-bottom: 12px; }
+.m3-ico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.m3-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.m3-steps li { display: flex; align-items: center; gap: 10px; font-size: .94rem; font-weight: 500; }
+.m3-n { width: 24px; height: 24px; flex: none; border-radius: 50%; border: 1.5px solid var(--line-2); display: grid; place-items: center; font-size: .78rem; font-weight: 700; color: var(--muted); }
+@media (max-width: 860px) {
+  .method3 > ol { grid-template-columns: minmax(0, 1fr); }
+  .method3 > ol > li, .method3 > ol > li + li { padding: 18px 0 14px; border-left: 0; }
+  .method3 > ol > li + li { border-top: 1px solid var(--line); }
+}
+.lv-sec { padding: 34px 0 10px; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--mast-h) + 12px); }
+.lv-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px 32px; flex-wrap: wrap; margin-bottom: 22px; }
+.lv-head h2 { font-size: clamp(1.5rem, 1.2rem + .9vw, 1.9rem); font-weight: 800; letter-spacing: -.025em; margin: 2px 0 4px; }
+.lv-head p { margin: 0; max-width: 60ch; }
+.lv-prog { display: grid; gap: 6px; min-width: 200px; }
+.diagrams { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); gap: 30px 24px; }
+.dg { display: flex; flex-direction: column; gap: 6px; color: var(--text); text-decoration: none; height: 100%; }
+.dg-board { position: relative; display: block; margin-bottom: 6px; border-radius: 6px; transition: transform .15s var(--ease), box-shadow .15s; }
+.dg:hover .dg-board { transform: translateY(-2px); box-shadow: 0 10px 22px -12px rgba(0, 0, 0, .45); }
+.dg.next .dg-board { outline: 3px solid var(--accent); outline-offset: 3px; }
+.dg-badge { position: absolute; right: 6px; top: 6px; z-index: 4; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--good); color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+.dg-cap { font-weight: 700; line-height: 1.3; font-size: 1rem; }
+.dg:hover .dg-cap { text-decoration: underline; }
+.dg-i { color: var(--faint); font-weight: 700; margin-right: 2px; }
+.dg-sum { color: var(--muted); font-size: .9rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.dg-meta { margin-top: auto; padding-top: 2px; color: var(--faint); font-size: .82rem; }
+.dg-st { font-weight: 600; }
+.dg-st.good { color: var(--good); } .dg-st.warn { color: var(--warn); } .dg-st.accent { color: var(--accent); }
+@media (max-width: 560px) { .diagrams { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; } .dg-cap { font-size: .95rem; } .dg-sum { -webkit-line-clamp: 4; } }
+@media (prefers-reduced-motion: reduce) { .dg-board { transition: none; } .dg:hover .dg-board { transform: none; } }
+/* foco visible sobre la cabecera oscura */
+.mast a:focus-visible, .mast button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+@media (max-width: 560px) {
+  .method3 > ol > li { display: grid; grid-template-columns: 40px 1fr; column-gap: 12px; align-items: center; }
+  .method3 h3 { margin: 0; }
+  .method3 p, .m3-steps { grid-column: 1 / -1; }
+  .method3 p { margin: 8px 0 10px; }
+  .m3-steps { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .m3-steps li { font-size: .88rem; gap: 6px; }
+  .m3-n { width: 20px; height: 20px; font-size: .7rem; }
+}
