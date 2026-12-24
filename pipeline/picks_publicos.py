@@ -18,6 +18,12 @@ Reglas (no cambian; si algún día cambian, se anota la fecha en REGLAS["cambios
 
 El archivo data/picks_publicos.json queda en el repositorio público: su historial en GitHub muestra
 que cada lista se publicó antes de los partidos.
+
+Pausa de "Valor" (diciembre de 2026): con 149 picks calificados acertó 20 % cuando el modelo esperaba 37 %
+(−39 unidades, ROI −26 %, cuota de cierre en contra). No es mala suerte: cuando el modelo propio no está de
+acuerdo con la casa, casi siempre se equivoca el modelo. Mientras VALOR_ACTIVO sea False, los días nuevos se
+fijan solo con favoritos claros; los días ya fijados no cambian y su historial sigue a la vista. El primer día
+sin "Valor" queda anotado en el archivo ("valor_pausa") y en REGLAS["cambios"].
 """
 import json
 import os
@@ -37,6 +43,7 @@ MAX_DIA = 3
 SEG_MIN = 0.60
 VAL_EV, VAL_PTS, VAL_CMIN, VAL_CMAX = 0.05, 0.03, 1.50, 6.00
 NULO_DIAS = 4
+VALOR_ACTIVO = False   # ver "Pausa de Valor" arriba; volver a True solo si una regla nueva gana en modo sombra
 REGLAS = {
     "desde": "2026-10-28",
     "seguro": f"Hasta {MAX_DIA} por día: el resultado (1X2) que Ballytics ve más probable, si es de {int(SEG_MIN * 100)} % o más.",
@@ -46,6 +53,8 @@ REGLAS = {
     "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
     "cambios": [],
 }
+PAUSA_TXT = ("La lista Valor quedó en pausa: en {n} picks acertó {a} cuando el modelo esperaba {e}, "
+             "con {u}. Desde ese día solo se publican favoritos claros; el historial de Valor sigue a la vista.")
 LADOS = ("H", "D", "A")
 
 
@@ -99,13 +108,15 @@ def _fila(liga, p, est, lado, prob, cuota, extra=None):
     return f
 
 
-def elegir(cands):
+def elegir(cands, valor=True):
     seg, val = [], []
     for liga, p in cands:
         P = [p["pH"], p["pD"], p["pA"]]
         k = int(np.argmax(P))
         if P[k] >= SEG_MIN:
             seg.append((P[k], _fila(liga, p, "seguro", LADOS[k], P[k], _precio(p, LADOS[k]))))
+        if not valor:
+            continue
         own = p.get("modelo") or p
         q, _, _ = mercado_q(p.get("cuotas"), p.get("mercado"))
         if q is None:
@@ -166,6 +177,22 @@ def resumen(dias):
     return out
 
 
+def _pct(x):
+    return f"{round(100 * x)} %" if x is not None else "—"
+
+
+def _reglas(st):
+    """REGLAS más los cambios que quedaron anotados en el archivo (la pausa de Valor)."""
+    r = dict(REGLAS, cambios=list(REGLAS["cambios"]))
+    vp = st.get("valor_pausa")
+    if vp:
+        u = vp.get("unidades") or 0
+        r["cambios"].append(dict(dia=vp["dia"], texto=PAUSA_TXT.format(
+            n=vp.get("n"), a=_pct(vp.get("acierto")), e=_pct(vp.get("esperado")),
+            u=f"{'+' if u > 0 else '−' if u < 0 else ''}{abs(u):.1f} unidades".replace(".", ","))))
+    return r
+
+
 def actualizar(partidos, jugados, ahora=None):
     """partidos: lista de (liga, partido) con lo publicado; jugados: DataFrame id/hg/ag."""
     ahora = ahora or pd.Timestamp.now(tz="UTC")
@@ -181,7 +208,10 @@ def actualizar(partidos, jugados, ahora=None):
         hora = datetime(d.year, d.month, d.day, tzinfo=TZ) - timedelta(days=1) + timedelta(hours=HORA_FIJA)
         if loc < hora:
             continue
-        picks = elegir(_candidatos(partidos, key, ahora))
+        picks = elegir(_candidatos(partidos, key, ahora), valor=VALOR_ACTIVO)
+        if not VALOR_ACTIVO and not st.get("valor_pausa"):
+            v = resumen(dias)["valor"]
+            st["valor_pausa"] = dict(dia=key, n=v["n"], acierto=v["acierto"], esperado=v["esperado"], unidades=v["unidades"], roi=v["roi"])
         dias[key] = dict(fijado=ahora.isoformat(timespec="minutes").replace("+00:00", "Z"), tarde=bool(loc.date() == d), picks=picks)
         print(f"  Picks públicos {key}: {sum(f['est'] == 'seguro' for f in picks)} seguros · {sum(f['est'] == 'valor' for f in picks)} de valor")
     # 2) cuota de cierre (la última antes del inicio) y 3) calificar
@@ -198,7 +228,8 @@ def actualizar(partidos, jugados, ahora=None):
                 if c:
                     f["cierre"] = round(c, 3)
             _calificar(f, res, ahora)
-    st.update(reglas=REGLAS, actualizado=ahora.isoformat(timespec="minutes").replace("+00:00", "Z"))
+    reglas = _reglas(st)
+    st.update(reglas=reglas, actualizado=ahora.isoformat(timespec="minutes").replace("+00:00", "Z"))
     os.makedirs(os.path.dirname(ARCHIVO), exist_ok=True)
     with open(ARCHIVO, "w", encoding="utf-8") as f:
         json.dump(st, f, ensure_ascii=False, indent=1)
@@ -206,6 +237,6 @@ def actualizar(partidos, jugados, ahora=None):
     while sig.isoformat() in dias:
         sig += timedelta(days=1)
     prox = datetime(sig.year, sig.month, sig.day, tzinfo=TZ) - timedelta(days=1) + timedelta(hours=HORA_FIJA)
-    return dict(reglas=REGLAS, actualizado=st["actualizado"], resumen=resumen(dias),
+    return dict(reglas=reglas, actualizado=st["actualizado"], resumen=resumen(dias), valor_pausa=st.get("valor_pausa"),
                 proxima=dict(dia=sig.isoformat(), hora=prox.isoformat(timespec="minutes")),
                 dias=[dict(dia=k, **dias[k]) for k in sorted(dias, reverse=True)][:120])

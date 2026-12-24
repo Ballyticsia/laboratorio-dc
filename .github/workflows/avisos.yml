@@ -102,7 +102,7 @@ jobs:
         if: steps.s.outputs.ok == 'si'
         working-directory: worker
         env:
-          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          API_FOOTBALL_KEY: ${{ vars.API_FOOTBALL_ACTIVO == '1' && secrets.API_FOOTBALL_KEY || '' }}   # apagada mientras la cuenta esté suspendida (ver LEEME)
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |

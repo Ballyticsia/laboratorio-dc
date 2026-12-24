@@ -43,7 +43,7 @@ jobs:
 
       - name: Bajar datos y reajustar el modelo
         env:
-          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          API_FOOTBALL_KEY: ${{ vars.API_FOOTBALL_ACTIVO == '1' && secrets.API_FOOTBALL_KEY || '' }}   # apagada mientras la cuenta esté suspendida (ver LEEME)
           # plan Pro de API-Football (7.500 consultas al día, desde el 27-10-2026)
           API_FOOTBALL_MIN_HORAS: "2"   # bajas de cada fecha, como mucho cada 2 horas
           API_FOOTBALL_DIAS: "3"        # de ayer a pasado mañana

@@ -241,7 +241,7 @@ def liga(tpl, L, proximos):
 
 FIJAS = {
     "picks/": ("Picks públicos de Ballytics: récord con regla fija", "Dos listas de picks por día con regla fija y cuota real, publicadas antes de los partidos y calificadas gane o pierda. El récord completo, sin borrar los que se pierden.",
-               "Picks públicos", "Dos listas por día (Seguros y Valor) con regla fija. Se publican antes de los partidos y se califican todas con la cuota real."),
+               "Picks públicos", "Favoritos claros del día con regla fija. Se publican antes de los partidos y se califican todos con la cuota real, ganen o pierdan."),
     "modelo/": ("Cuánto acierta Ballytics: registro público de predicciones", "Cada predicción de Ballytics queda guardada antes del partido y se califica con el resultado: ganador, goles, ambos marcan, córners, tarjetas, goleadores y comparación con el mercado.",
                 "Resultados del modelo", "Cada predicción queda guardada antes del inicio y se califica con el resultado real."),
     "metodo/": ("Cómo funciona Ballytics: modelo Dixon-Coles y cuotas", "Cómo calcula Ballytics las probabilidades: modelo Dixon-Coles con fuerza de ataque y defensa, tiros al arco, ajuste a las cuotas sin margen, córners, tarjetas y goleadores.",

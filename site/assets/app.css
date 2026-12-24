@@ -1833,6 +1833,10 @@ h1,h2{letter-spacing:.02em}
 .pp-hero::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;border:2px solid rgba(255,255,255,.08);box-shadow:0 0 0 40px rgba(255,255,255,.03),0 0 0 80px rgba(255,255,255,.02);pointer-events:none}
 .pp-hero h1{color:#fff;margin:6px 0 8px}
 .pp-hero p{margin:0;color:rgba(255,255,255,.82);max-width:58ch}
+.grid2.pp-kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+@media (max-width:760px){.grid2.pp-kpis{grid-template-columns:1fr}.pp-hero-r{width:100%}}
+.pp-hero-r{position:relative;display:flex;flex-direction:column;gap:6px}
+.pp-hero-l{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8)}
 .pp-hero-s{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,auto));gap:10px}
 .pp-hero-s>div{min-width:104px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
 .pp-hero-s small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.72)}
