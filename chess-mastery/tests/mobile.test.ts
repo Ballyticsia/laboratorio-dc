@@ -56,9 +56,12 @@ describe('ajustes nuevos', () => {
   });
   test('el rediseño cambia una sola vez los valores por defecto antiguos y respeta lo elegido', () => {
     const viejo = migrate({ version: 1, settings: { theme: 'dark', accent: 'ambar', boardTheme: 'grafito' } } as never).settings;
-    expect([viejo.theme, viejo.accent, viejo.boardTheme]).toEqual(['auto', 'azul', 'madera']);
+    expect([viejo.theme, viejo.accent, viejo.boardTheme]).toEqual(['auto', 'rojo', 'madera']);
     const elegido = migrate({ version: 1, settings: { theme: 'dark', accent: 'ambar', boardTheme: 'grafito', designV: 2 } } as never).settings;
     expect([elegido.theme, elegido.accent, elegido.boardTheme]).toEqual(['dark', 'ambar', 'grafito']);
+    // segundo rediseño: el cobalto por defecto pasa a rojo una vez; después se respeta
+    expect(migrate({ version: 1, settings: { accent: 'azul', designV: 2 } } as never).settings.accent).toBe('rojo');
+    expect(migrate({ version: 1, settings: { accent: 'azul', designV: 3 } } as never).settings.accent).toBe('azul');
   });
 });
 

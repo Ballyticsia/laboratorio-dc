@@ -54,7 +54,7 @@ export interface GameRecord {
   analyzed?: boolean;
 }
 
-export type Accent = 'ambar' | 'azul' | 'verde' | 'violeta' | 'rosa' | 'turquesa';
+export type Accent = 'rojo' | 'ambar' | 'azul' | 'verde' | 'violeta' | 'rosa' | 'turquesa';
 export type BoardTheme = 'madera' | 'grafito' | 'bosque' | 'arena' | 'oceano' | 'marmol' | 'nogal' | 'lavanda' | 'contraste';
 export type VegaStyle = 'cercana' | 'tranquila' | 'entusiasta' | 'exigente' | 'divertida';
 export type TextSize = 'normal' | 'grande' | 'muy-grande';
@@ -124,7 +124,7 @@ export interface Progress {
   concepts: Record<string, ConceptStat>;
   errors: ErrorEntry[];
   games: GameRecord[];
-  daily: { date: string; done: number; streak: number; lastActive: string };
+  daily: { date: string; done: number; streak: number; lastActive: string; /** ejercicio del día ya hecho */ puzzle?: { key: string; ok: boolean } };
   history: { date: string; xp: number; solved: number; correct: number }[];
   achievements: string[];
   diagnostic?: { date: string; results: Record<string, boolean> };
@@ -140,10 +140,11 @@ export interface Progress {
 
 const KEY = 'chess-mastery-progress-v1';
 
-export const today = () => new Date().toISOString().slice(0, 10);
+/** Fecha local (AAAA-MM-DD). No usa UTC: en Chile, después de las 21:00 ya sería «mañana». */
+export const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 export const DEFAULT_SETTINGS: Settings = {
-  theme: 'auto', designV: 2, accent: 'azul', textSize: 'normal',
+  theme: 'auto', designV: 3, accent: 'rojo', textSize: 'normal',
   notation: 'es', palette: 'normal', boardTheme: 'madera', animations: true, sound: true, vibrate: true,
   showCoords: true, showLegal: true, highlightLast: true, confirmMove: 'nunca', autoQueen: false,
   clock: '', defaultLevel: 2, defaultColor: 'w',
@@ -187,12 +188,16 @@ export function migrate(p: Partial<Progress>): Progress {
   const d = defaultProgress();
   if (!p || typeof p !== 'object') throw new Error('Archivo de progreso no válido');
   const settings = { ...d.settings, ...(p.settings ?? {}) };
-  if (!((p.settings?.designV ?? 0) >= 2)) {
-    // rediseño: los valores por defecto anteriores pasan a los nuevos (el resto de tus ajustes se conserva)
-    if (settings.accent === 'ambar') settings.accent = 'azul';
-    if (settings.boardTheme === 'grafito') settings.boardTheme = 'madera';
-    if (settings.theme === 'dark') settings.theme = 'auto';
-    settings.designV = 2;
+  const designV = p.settings?.designV ?? 0;
+  if (designV < 3) {
+    // rediseños: los valores por defecto anteriores pasan a los nuevos, una sola vez (el resto de tus ajustes se conserva)
+    if (designV < 2) {
+      if (settings.accent === 'ambar') settings.accent = 'rojo';
+      if (settings.boardTheme === 'grafito') settings.boardTheme = 'madera';
+      if (settings.theme === 'dark') settings.theme = 'auto';
+    }
+    if (settings.accent === 'azul') settings.accent = 'rojo';
+    settings.designV = 3;
   }
   return {
     ...d, ...p,

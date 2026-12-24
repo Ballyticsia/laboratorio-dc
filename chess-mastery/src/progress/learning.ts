@@ -70,7 +70,7 @@ export function recordAttempt(a: AttemptInput) {
 
 function touchDaily(p: Progress, correct: boolean, xp: number) {
   const t = today();
-  if (p.daily.date !== t) p.daily = { ...p.daily, date: t, done: 0 };
+  if (p.daily.date !== t) p.daily = { ...p.daily, date: t, done: 0, puzzle: undefined };
   p.daily.done += 1;
   if (p.daily.lastActive !== t) {
     const yest = addDays(t, -1);

@@ -83,7 +83,7 @@ export function mergeProgress(a0: Progress, b0: Progress): Progress {
   const history = unionBy(a.history, b.history, (h) => h.date, (x, y) => ({ date: x.date, xp: Math.max(x.xp, y.xp), solved: Math.max(x.solved, y.solved), correct: Math.max(x.correct, y.correct) }))
     .sort((x, y) => (x.date < y.date ? -1 : 1)).slice(-400);
   const daily = a.daily.date === b.daily.date
-    ? { date: a.daily.date, done: Math.max(a.daily.done, b.daily.done), streak: Math.max(a.daily.streak, b.daily.streak), lastActive: a.daily.lastActive > b.daily.lastActive ? a.daily.lastActive : b.daily.lastActive }
+    ? { date: a.daily.date, done: Math.max(a.daily.done, b.daily.done), streak: Math.max(a.daily.streak, b.daily.streak), lastActive: a.daily.lastActive > b.daily.lastActive ? a.daily.lastActive : b.daily.lastActive, ...(a.daily.puzzle || b.daily.puzzle ? { puzzle: a.daily.puzzle ?? b.daily.puzzle } : {}) }
     : (a.daily.date > b.daily.date ? a.daily : b.daily);
   const diagnostic = !a.diagnostic ? b.diagnostic : !b.diagnostic ? a.diagnostic : pick(a.diagnostic, b.diagnostic, (d) => [d.date]);
   const settingsSide = pick({ settings: a.settings, settingsAt: a.settingsAt }, { settings: b.settings, settingsAt: b.settingsAt }, (p) => [p.settingsAt]);

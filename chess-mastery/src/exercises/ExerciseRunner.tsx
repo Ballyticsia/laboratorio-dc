@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Chess } from 'chess.js';
 import Board, { type Arrow, type Mark } from '../board/Board';
 import type { ChoiceExercise, Exercise, GoalExercise, MoveExercise, SquaresExercise } from '../curriculum/types';
@@ -22,6 +22,8 @@ interface Props {
   onComplete?: (r: ExerciseResult) => void;
   /** No registra el intento (p. ej. diagnóstico gestionado aparte). */
   silent?: boolean;
+  /** Contenido extra al final del panel lateral (p. ej. en el inicio). */
+  aside?: ReactNode;
 }
 
 export default function ExerciseRunner(props: Props) {
@@ -188,6 +190,7 @@ function MoveRunner(props: Props & { ex: MoveExercise }) {
           </div>
         </div>
         <div className="chat-log">{msgs.map((m, i) => <CoachBubble key={i} msg={m} />)}</div>
+        {props.aside}
       </div>
     </div>
   );
@@ -261,6 +264,7 @@ function SquaresRunner(props: Props & { ex: SquaresExercise }) {
           )}
         </div>
         <div className="chat-log">{msgs.map((m, i) => <CoachBubble key={i} msg={m} />)}</div>
+        {props.aside}
       </div>
     </div>
   );
@@ -406,6 +410,7 @@ function GoalRunner(props: Props & { ex: GoalExercise }) {
           </div>
         </div>
         <div className="chat-log">{msgs.map((m, i) => <CoachBubble key={i} msg={m} />)}</div>
+        {props.aside}
       </div>
     </div>
   );

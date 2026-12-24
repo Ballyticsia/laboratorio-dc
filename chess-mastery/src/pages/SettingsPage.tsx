@@ -25,7 +25,7 @@ function Toggle<T extends string | boolean | number>({ value, options, onChange,
 }
 
 const ACCENTS: [Accent, string, string][] = [
-  ['azul', 'Cobalto', '#2f5bea'], ['verde', 'Verde', '#16865a'], ['turquesa', 'Petróleo', '#0e7c86'],
+  ['rojo', 'Rojo de torneo', '#c8102e'], ['azul', 'Cobalto', '#2f5bea'], ['verde', 'Verde', '#16865a'], ['turquesa', 'Petróleo', '#0e7c86'],
   ['violeta', 'Violeta', '#6d4ad8'], ['rosa', 'Frambuesa', '#c2336d'], ['ambar', 'Ámbar', '#b86e0b'],
 ];
 const BOARDS: [BoardTheme, string, string, string][] = [

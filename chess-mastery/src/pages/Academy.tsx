@@ -1,15 +1,21 @@
-import { Check, ChevronRight } from 'lucide-react';
+import { ChevronRight, CircleCheckBig } from 'lucide-react';
 import { LEVELS, lessonsOfLevel } from '../curriculum';
 import { useProgress } from '../progress/store';
+import { recommendedLesson } from '../progress/stats';
 import { Link } from '../router';
 
-const STATUS_LABEL = { 'en-curso': 'En curso', completada: 'Completada, falta dominarla', dominada: 'Dominada' } as const;
 const METHOD = ['Idea sencilla', 'Explicación técnica', 'Demostración', 'Ejemplo paso a paso', 'Ejercicio guiado', 'Ejercicio independiente', 'Corrección razonada', 'Posición nueva', 'Evaluación'];
 
 export default function Academy() {
   const p = useProgress();
+  const rec = recommendedLesson(p);
+  const go = (n: number) => {
+    const el = document.getElementById(`nivel-${n}`);
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  };
   return (
-    <div>
+    <div className="academy">
       <div className="page-head">
         <h1>Academia</h1>
         <p>Ocho niveles, de las reglas al juego avanzado. Una lección cuenta como dominada solo cuando apruebas su evaluación sin pistas.</p>
@@ -17,47 +23,64 @@ export default function Academy() {
           {METHOD.map((m, i) => <li key={m}>{m}{i < METHOD.length - 1 && <ChevronRight size={14} aria-hidden />}</li>)}
         </ol>
         <p className="method-short">Cada lección sigue nueve pasos: de la idea sencilla a la evaluación final.</p>
-        {!p.diagnostic && <Link to="/diagnostico" className="btn primary" style={{ marginTop: 16 }}>Hacer el diagnóstico inicial</Link>}
+        {!p.diagnostic && <p style={{ marginTop: 14 }}><Link to="/diagnostico" className="btn primary">Hacer el diagnóstico inicial</Link> <span className="faint small">si ya sabes jugar, te salta lo que dominas</span></p>}
       </div>
-      <div className="levels">
+
+      <ol className="lv-steps compact" aria-label="Niveles">
         {LEVELS.map((lv) => {
           const ls = lessonsOfLevel(lv.level);
           const dom = ls.filter((l) => p.lessons[l.id]?.status === 'dominada').length;
+          const now = rec?.level === lv.level;
           return (
-            <section key={lv.level} className={`card level ${ls.length ? '' : 'soon'}`} aria-labelledby={`lv-${lv.level}`}>
-              <header className="level-head">
-                <span className="level-n" aria-hidden>{lv.level}</span>
-                <div className="level-t">
-                  <h2 id={`lv-${lv.level}`}>{lv.title}</h2>
-                  <p className="muted small">{lv.goal}</p>
-                </div>
-                {ls.length > 0
-                  ? <span className="level-p"><span className="small muted">{dom} de {ls.length} dominadas</span><span className="bar good"><span style={{ width: `${(dom / ls.length) * 100}%` }} /></span></span>
-                  : <span className="chip">En preparación</span>}
-              </header>
-              {ls.length === 0 && <p className="faint small" style={{ margin: '10px 0 0' }}>Mientras tanto, entrena estos contenidos con partidas, el laboratorio y el análisis de tus partidas.</p>}
-              {ls.length > 0 && (
-                <div className="lesson-list">
-                  {ls.map((l) => {
-                    const st = p.lessons[l.id]?.status;
-                    const known = lv.level === 0 && p.diagnostic?.results[l.concept] && !st;
-                    return (
-                      <Link key={l.id} to={`/leccion/${l.id}`} className="lesson-row" title={st ? STATUS_LABEL[st] : 'Sin empezar'}>
-                        <span className={`lesson-dot ${st ?? ''}`} aria-hidden>{(st === 'completada' || st === 'dominada') && <Check size={12} strokeWidth={3} />}</span>
-                        <span style={{ flex: 1, minWidth: 0 }}>{l.title}</span>
-                        {known && <span className="chip good">ya lo sabes</span>}
-                        {st === 'dominada' && <span className="chip good">dominada</span>}
-                        {st === 'completada' && <span className="chip warn">repasar</span>}
-                        {st === 'en-curso' && <span className="chip accent">en curso</span>}
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
+            <li key={lv.level} className={now ? 'now' : ''}>
+              <button onClick={() => go(lv.level)}>
+                <div className="bar ink"><div style={{ width: ls.length ? `${(dom / ls.length) * 100}%` : '0%' }} /></div>
+                <span className="lv-n">Nivel {lv.level}{now && <em> · estás aquí</em>}</span>
+                <span className="lv-t">{lv.title}</span>
+              </button>
+            </li>
           );
         })}
-      </div>
+      </ol>
+
+      {LEVELS.map((lv) => {
+        const ls = lessonsOfLevel(lv.level);
+        const dom = ls.filter((l) => p.lessons[l.id]?.status === 'dominada').length;
+        return (
+          <section key={lv.level} id={`nivel-${lv.level}`} className="toc-level" aria-labelledby={`lv-${lv.level}`}>
+            <div className="toc-meta">
+              <span className="lv-n">Nivel {lv.level}</span>
+              <h2 id={`lv-${lv.level}`}>{lv.title}</h2>
+              <p className="muted">{lv.goal}</p>
+              {ls.length > 0
+                ? <><div className="bar good"><div style={{ width: `${(dom / ls.length) * 100}%` }} /></div><span className="faint small">{dom} de {ls.length} dominadas</span></>
+                : <p className="faint small">En preparación. Mientras tanto, entrena estos contenidos con partidas, el laboratorio y el análisis de tus partidas.</p>}
+            </div>
+            {ls.length > 0 && (
+              <ol className="toc-lessons">
+                {ls.map((l, i) => {
+                  const st = p.lessons[l.id]?.status;
+                  const known = lv.level === 0 && p.diagnostic?.results[l.concept] && !st;
+                  const next = rec?.id === l.id;
+                  return (
+                    <li key={l.id}>
+                      <Link to={`/leccion/${l.id}`} className={`toc-row ${st ?? ''} ${next ? 'next' : ''}`}>
+                        <span className="toc-i">{lv.level}.{i + 1}</span>
+                        <span className="toc-t">{l.title}</span>
+                        {st === 'dominada' && <span className="toc-s good"><CircleCheckBig size={16} strokeWidth={2} />dominada</span>}
+                        {st === 'completada' && <span className="toc-s warn">falta dominarla</span>}
+                        {st === 'en-curso' && <span className="toc-s accent">en curso</span>}
+                        {!st && next && <span className="toc-s accent">siguiente</span>}
+                        {known && <span className="toc-s good">ya lo sabes</span>}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }

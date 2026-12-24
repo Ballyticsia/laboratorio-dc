@@ -85,9 +85,10 @@ se conservan).
 
 ## Diseño
 
-- Tipografía: IBM Plex Serif (títulos) e IBM Plex Sans (interfaz), empaquetadas con
-  `@fontsource`, sin cargar nada de Google Fonts.
+- Tipografía: Schibsted Grotesk (títulos e interfaz) y Literata (texto de las lecciones),
+  empaquetadas con `@fontsource`, sin cargar nada de Google Fonts.
 - Iconos: `lucide-react`.
+- Navegación: cabecera con cinco secciones y pestañas por sección (`SECTIONS` en `src/App.tsx`).
 - Colores en `src/styles/app.css`: tokens por tema en `[data-ui='light']` y `[data-ui='dark']`
   (la app usa su propio atributo para no pisar el `data-theme` de claude.ai) y el acento en
   `--accent-l` / `--accent-d` según `[data-accent]`.
@@ -103,5 +104,5 @@ Ver [PROYECTO.md](PROYECTO.md): qué está terminado, qué falta y cómo se veri
   de claude.ai): GPL-3.0.
 - Piezas «cburnett»: CC BY-SA 3.0 (Colin M. L. Burnett).
 - chess.js: BSD-2-Clause.
-- IBM Plex Sans y Serif: SIL Open Font License 1.1.
+- Schibsted Grotesk y Literata: SIL Open Font License 1.1.
 - Lucide: ISC.

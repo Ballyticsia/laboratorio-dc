@@ -27,7 +27,8 @@
 | Personalización | Color de acento (6), 8 tableros, tamaño de texto, sonidos sintetizados (jugada, captura, enroque, jaque, coronación, aciertos, poco tiempo), vibración donde el navegador la permite, marcar jugadas posibles, resaltar última jugada, coronar siempre a dama, confirmar jugadas (nunca, en pantallas táctiles, siempre), reloj, color y nivel por defecto | `tests/ui.test.tsx` (tema y reinicio); visor |
 | Vega personalizable | Nombre propio y 5 personalidades (cercana, tranquila, entusiasta, exigente, divertida) que cambian sus frases y su estilo con Claude; los hechos siguen saliendo del motor | `tests/mobile.test.ts` |
 | Motor dentro de claude.ai | Stockfish 10 (asm.js) cargado desde jsDelivr dentro de un worker, con tiempo máximo por jugada; si no carga, el motor interno | Visor con el archivo servido localmente: carga y juega; sin red: cae al motor interno sin errores visibles |
-| Diseño | Identidad propia «tablero de torneo»: fondos blancos y neutros, menú lateral oscuro, tablero de madera como imagen principal y un solo color de acento (cobalto por defecto). Títulos en IBM Plex Serif y textos en IBM Plex Sans (incluidas en la app, sin servicios externos). Iconos Lucide en lugar de símbolos. Inicio con la posición de tu siguiente lección, cifras sobrias y plan del día; Academia por niveles con el método de 9 pasos. El tablero nunca supera el alto de la pantalla. Tema «Automático» que sigue a claude.ai o al dispositivo. Los valores antiguos (acento ámbar, tablero grafito, tema oscuro fijo) se cambiaron una sola vez; lo que elijas después se respeta | `tests/ui.test.tsx` (tema automático, claro y oscuro), `tests/mobile.test.ts` (cambio único de valores por defecto); visor a 390×844 y 1280×820, claro y oscuro: 19 pantallas sin desbordes |
+| Diseño | Identidad de sitio de ajedrez: fondo blanco, cabecera negra con cinco secciones (Inicio, Aprender, Jugar, Entrenar, Mis partidas) y sus páginas en pestañas, tablero de madera y un rojo de torneo como acento (se puede cambiar). Botones en tinta, superficies planas con líneas finas en vez de tarjetas sobre fondo gris. Schibsted Grotesk para títulos e interfaz y Literata para el texto de las lecciones, incluidas en la app. Iconos Lucide. En el celular: menú a pantalla completa y barra inferior. Tema «Automático» que sigue a claude.ai o al dispositivo. Los valores por defecto antiguos se cambiaron una sola vez; lo que elijas después se respeta | `tests/ui.test.tsx` (tema), `tests/mobile.test.ts` (cambio único de valores por defecto); visor a 390, 700 y 1280 px, claro y oscuro: 19 pantallas sin desbordes |
+| Ejercicio del día | En el inicio, un ejercicio real de tus lecciones empezadas (o de los fundamentos), elegido por la fecha local: el mismo todo el día. Se resuelve en el tablero, cuenta como práctica y queda marcado como hecho al recargar o en otro dispositivo | `tests/daily.test.ts`; visor: resuelto con Ab5 y «Resuelto» tras recargar |
 | Protección ante fallos | Si una pantalla falla aparece un aviso con «Reintentar», «Ir al inicio» y, en una partida, «Descartar la partida a medias», en vez de una página en blanco | `tests/boundary.test.tsx` |
 
 ## Limitaciones conocidas (honestas)
@@ -68,7 +69,14 @@
 
 ## Registro de verificación de esta fase
 
-Rediseño (24-12-2026):
+Segundo rediseño (24-12-2026):
+
+- `npx tsc -b`: sin errores. `npm test`: 125 pruebas pasan (1 omitida a propósito).
+- Visor de claude.ai a 390, 700 y 1280 px: 19 pantallas sin desbordes ni errores; tema oscuro revisado.
+- Ejercicio del día resuelto en el tablero del visor y conservado tras recargar.
+- Corregido: «hoy» se calculaba en UTC; en Chile, después de las 21:00 ya contaba como el día siguiente.
+
+Primer rediseño (24-12-2026):
 
 - `npx tsc -b`: sin errores. `npm test`: 121 pruebas pasan (1 omitida a propósito).
 - Visor de claude.ai a 390×844 y 1280×820, en claro y en oscuro: 19 pantallas sin desbordes
