@@ -6,11 +6,18 @@ del robot (modelo, tabla, estadísticas de equipo, mercados) funciona igual que 
 Consultas por corrida: 1 por liga (calendario de la temporada actual) + 1 cada 20 partidos terminados que
 todavía no tengan detalle (goles, tarjetas y estadísticas; queda guardado y no se vuelve a pedir).
 Las temporadas pasadas se bajan una sola vez.
+
+Sin API-Football (cuenta suspendida o sin plan), la temporada nueva se escribe a mano en
+data/manual/<liga>.csv (ver data/manual/LEEME.md). Esas filas se suman a lo que ya estaba guardado y,
+si un partido aparece en los dos lados, gana lo escrito a mano.
 """
+import csv
+import hashlib
 import json
 import os
 import time
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
@@ -18,6 +25,8 @@ import lesiones
 
 RAIZ = os.path.join(os.path.dirname(__file__), "..")
 DIR = os.path.join(RAIZ, "data", "api_football", "ligas")
+MANUAL = os.path.join(RAIZ, "data", "manual")
+TZ_CL = ZoneInfo("America/Santiago")
 # liga de ESPN (slug que usa el sitio) -> id de liga en API-Football
 FUENTE = {"chi.2": 266}
 NOMBRE = {"chi.2": "Liga de Ascenso"}
@@ -179,10 +188,63 @@ def _filas(slug, filas, det):
     return rows
 
 
+def _logos(slug):
+    """Escudo de cada equipo según lo último que entregó API-Football (para las filas escritas a mano)."""
+    out = {}
+    for fn in sorted(os.listdir(DIR)) if os.path.isdir(DIR) else []:
+        if fn.startswith(slug + "_") and fn[len(slug) + 1:-5].isdigit():
+            for f in _leer(os.path.join(DIR, fn), []):
+                for t in (f["h"], f["a"]):
+                    if t.get("logo"):
+                        out[EQUIPO.get(t.get("name"), t.get("name"))] = t["logo"]
+    return out
+
+
+def _gol(v):
+    v = (v or "").strip()
+    return int(v) if v.isdigit() else None
+
+
+def manual(slug, ahora=None):
+    """Partidos escritos a mano en data/manual/<slug>.csv, con las mismas columnas que _filas."""
+    path = os.path.join(MANUAL, f"{slug}.csv")
+    if not os.path.exists(path):
+        return []
+    ahora = ahora or datetime.now(timezone.utc)
+    logos = _logos(slug)
+    rows, raros = [], set()
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        lineas = [ln for ln in f if ln.strip() and not ln.lstrip().startswith("#")]
+    for r in csv.DictReader(lineas):
+        r = {(k or "").strip().lower(): (v or "").strip() for k, v in r.items()}
+        fecha, loc, vis = r.get("fecha", ""), r.get("local", ""), r.get("visita", "")
+        if not (fecha and loc and vis):
+            continue
+        try:
+            h, m = (r.get("hora") or "15:00").split(":")[:2]
+            k = datetime.fromisoformat(fecha).replace(hour=int(h), minute=int(m), tzinfo=TZ_CL).astimezone(timezone.utc)
+        except ValueError:
+            print(f"  ✗ {os.path.relpath(path, RAIZ)}: fecha u hora inválida en {loc} vs {vis} ({fecha} {r.get('hora')}); no se usa")
+            continue
+        loc, vis = EQUIPO.get(loc, loc), EQUIPO.get(vis, vis)
+        raros |= {t for t in (loc, vis) if logos and t not in logos}
+        gl, gv = _gol(r.get("gl")), _gol(r.get("gv"))
+        jugado = gl is not None and gv is not None
+        num = int(hashlib.sha1(f"{slug}|{fecha}|{loc}|{vis}".encode()).hexdigest(), 16) % 10**9
+        st = "FT" if jugado else ("NS" if k > ahora else "")
+        f = dict(id=f"9{num:09d}", k=k.isoformat(), st=st, h=dict(name=loc, logo=logos.get(loc)), a=dict(name=vis, logo=logos.get(vis)),
+                 g=dict(home=gl, away=gv), pen={}, ronda=r.get("ronda") or None, estadio=None, arbitro=None)
+        rows += _filas(slug, [f], {})
+    if raros:
+        print(f"  ! {os.path.relpath(path, RAIZ)}: equipos que no estaban en temporadas anteriores (revisa que estén bien escritos): {', '.join(sorted(raros))}")
+    print(f"  {os.path.relpath(path, RAIZ)}: {len(rows)} partidos escritos a mano ({sum(r['estado'] == 'jugado' for r in rows)} jugados)")
+    return rows
+
+
 def load(slug, start, end, today):
     """Como datos.load: partidos de las temporadas entre start y end."""
     seasons = sorted({start.year, end.year, today.year} | set(range(start.year, end.year + 1)))
-    rows = []
+    rows = manual(slug)   # primero: si un partido está repetido, gana lo escrito a mano
     for s in seasons:
         if s > today.year:
             continue

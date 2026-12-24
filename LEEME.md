@@ -71,6 +71,7 @@ Luego abre `http://localhost:8000` en el navegador. Abrir `index.html` con doble
 | `.github/workflows/actualizar.yml` | El robot: horario, pasos y publicación. |
 
 ## API-Football (lesiones y suspensiones)
+- **Apagada desde diciembre de 2026** (cuenta suspendida; el plan gratis solo entrega temporadas 2022–2024). Los workflows pasan la clave solo si la variable del repositorio `API_FOOTBALL_ACTIVO` vale `1` (Settings → Secrets and variables → Actions → Variables). Sin ella, el robot no hace ninguna consulta y usa lo que ya estaba guardado: fotos, árbitros e historial siguen funcionando; lesiones, árbitros nuevos y xG en vivo quedan quietos. Para volver: renovar el plan y crear la variable con `1`.
 El robot usa la clave guardada en **Settings → Secrets and variables → Actions** con el nombre `API_FOOTBALL_KEY`.
 - Con el plan gratis (100 consultas al día) consulta las bajas de hoy y mañana cada 6 horas (unas 8 consultas al día); el plan gratis no permite fechas más lejanas.
 - Con el plan Pro se puede subir `API_FOOTBALL_DIAS` a `3` y bajar `API_FOOTBALL_MIN_HORAS` a `2` en `.github/workflows/actualizar.yml`.
@@ -130,8 +131,8 @@ El robot guarda el xG de los partidos terminados desde las estadísticas de API-
 
 ## Picks públicos
 - `pipeline/picks_publicos.py`, desde el 28-10-2026. Dos listas por día con regla fija, guardadas en `data/picks_publicos.json` (el historial de git prueba la hora en que se fijó cada lista):
-  - **Seguros:** hasta 3 por día, el resultado 1X2 que Ballytics ve más probable si es de 60 % o más.
-  - **Valor:** hasta 3 por día, donde el modelo propio ve un valor esperado de 5 % o más con la cuota de la casa y 3 puntos o más sobre el mercado sin margen (cuota entre 1,50 y 6,00), sin repetir partidos de los seguros.
+  - **Favoritos claros** (en los datos, `seguro`): hasta 3 por día, el resultado 1X2 que Ballytics ve más probable si es de 60 % o más.
+  - **Valor:** hasta 3 por día, donde el modelo propio ve un valor esperado de 5 % o más con la cuota de la casa y 3 puntos o más sobre el mercado sin margen (cuota entre 1,50 y 6,00), sin repetir partidos de los favoritos. **En pausa desde diciembre de 2026** (`VALOR_ACTIVO = False` en `pipeline/picks_publicos.py`): en 149 picks acertó 20 % cuando el modelo esperaba 37 % (−39 unidades). Los días nuevos se fijan solo con favoritos claros; el primer día sin Valor queda anotado en `valor_pausa`. Una lista nueva solo vuelve a publicarse si antes gana en privado durante más de 300 picks, con la cuota de cierre a favor.
 - La lista del día D se fija a las 18:00 (hora de Chile) del día D-1 o en la primera actualización después, solo con partidos que no han empezado, y no cambia más. Cuota real de DraftKings (ESPN) del momento en que se fijó; 1 unidad por pick; ganado suma cuota − 1, perdido resta 1, sin resultado 4 días después queda nulo. También se guarda la cuota de cierre.
 - Se ve en la sección Picks (`#/picks`), en una tarjeta del inicio y la IA los conoce. Si se cambia una regla, anotar la fecha en `REGLAS["cambios"]`.
 
@@ -167,6 +168,7 @@ El robot guarda el xG de los partidos terminados desde las estadísticas de API-
 - `pipeline/datos_af.py` entrega los partidos de esas ligas en el mismo formato que ESPN, así el modelo, la tabla y las estadísticas funcionan igual. Hoy: Liga de Ascenso (Primera B de Chile, liga 266 de API-Football). Para agregar otra, se suma en `FUENTE` (y en `AF_SLUGS` de `pipeline/competiciones.py`).
 - Consultas: 1 por corrida (calendario) + 1 cada 20 partidos terminados sin detalle (goles, tarjetas y estadísticas, con caché en `data/api_football/ligas/`).
 - Si API-Football aplaza un partido sin fecha nueva, aparece en "Partidos aplazados" de la liga.
+- **Sin API-Football**, la temporada nueva se escribe a mano en `data/manual/chi.2.csv` (`fecha,hora,local,visita,gl,gv,ronda`; instrucciones en `data/manual/LEEME.md`). `datos_af.manual` lo lee en cada corrida, le da a cada partido un id `af9…` estable y, si un partido también está en lo guardado de API-Football (misma fecha y equipos), gana lo escrito a mano. Esas filas no traen córners, tarjetas ni goleadores.
 - El logo de la Liga de Ascenso (`site/assets/logos/chi.2.png`) sale del sitio oficial; la acción "Buscar logo oficial" baja los logos de una página a la rama `diagnostico` para revisarlos.
 
 ## Selecciones y ligas secundarias

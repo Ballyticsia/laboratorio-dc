@@ -1,0 +1,5 @@
+# Liga de Ascenso escrita a mano (instrucciones en data/manual/LEEME.md).
+# Una fila por partido. fecha = AAAA-MM-DD, hora = hora de Chile (HH:MM). gl y gv vacíos = todavía no se juega.
+# Las líneas que empiezan con # no se leen. Ejemplo:
+# 2027-02-14,18:00,Deportes Antofagasta,Rangers,,,Fecha 1
+fecha,hora,local,visita,gl,gv,ronda

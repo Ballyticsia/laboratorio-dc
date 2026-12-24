@@ -901,7 +901,7 @@ function iaCtxPicks() {
   const lst = (P.dias || []).filter(d => d.dia >= hoyK).sort((a, b) => a.dia.localeCompare(b.dia)).slice(0, 2).map(d => ({ dia: iaDia(d.dia + "T12:00"),
     picks: d.picks.map(f => { const L = D.ligas[f.liga] || { equipos: {} }; return `${PP_EST[f.est].n}: ${f.home} vs ${f.away} → ${f.lado === "D" ? "Empate" : "Gana " + corto(L, f.lado === "H" ? f.home : f.away)} · cuota real ${dec(f.cuota)} · ${f.est === "valor" ? `modelo propio ${pct(f.prob)} contra mercado sin margen ${pct(f.mercado)}` : `probabilidad Ballytics ${pct(f.prob)}`}${f.res ? ` · ${f.res === "G" ? "GANADO" : f.res === "P" ? "PERDIDO" : "NULO"}` : ""}`; }) }));
   const rec = k => { const x = Rs[k]; return x && x.n ? `${x.n} calificados, ${x.ganados} ganados, ${ppU(x.unidades)} (ROI ${pct(x.roi, 1)})` : "sin picks calificados aún"; };
-  return { reglas: P.reglas ? `Seguros: ${P.reglas.seguro} Valor: ${P.reglas.valor} ${P.reglas.fijado}` : undefined, listas: lst, record_seguros: rec("seguro"), record_valor: rec("valor"), desde: (P.reglas || {}).desde };
+  return { reglas: P.reglas ? `Favoritos claros: ${P.reglas.seguro} Valor${P.valor_pausa ? ` (en pausa desde el ${P.valor_pausa.dia})` : ""}: ${P.reglas.valor} ${P.reglas.fijado}` : undefined, listas: lst, record_seguros: rec("seguro"), record_valor: rec("valor"), desde: (P.reglas || {}).desde };
 }
 const iaMd = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^#{1,4} (.+)$/gm, "<b>$1</b>").split(/\n+/).map(l => /^\s*[-•*] /.test(l) ? `<li>${l.replace(/^\s*[-•*] /, "")}</li>` : /^\s*\d+[.)] /.test(l) ? `<li>${l.replace(/^\s*\d+[.)] /, "")}</li>` : `<p>${l}</p>`).join("").replace(/(<li>.*?<\/li>)+/g, m => `<ul>${m}</ul>`);
 // ---- tarjetas de los partidos que nombró la IA
@@ -1624,7 +1624,7 @@ function calChart(pts) {
   return s + `<text x="${(W + pad) / 2}" y="${H - 2}" text-anchor="middle">probabilidad predicha (%)</text></svg>`;
 }
 /* ---------- picks públicos: dos listas diarias con regla fija, calificadas gane o pierda ---------- */
-const PP_EST = { seguro: { n: "Seguros", c: "#3d8bff", d: "El resultado más probable, si es de 60 % o más" }, valor: { n: "Valor", c: "#ffb020", d: "Donde el modelo propio ve más que la casa" } };
+const PP_EST = { seguro: { n: "Favoritos claros", c: "#3d8bff", d: "El resultado más probable, si es de 60 % o más" }, valor: { n: "Valor", c: "#ffb020", d: "Donde el modelo propio ve más que la casa" } };
 const ppLado = (L, f) => f.lado === "D" ? "Empate" : `Gana ${corto(L, f.lado === "H" ? f.home : f.away)}`;
 const ppU = u => u == null ? "—" : `${u > 0 ? "+" : u < 0 ? "−" : ""}${dec(Math.abs(u), 2)} u`;
 const ppPlata = u => `${u > 0 ? "+" : u < 0 ? "−" : ""}$${Math.round(Math.abs(u) * 1000).toLocaleString("es-CL")}`;
@@ -1659,7 +1659,16 @@ function ppKpis(k, x) {
     <span class="pp-gauge" style="--a:${Math.round(100 * x.acierto)};--e:${Math.round(100 * x.esperado)}" title="Acertados ${pct(x.acierto, 0)} · esperado ${pct(x.esperado, 0)}"><b class="num">${pct(x.acierto, 0)}</b><small>acierto</small></span></div>
     <b class="pp-big num ${x.unidades > 0 ? "good" : x.unidades < 0 ? "bad" : ""}">${ppU(x.unidades)}</b>
     <span class="muted">ROI <b class="num">${x.roi > 0 ? "+" : ""}${pct(x.roi, 1)}</b> · ${x.ganados} de ${x.n} acertados (${pct(x.acierto, 0)}; se esperaba ${pct(x.esperado, 0)}) · cuota media ${dec(x.cuota_media)}</span>
-    <span class="faint">Con $1.000 por pick: ${ppPlata(x.unidades)} en ${x.n} picks${x.pendientes ? ` · ${x.pendientes} por jugarse` : ""}</span></div>`;
+    <span class="faint">Con $1.000 por pick: ${ppPlata(x.unidades)} en ${x.n} picks${x.pendientes ? ` · ${x.pendientes} por jugarse` : ""}</span>
+    ${x.cuota_media > 1 ? `<p class="note pp-be">Fallan ${Math.max(0, Math.round(10 * (1 - x.acierto)))} de cada 10. Con cuota media ${dec(x.cuota_media)} hay que acertar <b class="num">${pct(1 / x.cuota_media, 0)}</b> solo para no perder ${help("Punto de equilibrio = 1 ÷ cuota. Con cuota 1,25, cada pick ganado deja 0,25 y cada perdido quita 1: hacen falta 4 aciertos para pagar un error. Por eso acertar mucho no es lo mismo que ganar plata.")}</p>` : ""}</div>`;
+}
+function ppPausa(P) {
+  const vp = P.valor_pausa;
+  if (!vp) return "";
+  return `<div class="panel note-panel pp-pausa"><b>La lista Valor está en pausa desde el ${esc(fecha(vp.dia + "T12:00"))}.</b>
+    En ${vp.n} picks acertó ${pct(vp.acierto, 0)} cuando el modelo esperaba ${pct(vp.esperado, 0)} (${ppU(vp.unidades)}). No fue mala suerte: cuando el modelo propio
+    no está de acuerdo con la casa, casi siempre se equivoca el modelo. Publicarla igual habría sido hacerle perder plata a quien la siga.
+    Una lista nueva solo vuelve si antes gana en privado durante más de 300 picks, con la cuota de cierre a favor. Los días que ya estaban fijados se siguen calificando.</div>`;
 }
 function vPicks() {
   const P = D.picksPub;
@@ -1668,6 +1677,7 @@ function vPicks() {
     getJSON("data/picks_publicos.json").then(x => { D.picksPub = x; }).catch(() => { D.picksPubErr = 1; }).then(() => { if (R.v === "picks") render(); });
     return `<section class="view">${skeleton()}</section>`; }
   const Rs = P.resumen || {}, T = Rs.todos || {}, hoyK = isoDay(new Date()), dias = P.dias || [];
+  if (P.valor_pausa) PP_EST.valor.d = `En pausa desde el ${fecha(P.valor_pausa.dia + "T12:00")}`;
   const prox = dias.filter(d => d.dia >= hoyK).sort((a, b) => a.dia.localeCompare(b.dia)), hist = dias.filter(d => d.dia < hoyK);
   const lista = d => `<div class="panel flush pp-dia"><div class="ph"><h3>${esc(dayLabel(d.dia))}</h3><span class="note">Fijada ${esc(fecha(d.fijado))} ${esc(hhmm(d.fijado))}${d.tarde ? " (el mismo día, con los partidos que faltaban)" : ""}</span></div>
     ${d.picks.length ? Object.keys(PP_EST).map(k => { const fs = d.picks.filter(f => f.est === k); return fs.length ? `<div class="pp-g"><span class="lbl" style="color:${PP_EST[k].c}">${PP_EST[k].n}</span>${fs.map(f => ppFila(f, true)).join("")}</div>` : ""; }).join("") : `<p class="empty">Ningún partido cumplió la regla ese día. Eso también cuenta: no se fuerza un pick.</p>`}</div>`;
@@ -1675,17 +1685,19 @@ function vPicks() {
   const lim = VV.ppLim || 10;
   return `<section class="view" aria-labelledby="h-pp">
     <div class="pp-hero"><div class="pp-hero-t"><span class="pr-kick">Transparencia total</span><h1 id="h-pp">Picks públicos</h1>
-      <p>Dos listas por día con una regla fija. Se publican antes de los partidos y se califican todas, ganen o pierdan, con la cuota real que pagaba la casa.</p></div>
+      <p>${P.valor_pausa ? "Una lista por día, los favoritos claros," : "Dos listas por día"} con una regla fija. Se publican antes de los partidos y se califican todas, ganen o pierdan, con la cuota real que pagaba la casa.</p></div>
       <div class="pp-hero-s">${[["Picks calificados", T.n || 0, ""], ["Acertados", T.n ? pct(T.acierto, 0) : "—", ""], ["Resultado", T.n ? ppU(T.unidades) : "—", T.unidades > 0 ? "good" : T.unidades < 0 ? "bad" : ""]].map(([l, v, c]) => `<div><small>${l}</small><b class="num ${c}">${v}</b></div>`).join("")}</div></div>
     ${pocos ? `<div class="panel note-panel"><b>${T.n ? `Muestra chica (${T.n} picks calificados).` : `Empezó el ${esc(fecha((P.reglas || {}).desde + "T12:00"))}.`}</b> Con menos de 100 picks una buena o mala racha es casi pura suerte: con cuotas cercanas a 1,30, perder 2 de 6 ya deja el día en negativo. Mira la curva cuando pasen algunas semanas.</div>` : ""}
     <div class="grid2">${Object.keys(PP_EST).map(k => ppKpis(k, Rs[k])).join("")}</div>
+    ${ppPausa(P)}
     ${T.n ? `<div class="panel stack"><h3>Ganancia acumulada</h3><p class="note">1 unidad por pick. Si la línea sube, la regla ganó plata con las cuotas que había.</p>${ppCurva(Rs)}${T.clv != null ? `<p class="note">Cuota al fijar contra la de cierre: <b class="num">${T.clv > 0 ? "+" : ""}${pct(T.clv, 1)}</b> ${help("Si la cuota de cierre (la última antes del partido) quedó más baja que la que se tomó al fijar la lista, el mercado se movió a favor del pick. Ganarle a la cuota de cierre de forma sostenida es la mejor señal de que hay valor real, más que el resultado de unos pocos partidos.")}</p>` : ""}</div>` : ""}
     <h2>Próximas listas</h2>
     ${prox.length ? prox.map(lista).join("") : ""}
     ${P.proxima && !prox.some(d => d.dia === P.proxima.dia) ? `<div class="panel note-panel">La lista de ${esc(dayLabel(P.proxima.dia).toLowerCase())} se fija ${esc(dayLabel(dayKey(P.proxima.hora)).toLowerCase())} a las ${esc(hhmm(P.proxima.hora))} (hora local).</div>` : ""}
     ${hist.length ? `<h2>Historial</h2>${hist.slice(0, lim).map(lista).join("")}${hist.length > lim ? `<button class="vmore" id="pp-more">Ver más días (${hist.length - lim} restantes)</button>` : ""}` : ""}
     <div class="panel stack"><h3>Las reglas</h3><ul class="pp-rules">
-      <li><b>Seguros.</b> ${esc((P.reglas || {}).seguro || "")}</li><li><b>Valor.</b> ${esc((P.reglas || {}).valor || "")}</li>
+      <li><b>Favoritos claros.</b> ${esc((P.reglas || {}).seguro || "")}</li><li><b>Valor${P.valor_pausa ? " (en pausa)" : ""}.</b> ${esc((P.reglas || {}).valor || "")}</li>
+      ${((P.reglas || {}).cambios || []).map(c => `<li><b>Cambio del ${esc(fecha(c.dia + "T12:00"))}.</b> ${esc(c.texto)}</li>`).join("")}
       <li>${esc((P.reglas || {}).fijado || "")}</li><li>${esc((P.reglas || {}).monto || "")} Ganado suma la cuota menos 1; perdido resta 1; suspendido queda nulo.</li></ul>
       <p class="note">Cada lista queda guardada en el <a class="link" href="https://github.com/Ballyticsia/laboratorio-dc/commits/main/data/picks_publicos.json" target="_blank" rel="noopener">historial público del repositorio</a> con su hora, antes de que empiecen los partidos: nadie puede borrar los que se pierden.</p></div>
     <div class="panel note-panel"><b>No es un consejo de apuesta.</b> Las casas cobran un margen y la mayoría de las personas que apuestan pierden plata en el tiempo. Si apuestas, que sea poco, con un límite fijo y nunca para recuperar lo perdido. <button class="link" data-go="responsable">Juego responsable</button> · +18</div>
@@ -2634,7 +2646,7 @@ function statsProps(L, p, H, A, st) {
     const col = (lado, quien, mu, cls) => `<div class="sp-col ${cls}"><div class="sp-h">${lado === "t" ? `<span class="sp-tot">Σ</span>` : badge(L, lado === "h" ? p.home : p.away)}<span><b>${esc(quien)}</b><small>Esperado <b class="num">${dec(mu, 1)}</b></small></span></div>
       ${spLineas(mu).map(l => { const o = nbOver(l, mu, disp); return fila(k, nom, lado, quien, "O", l, o) + fila(k, nom, lado, quien, "U", l, 1 - o); }).join("")}</div>`;
     return `<div class="sp-b" data-sp-b="${k}"${k === ks[0][0] ? "" : " hidden"}><div class="sp-cols">${col("h", H, mh, "")}${col("t", "Total del partido", mh + ma, "t")}${col("a", A, ma, "")}</div></div>`; };
-  return `<div class="panel stack sprops"><div class="sp-top"><div><h3>Estadísticas del partido</h3><p class="note">Lo que espera Ballytics para los mercados de remates, córners, faltas y tarjetas que ofrecen las casas (como Betano). Si tu casa paga más que la <b>cuota justa</b>, el EV sale positivo.</p></div></div>
+  return `<div class="panel stack sprops"><div class="sp-top"><div><h3>Estadísticas del partido</h3><p class="note">Lo que espera Ballytics para los mercados de remates, córners, faltas y tarjetas que ofrecen las casas. Si tu casa paga más que la <b>cuota justa</b>, el EV sale positivo.</p></div></div>
     <div class="pr-seg sp-seg" role="tablist" aria-label="Estadística">${ks.map(([k, n], i) => `<button role="tab" aria-selected="${i === 0}" data-sp="${k}">${n}</button>`).join("")}</div>
     ${ks.map(([k, n]) => bloque(k, n)).join("")}
     <p class="note">Se calcula con lo que hace cada equipo (de local o de visita) y lo que le hacen sus rivales esta temporada, con el promedio de la liga como ancla cuando hay pocos partidos; los remates se ajustan además con los goles esperados. Probado en 1.900 partidos de 11 ligas: acierta mejor que el promedio de la liga en remates, al arco, faltas y entradas. Fueras de juego no aparece porque en esa prueba no mejoró. Los saques de banda y de meta no están: ESPN no los publica. Es una referencia, no una recomendación.</p></div>`;
