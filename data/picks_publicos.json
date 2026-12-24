@@ -4935,9 +4935,9 @@
      "prob": 0.3596,
      "cuota": 3.7,
      "cierre": 3.55,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "G",
+     "hg": 1,
+     "ag": 1,
      "mercado": 0.2505,
      "ev": 0.3305
     },
@@ -4952,9 +4952,9 @@
      "prob": 0.3091,
      "cuota": 4.1,
      "cierre": 4.1,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "P",
+     "hg": 0,
+     "ag": 1,
      "mercado": 0.2229,
      "ev": 0.2673
     },
@@ -4969,13 +4969,18 @@
      "prob": 0.2451,
      "cuota": 4.9,
      "cierre": 5.0,
-     "res": null,
-     "hg": null,
-     "ag": null,
+     "res": "P",
+     "hg": 1,
+     "ag": 0,
      "mercado": 0.186,
      "ev": 0.201
     }
    ]
+  },
+  "2026-12-24": {
+   "fijado": "2026-12-24T00:22Z",
+   "tarde": false,
+   "picks": []
   }
  },
  "reglas": {
@@ -4986,5 +4991,5 @@
   "monto": "1 unidad por pick con la cuota de DraftKings (vía ESPN) del momento en que se fijó la lista.",
   "cambios": []
  },
- "actualizado": "2026-12-23T19:00Z"
+ "actualizado": "2026-12-24T00:22Z"
 }
