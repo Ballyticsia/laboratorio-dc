@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
 import { computeRating } from '../progress/rating';
-import { ArrowRight, Award, Check, ChevronRight, Circle, Lock, RotateCcw } from 'lucide-react';
+import { ArrowRight, Award, Check, ChevronRight, Circle, Dumbbell, Lock, Puzzle, RotateCcw, Timer } from 'lucide-react';
 import { useProgress, today, update } from '../progress/store';
 import { ACHIEVEMENTS, playerLevel } from '../progress/learning';
 import { overallStats, recommendedLesson, lastDays, lessonForConcept } from '../progress/stats';
 import { dailyExercise } from '../progress/daily';
-import { conceptName, LEVELS, LESSONS, lessonsOfLevel } from '../curriculum';
+import { conceptName, LEVELS, LESSONS } from '../curriculum';
 import { Link } from '../router';
+import LevelPath from '../components/LevelPath';
+import { RivalAvatar } from '../components/RivalAvatar';
+import { personaOf, STYLE_INFO } from '../engine/personas';
+import { levelElo } from '../progress/rating';
 import { engineLabel, engineKind, onEngineChange } from '../engine';
 import { resumable } from '../chess/replay';
 import { plural } from '../ui/text';
@@ -65,6 +69,12 @@ export default function Dashboard() {
   const anyXp = days.some((d) => d.xp > 0);
 
   const rating = useMemo(() => computeRating(p.games), [p.games]);
+  // rival sugerido: el nivel cuya fuerza se parece más a tu puntuación (sin el motor completo)
+  const rival = useMemo(() => {
+    let best = 1;
+    for (let lv = 1; lv <= 9; lv++) if (Math.abs(levelElo(lv) - rating.rating) < Math.abs(levelElo(best) - rating.rating)) best = lv;
+    return personaOf(best);
+  }, [rating.rating]);
 
   const aside = (
     <div className="home-aside">
@@ -135,6 +145,36 @@ export default function Dashboard() {
         {!pick && aside}
       </section>
 
+      <section className="home-sec" aria-labelledby="train-h">
+        <h2 id="train-h">Entrena hoy</h2>
+        <ul className="tiles">
+          <li><Link to="/practica" className="tile" style={{ ['--tc' as string]: '#2f7d4f' }}>
+            <span className="tile-ico" aria-hidden><Dumbbell size={24} strokeWidth={2.2} /></span>
+            <span className="tile-t">Práctica rápida</span>
+            <span className="tile-n">{Math.min(doneToday, p.settings.dailyGoal)}<small>/{p.settings.dailyGoal}</small></span>
+            <span className="tile-s">ejercicios hoy · 3, 5 o 10 minutos</span>
+          </Link></li>
+          <li><Link to="/problemas" className="tile" style={{ ['--tc' as string]: '#6a4fb0' }}>
+            <span className="tile-ico" aria-hidden><Puzzle size={24} strokeWidth={2.2} /></span>
+            <span className="tile-t">Problemas por tema</span>
+            <span className="tile-n">{p.puzzles.rating}</span>
+            <span className="tile-s">{p.puzzles.n ? `tu puntuación · ${plural(p.puzzles.n, 'problema')}` : 'puntuación inicial · elige un tema'}</span>
+          </Link></li>
+          <li><Link to="/contrarreloj" className="tile" style={{ ['--tc' as string]: '#d4560f' }}>
+            <span className="tile-ico" aria-hidden><Timer size={24} strokeWidth={2.2} /></span>
+            <span className="tile-t">Contrarreloj</span>
+            <span className="tile-n">{Math.max(0, ...Object.values(p.rush.best)) || '—'}</span>
+            <span className="tile-s">{Math.max(0, ...Object.values(p.rush.best)) ? 'tu récord · ¿lo superas?' : 'sin récord todavía'}</span>
+          </Link></li>
+          <li><Link to="/jugar/independiente" className="tile" style={{ ['--tc' as string]: rival.color }}>
+            <RivalAvatar persona={rival} size={46} />
+            <span className="tile-t">Juega contra {rival.name}</span>
+            <span className="tile-n sm">nivel {rival.level}</span>
+            <span className="tile-s">{STYLE_INFO[rival.style].label.toLowerCase()} · {rating.games ? 'a tu altura' : 'para empezar'}</span>
+          </Link></li>
+        </ul>
+      </section>
+
       <section className="band" aria-label="Tu progreso">
         <div className="band-cols">
           <div>
@@ -163,21 +203,7 @@ export default function Dashboard() {
           <h2 id="lv-title" style={{ margin: 0 }}>El camino, nivel por nivel</h2>
           <Link to="/academia" className="btn ghost sm">Ver la academia<ChevronRight size={16} /></Link>
         </div>
-        <ol className="lv-steps">
-          {LEVELS.map((lv) => {
-            const ls = lessonsOfLevel(lv.level);
-            const dom = ls.filter((l) => p.lessons[l.id]?.status === 'dominada').length;
-            const state = lv.level === curLevel ? 'now' : lv.level < curLevel ? 'past' : '';
-            return (
-              <li key={lv.level} className={state}>
-                <div className="bar ink"><div style={{ width: ls.length ? `${(dom / ls.length) * 100}%` : '0%' }} /></div>
-                <span className="lv-n">Nivel {lv.level}{state === 'now' && <em> · estás aquí</em>}</span>
-                <span className="lv-t">{lv.title}</span>
-                <span className="faint small">{ls.length ? `${dom}/${ls.length} dominadas` : 'en preparación'}</span>
-              </li>
-            );
-          })}
-        </ol>
+        <LevelPath current={curLevel} label="El camino de la academia" />
       </section>
 
       <section className="home-sec home-3" aria-label="Actividad">

@@ -1,3 +1,4 @@
+import { ModuleIcon, modStyle } from '../components/Visual';
 import { ArrowLeft, Check, ChevronRight, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import ExerciseRunner, { type ExerciseResult } from '../exercises/ExerciseRunner';
@@ -76,8 +77,8 @@ export default function PuzzlesPage() {
             if (!items.length) return null;
             const concepts = [...new Set(items.map((it) => it.concept))];
             return (
-              <div key={g.id} className="theme-group">
-                <button className="tg-head" onClick={() => setTheme(`g:${g.id}`)}><span>{g.name}</span><span className="faint small">{items.length} problemas · todos <ChevronRight size={14} aria-hidden /></span></button>
+              <div key={g.id} className="theme-group" style={modStyle(g.id)}>
+                <button className="tg-head" onClick={() => setTheme(`g:${g.id}`)}><span className="tg-name"><ModuleIcon mod={g.id} size={30} />{g.name}</span><span className="faint small">{items.length} problemas · todos <ChevronRight size={14} aria-hidden /></span></button>
                 <ul>
                   {concepts.map((c) => {
                     const st = byConcept[c];

@@ -11,6 +11,16 @@ export type MarkKind =
 export interface Mark { square: Square; kind: MarkKind; label?: string }
 export interface Arrow { from: Square; to: Square; kind?: 'main' | 'alt' | 'threat' | 'good' | 'bad' | 'user' }
 
+/** Icono sobre una casilla: acierto, fallo o la categoría de una jugada en la revisión. */
+export type BadgeKind = 'ok' | 'no' | 'best' | 'great' | 'good' | 'fine' | 'inacc' | 'mistake' | 'blunder' | 'miss';
+export interface Badge { square: Square; kind: BadgeKind }
+export const BADGE: Record<BadgeKind, { glyph: string; label: string }> = {
+  ok: { glyph: '✓', label: 'Correcto' }, no: { glyph: '✕', label: 'No es la jugada' },
+  best: { glyph: '★', label: 'La mejor' }, great: { glyph: '!', label: 'Excelente' }, good: { glyph: '✓', label: 'Buena' },
+  fine: { glyph: '~', label: 'Razonable' }, inacc: { glyph: '?!', label: 'Imprecisión' }, mistake: { glyph: '?', label: 'Error' },
+  blunder: { glyph: '??', label: 'Error grave' }, miss: { glyph: '×', label: 'Golpe que se escapó' },
+};
+
 export interface BoardProps {
   fen: string;
   orientation?: Color;
@@ -21,6 +31,7 @@ export interface BoardProps {
   onSquareClick?: (sq: Square) => void;
   marks?: Mark[];
   arrows?: Arrow[];
+  badges?: Badge[];
   lastMove?: { from: Square; to: Square } | null;
   /** Permite dibujar flechas (arrastre con botón derecho o modo dibujo). */
   drawable?: boolean;
@@ -77,7 +88,7 @@ function useSprites(fen: string): PieceSprite[] {
 }
 
 export default function Board({
-  fen, orientation = 'w', movable = 'none', onMove, onSquareClick, marks = [], arrows = [], lastMove,
+  fen, orientation = 'w', movable = 'none', onMove, onSquareClick, marks = [], arrows = [], badges = [], lastMove,
   drawable = false, drawMode = false, freeEdit = false, onFreeMove, ariaLabel, hideCoords = false, hidePieces = false,
 }: BoardProps) {
   const settings = useSettings();
@@ -265,6 +276,14 @@ export default function Board({
             return <line key={i} x1={sx} y1={sy} x2={ex} y2={ey} className={`arrow arrow-${k}`} markerEnd={`url(#ah-${k})`} />;
           })}
         </svg>
+        {badges.map((b) => {
+          const p = pos(b.square);
+          return (
+            <div key={`${b.square}${b.kind}`} className={`sq-badge-at ${p.x === 7 ? 'edge-r' : ''} ${p.y === 0 ? 'edge-t' : ''}`} style={{ left: `${p.x * 12.5}%`, top: `${p.y * 12.5}%` }}>
+              <span className={`sq-badge b-${b.kind}`} role="img" aria-label={`${BADGE[b.kind].label} en ${b.square}`}>{BADGE[b.kind].glyph}</span>
+            </div>
+          );
+        })}
         {promo && (
           <div className="promo" onPointerDown={(e) => e.stopPropagation()}>
             {(['q', 'r', 'b', 'n'] as PieceSymbol[]).map((t) => (

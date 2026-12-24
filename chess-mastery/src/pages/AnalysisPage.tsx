@@ -6,7 +6,7 @@ import { plural } from '../ui/text';
 import { useMemo, useState } from 'react';
 import { copyText, saveFile } from '../ui/files';
 import { Chess } from 'chess.js';
-import Board from '../board/Board';
+import Board, { type BadgeKind } from '../board/Board';
 import { useProgress, update, type GameRecord } from '../progress/store';
 import { useRoute, match, navigate, Link } from '../router';
 import { analyzeGame, type GameReport, type PlyReport } from '../tutor/gameReport';
@@ -203,14 +203,29 @@ function GameAnalysis({ game }: { game: GameRecord }) {
       {prog && <div className="card"><p>Analizando jugada {prog[0]} de {prog[1]}…</p><div className="bar"><div style={{ width: `${(prog[0] / Math.max(1, prog[1])) * 100}%` }} /></div></div>}
       <div className="play-area" style={{ marginTop: 14 }}>
         <div>
-          <Board fen={fens[view]} orientation={game.playerColor} lastMove={lastMove} arrows={cur && cur.best && cur.best !== cur.san ? (() => { const c = new Chess(cur.fenBefore); const b = c.move(cur.best!); return [{ from: b.from, to: b.to, kind: 'good' as const }]; })() : []} />
+          <Board fen={fens[view]} orientation={game.playerColor} lastMove={lastMove} arrows={cur && cur.best && cur.best !== cur.san ? (() => { const c = new Chess(cur.fenBefore); const b = c.move(cur.best!); return [{ from: b.from, to: b.to, kind: 'good' as const }]; })() : []} badges={cur && lastMove ? [{ square: lastMove.to, kind: BADGE_OF[kindOf(cur).id] }] : []} />
           {rep && <EvalGraph rep={rep} view={view} onGo={setView} />}
         </div>
         <div className="side-panel">
           <div className="card"><MoveList startFen={game.startFen} sans={game.sans} current={view} onSelect={setView} notation={n} classes={classes} /></div>
-          {cur && (
-            <CoachBubble msg={{ tone: cur.cls === 'excelente' || cur.cls === 'buena' ? 'good' : cur.cls === 'razonable' ? 'info' : 'bad', text: [`${formatSan(cur.san, n)}: jugada ${cur.cls}`, ...cur.notes, cur.bestLine.length && cur.best !== cur.san ? `Línea del motor: ${cur.bestLine.map((s) => formatSan(s, n)).join(' ')}` : '', describeEval(cur.evalAfter, null)].filter(Boolean).map((t) => t.charAt(0).toUpperCase() + t.slice(1)).join('. ') + '.' }} />
-          )}
+          {cur && (() => {
+            const k = kindOf(cur);
+            const bad = cur.cls !== 'excelente' && cur.cls !== 'buena';
+            const said = cur.notes.some((t) => /mejor era/i.test(t));
+            const text = [...cur.notes, said ? 'La flecha verde marca esa jugada' : '', cur.best && cur.best !== cur.san && !said ? `La mejor era ${formatSan(cur.best, n)} (flecha verde)${cur.bestLine.length > 1 ? `; el motor sigue con ${cur.bestLine.slice(1, 4).map((s) => formatSan(s, n)).join(' ')}` : ''}` : '', describeEval(cur.evalAfter, null)]
+              .filter(Boolean).map((t) => t.charAt(0).toUpperCase() + t.slice(1)).join('. ') + '.';
+            return (
+              <div className={`rv-card ${k.tone}`}>
+                <div className="rv-card-h">
+                  <span className={`rv-ico big ${k.tone}`} aria-hidden>{k.ico}</span>
+                  <div><b>{k.label}</b><span className="faint small"> · {Math.floor(cur.ply / 2) + 1}{cur.color === 'w' ? '.' : '…'} {formatSan(cur.san, n)}</span></div>
+                  {bad && <button className="btn sm" onClick={() => setPractice(cur)}>Reintentar</button>}
+                </div>
+                <CoachBubble msg={{ tone: bad ? (cur.cls === 'razonable' ? 'info' : 'bad') : 'good', text }} />
+                {cur.missedTactic && <p className="rv-miss small"><span className="rv-ico k-miss" aria-hidden>×</span>{cur.missedTactic}</p>}
+              </div>
+            );
+          })()}
           {rep && <ReportSummary rep={rep} onGo={(pl) => setView(pl.ply + 1)} onPractice={setPractice} />}
         </div>
       </div>
@@ -267,6 +282,9 @@ const KINDS: { id: string; label: string; ico: string; tone: string; test: (p: P
   { id: 'error', label: 'Error', ico: '?', tone: 'k-bad', test: (p) => p.cls === 'error' },
   { id: 'grave', label: 'Error grave', ico: '??', tone: 'k-worst', test: (p) => p.cls === 'error grave' },
 ];
+
+const BADGE_OF: Record<string, BadgeKind> = { mejor: 'best', excelente: 'great', buena: 'good', razonable: 'fine', imprecision: 'inacc', error: 'mistake', grave: 'blunder' };
+const kindOf = (pl: PlyReport) => KINDS.find((k) => k.test(pl)) ?? KINDS[3];
 
 function ClassSummary({ rep, onGo }: { rep: GameReport; onGo: (p: PlyReport) => void }) {
   const missed = rep.plies.filter((p) => p.missedTactic);

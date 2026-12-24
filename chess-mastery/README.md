@@ -6,7 +6,9 @@ laboratorio de posiciones, entrenamiento de visualización, aperturas por ideas,
 academia de mate, problemas por tema con su propia puntuación, contrarreloj de problemas con
 récord, diez rivales con nombre y estilo de juego, puntuación estimada al estilo Elo, nombre de
 la apertura mientras juegas y resultados por apertura, revisión de tus partidas con precisión y
-jugadas por categoría, e historial de errores con repaso espaciado.
+jugadas por categoría, e historial de errores con repaso espaciado. Diseño didáctico: color e
+icono por módulo, profesor dibujado que explica cada paso, y ✓/✕ e iconos de categoría sobre el
+tablero.
 
 Pensada también para el **celular**: partida a pantalla completa con relojes, arrastre con
 el dedo, confirmación de jugadas, práctica rápida de 3–10 minutos y progreso sincronizado
@@ -83,6 +85,8 @@ npm run validate:engine    # revisa con Stockfish las soluciones de los ejercici
   jaques y capturas; el sólido, enrocar) y siguen jugando jugadas legales.
 - `tests/openings-names.test.ts`: las 100 líneas de aperturas son legales y se reconocen
   también por transposición.
+- `tests/visual.test.tsx`: colores e iconos de cada módulo y paso, iconos sobre el tablero,
+  etapas de la lección y la experiencia que se anuncia.
 - `tests/diagram.test.ts` y `tests/daily.test.ts`: diagramas de la academia y ejercicio del día.
 - `tests/boundary.test.tsx`: aviso cuando una pantalla falla.
 - `validate:engine`: Stockfish evalúa cada ejercicio de jugada y avisa si la solución

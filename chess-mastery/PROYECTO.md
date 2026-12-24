@@ -24,6 +24,7 @@
 | Práctica rápida | Sesiones de 3, 5 o 10 minutos: primero tus errores de partida con repaso pendiente, luego conceptos que tocan o que fallas, luego ejercicios de tus lecciones (sin desafíos largos ni repetidos); resumen y XP al final | `tests/mobile.test.ts`, `tests/ui.test.tsx`; visor |
 | Contrarreloj | Problemas uno tras otro, de menos a más difíciles (tandas de tres por nivel, del 0 al 7), en 3 minutos, 5 minutos o sin reloj; con tres errores termina. Sin pistas y un solo intento. Récord por modalidad y últimas sesiones, sincronizados. Los fallados pasan al historial de errores. Usa los 128 problemas de tablero de las lecciones | `tests/rush.test.ts`; visor: tres fallos terminan la sesión y queda guardada |
 | Puntuación estimada | Al estilo Elo, empieza en 800 y se calcula con tus partidas «contra la computadora» (sin ayuda, desde la posición inicial) frente a la fuerza aproximada de cada nivel. Gráfica partida a partida en Mis partidas, cambio tras cada partida y cifra en el inicio. Es propia de la app: no es un Elo FIDE | `tests/rating.test.ts`; visor con partidas de ejemplo |
+| Diseño más didáctico | Cada módulo tiene color e icono propios (Academia, camino de niveles con anillos de progreso, páginas de módulo, problemas). Lección: «La idea» destacada, pasos agrupados en Entender, Practicar y Comprobar con un icono por paso, un profesor dibujado que explica en globos, vocabulario y leyenda de lo que significan las marcas del tablero. Ejercicios: ✓ o ✕ sobre la casilla jugada y aviso grande con la experiencia ganada (la misma que se suma). Revisión: icono de la categoría sobre la casilla, flecha verde con la mejor jugada y tarjeta con «Reintentar». Inicio con accesos grandes y un rival sugerido según tu puntuación | `tests/visual.test.tsx`; visor en claro y oscuro, 390/700/1280 px |
 | Problemas por tema | Los 128 problemas de tablero de las lecciones, agrupados por tema (horquilla, clavada, mate en uno…). Puntuación propia de problemas (empieza en 800): cada uno tiene una dificultad según su nivel; se elige el más cercano a tu puntuación y no repite los 30 últimos. Solo cuenta como acierto sin pistas. Muestra los temas que más te cuestan. Sincronizado | `tests/puzzles.test.ts`; visor: un problema fallado baja la puntuación y «Siguiente» carga otro |
 | Rivales con personalidad | Cada nivel de la computadora es un personaje inventado con nombre, avatar, historia y estilo (impulsivo, agresivo, sólido, atacante, posicional, táctico, clásico, preciso; el 10 es Stockfish). El estilo solo desempata entre jugadas de valor parecido (nunca más de 1,2 peones peores) y pesa menos en los niveles fuertes. Dicen frases al empezar, al capturar, al dar jaque y al terminar | `tests/personas.test.ts`; visor: Lucía saluda y responde a 1.e4 |
 | Nombre de la apertura | Unas 100 líneas en español (abiertas, semiabiertas, cerradas, indias y de flanco), reconocidas por la posición para que valgan las transposiciones. Se ve encima de las jugadas mientras juegas y en el informe, con enlace al repertorio si la apertura está en Aperturas. En Mis partidas, tabla de puntos por apertura | `tests/openings-names.test.ts`; visor con partidas de ejemplo |
@@ -64,6 +65,9 @@
   (dar mate en N, coronar) se juegan contra Stockfish en la app; las posiciones son legales
   y las ganadoras se comprobaron a mano con el motor, pero no hay prueba automática de que
   cada una se pueda ganar dentro del límite de jugadas.
+- **Revisión en el visor**: el visor no carga Stockfish, así que las categorías se comprobaron con
+  el motor interno, que es más débil (por ejemplo, llama «error grave» a 5.Cxe5 del mate de Legal).
+  En claude.ai la revisión usa Stockfish.
 - **Problemas por tema**: son los 128 problemas de las lecciones, no una base grande como la
   de Lichess (este entorno no tiene acceso a ella). La dificultad de cada uno sale de su nivel,
   no de cuánta gente lo resolvió.
@@ -71,7 +75,7 @@
   parecidas; no imitan a jugadores reales.
 - **No incluido**: partidas en línea contra otras personas, torneos y clubes (necesitan un
   servidor con cuentas) y juegos de piezas nuevos (necesitan dibujos con licencia).
-- El paquete JS principal pesa ~650 KB (sin dividir en trozos); funciona, pero se podría
+- El paquete JS principal pesa ~670 KB (sin dividir en trozos); funciona, pero se podría
   cargar por partes.
 
 ## Pendiente (siguientes fases)
@@ -82,6 +86,14 @@
 4. División del paquete JS por rutas.
 
 ## Registro de verificación de esta fase
+
+Diseño más didáctico (24-12-2026):
+
+- `npx tsc -b`: sin errores. `npm test`: 148 pruebas pasan (1 omitida a propósito).
+- Visor de claude.ai a 390, 700 y 1280 px: 22 pantallas sin desbordes ni errores; Inicio, Academia, lección y Finales revisados también en oscuro.
+- Lección de la horquilla: un intento fallido muestra ✕ en d6 y el acierto, ✓ en c7 con «¡Resuelto! +2 XP».
+- Revisión del mate de Legal: «?? Error grave» sobre e5 y «★ La mejor» sobre d5 (con el motor interno del visor; ver limitaciones).
+- Corregido: el comentario de la revisión repetía «La mejor era…» dos veces.
 
 Problemas, rivales y aperturas (24-12-2026):
 

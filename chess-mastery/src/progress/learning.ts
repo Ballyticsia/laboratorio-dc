@@ -46,6 +46,9 @@ export interface AttemptInput {
 }
 
 /** Registra un intento de ejercicio y actualiza dominio, SRS, XP, historial y objetivo diario. */
+/** Experiencia que da un intento: menos con cada pista; 2 si no se resolvió a la primera. */
+export const attemptXp = (correct: boolean, hints: number, xp = 10) => Math.max(1, correct ? xp - Math.min(6, hints * 2) : 2);
+
 export function recordAttempt(a: AttemptInput) {
   update((p) => {
     const now = new Date().toISOString();
@@ -61,9 +64,9 @@ export function recordAttempt(a: AttemptInput) {
     c.lastSeen = now;
     c.srs = reviewSrs(c.srs, quality(a.correct, a.hints, a.firstTry ?? true));
     p.concepts[a.concept] = c;
-    const gained = a.correct ? (a.xp ?? 10) - Math.min(6, a.hints * 2) : 2;
-    p.xp += Math.max(1, gained);
-    touchDaily(p, a.correct, Math.max(1, gained));
+    const gained = attemptXp(a.correct, a.hints, a.xp);
+    p.xp += gained;
+    touchDaily(p, a.correct, gained);
     checkAchievements(p);
   });
 }

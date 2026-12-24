@@ -1,10 +1,12 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Puzzle, Shuffle } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { LESSONS, conceptName } from '../curriculum';
 import type { Exercise, Lesson, ModuleId } from '../curriculum/types';
 import ExerciseRunner, { type ExerciseResult } from '../exercises/ExerciseRunner';
 import { useProgress } from '../progress/store';
 import { Link } from '../router';
+import LessonCard from '../components/LessonCard';
+import { MODULE_LOOK, ModuleIcon, ProgressRing, modStyle } from '../components/Visual';
 
 type PageModule = 'tacticas' | 'estrategia' | 'medio' | 'finales' | 'mate' | 'pensar';
 
@@ -41,7 +43,6 @@ const META: Record<PageModule, { title: string; intro: string; modules: ModuleId
   },
 };
 
-const STATUS = { 'en-curso': 'en curso', completada: 'repasar', dominada: 'dominada' } as const;
 
 export default function ModulePage({ module }: { module: PageModule }) {
   const meta = META[module];
@@ -53,44 +54,50 @@ export default function ModulePage({ module }: { module: PageModule }) {
   const covered = new Set(lessons.map((l) => l.title.toLowerCase()));
   const pending = meta.topics.filter((t) => ![...covered].some((c) => c.includes(t.toLowerCase().split(' ')[0])));
 
+  const main = meta.modules[0];
+  const dom = lessons.filter((l) => p.lessons[l.id]?.status === 'dominada').length;
   return (
-    <div>
-      <div className="page-head"><h1>{meta.title}</h1><p>{meta.intro}</p></div>
+    <div style={modStyle(main)}>
+      <div className="page-head mod-head">
+        <ModuleIcon mod={main} size={64} />
+        <div>
+          <h1>{meta.title}</h1>
+          <p>{meta.intro}</p>
+        </div>
+        {lessons.length > 0 && (
+          <ProgressRing value={dom / lessons.length} size={84} stroke={7} color={MODULE_LOOK[main].color} label={`${dom} de ${lessons.length} lecciones dominadas`}>
+            <span className="mh-ring"><b>{dom}/{lessons.length}</b><span>dominadas</span></span>
+          </ProgressRing>
+        )}
+      </div>
       {practice && lessons.length > 0
         ? <PracticeStream lessons={lessons} onExit={() => setPractice(false)} />
         : (
-          <div className="grid cols-2">
-            <div className="card">
-              <h3>Lecciones</h3>
-              {lessons.length === 0 && <p className="notice small">Las lecciones de este módulo están en preparación. Mientras tanto puedes trabajar estos temas jugando partidas guiadas, en el laboratorio de posiciones y revisando tus errores.</p>}
-              <div className="stack" style={{ gap: 2 }}>
-                {lessons.map((l) => {
-                  const st = p.lessons[l.id]?.status;
-                  return (
-                    <Link key={l.id} to={`/leccion/${l.id}`} className="lesson-row">
-                      <span className={`lesson-dot ${st ?? ''}`} />
-                      <span style={{ flex: 1 }}>{l.title}<span className="faint small" style={{ display: 'block' }}>{l.summary}</span></span>
-                      {st && <span className={`chip ${st === 'dominada' ? 'good' : st === 'completada' ? 'warn' : ''}`}>{STATUS[st]}</span>}
-                    </Link>
-                  );
-                })}
-              </div>
+          <>
+            <div className="mod-actions">
+              <button className="mod-act" disabled={lessons.length === 0} onClick={() => setPractice(true)}>
+                <span className="ma-ico" aria-hidden><Shuffle size={22} strokeWidth={2.2} /></span>
+                <span><b>Práctica adaptativa</b><span className="muted small">Ejercicios de todas las lecciones del módulo; salen más los conceptos donde más fallas. Las pistas cuentan en tu estadística.</span></span>
+              </button>
+              <Link to="/problemas" className="mod-act">
+                <span className="ma-ico alt" aria-hidden><Puzzle size={22} strokeWidth={2.2} /></span>
+                <span><b>Problemas por tema</b><span className="muted small">Elige un tema y resuelve problemas a tu nivel, con su propia puntuación.</span></span>
+              </Link>
             </div>
-            <div className="stack">
-              <div className="card">
-                <h3>Práctica adaptativa</h3>
-                <p className="muted small">Ejercicios de todas las lecciones del módulo, priorizando los conceptos donde más fallas. Sin pasos guiados: tú decides; las pistas existen pero cuentan en tu estadística de dependencia.</p>
-                <button className="btn primary" disabled={lessons.length === 0} onClick={() => setPractice(true)}>Empezar práctica</button>
-              </div>
-              {pending.length > 0 && (
-                <div className="card">
-                  <h3>Temas del módulo</h3>
-                  <p className="faint small">Temas planificados que todavía no tienen lección interactiva:</p>
-                  <div className="row" style={{ gap: 6 }}>{pending.map((t) => <span key={t} className="chip">{t} · en preparación</span>)}</div>
-                </div>
-              )}
-            </div>
-          </div>
+            <section className="home-sec" aria-labelledby="mod-lessons">
+              <h2 id="mod-lessons">Lecciones</h2>
+              {lessons.length === 0
+                ? <p className="notice small">Las lecciones de este módulo están en preparación. Mientras tanto puedes trabajar estos temas jugando partidas guiadas, en el laboratorio de posiciones y revisando tus errores.</p>
+                : <ol className="diagrams">{lessons.map((l) => <li key={l.id}><LessonCard lesson={l} num={`${l.level}.${LESSONS.filter((x) => x.level === l.level).indexOf(l) + 1}`} /></li>)}</ol>}
+            </section>
+            {pending.length > 0 && (
+              <details className="soon">
+                <summary>Próximamente: {pending.length} temas más de este módulo</summary>
+                <p className="faint small">Temas planificados que todavía no tienen lección interactiva:</p>
+                <div className="row" style={{ gap: 6 }}>{pending.map((t) => <span key={t} className="chip">{t}</span>)}</div>
+              </details>
+            )}
+          </>
         )}
     </div>
   );

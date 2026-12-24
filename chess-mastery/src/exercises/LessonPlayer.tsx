@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
 import Board, { type Arrow, type Mark } from '../board/Board';
 import type { DemoMove, Lesson, Step } from '../curriculum/types';
-import { PHASE_LABEL } from '../curriculum/types';
 import ExerciseRunner, { type ExerciseResult } from './ExerciseRunner';
 import { CoachBubble, Rich } from '../components/Coach';
 import { formatSan, type Square } from '../chess/util';
@@ -11,6 +10,8 @@ import { useProgress, useSettings } from '../progress/store';
 import { setLesson, addXp } from '../progress/learning';
 import { lessonsById, nextLesson } from '../curriculum';
 import { Link } from '../router';
+import { MODULE_LOOK, ModuleIcon, PHASE_LOOK, PhaseBadge, STAGE_LOOK, modStyle, type Stage } from '../components/Visual';
+import { Check, Lightbulb as Bulb } from 'lucide-react';
 
 export default function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const p = useProgress();
@@ -41,22 +42,46 @@ export default function LessonPlayer({ lesson }: { lesson: Lesson }) {
 
   return (
     <div className="lesson">
-      <div className="page-head lesson-head">
-        <div className="row"><Link to="/academia" className="btn ghost sm back"><ArrowLeft size={16} />Academia</Link><span className="faint small">Nivel {lesson.level}</span></div>
-        <h1>{lesson.title}</h1>
-        <p>{lesson.summary}</p>
+      <div className="page-head lesson-head" style={modStyle(lesson.module)}>
+        <div className="row"><Link to="/academia" className="btn ghost sm back"><ArrowLeft size={16} />Academia</Link></div>
+        <div className="lh-title">
+          <ModuleIcon mod={lesson.module} size={54} />
+          <div>
+            <span className="lh-kicker">Nivel {lesson.level} · {MODULE_LOOK[lesson.module].name}</span>
+            <h1>{lesson.title}</h1>
+          </div>
+        </div>
+        <p className="key-idea"><Bulb size={18} strokeWidth={2.2} aria-hidden /><span><b>La idea:</b> {lesson.summary}</span></p>
         {missing.length > 0 && (
           <div className="notice warn small">Esta lección se apoya en: {missing.map((m) => lessonsById[m]?.title ?? m).join(', ')}. Puedes seguir, pero te recomiendo repasarlas antes.</div>
         )}
       </div>
-      <div className="lesson-steps" role="tablist">
-        {lesson.steps.map((s, i) => (
-          <button key={i} className={i === idx ? 'cur' : i < idx || stepDone[i] ? 'done' : ''} onClick={() => go(i)} title={PHASE_LABEL[s.phase]} aria-label={PHASE_LABEL[s.phase]} />
-        ))}
-      </div>
+      <nav className="lesson-steps" aria-label="Pasos de la lección">
+        {(['entender', 'practicar', 'comprobar'] as Stage[]).map((stg) => {
+          const items = lesson.steps.map((st, i) => ({ st, i })).filter(({ st }) => PHASE_LOOK[st.phase].stage === stg);
+          if (!items.length) return null;
+          return (
+            <div key={stg} className="ls-group" style={{ ['--pc' as string]: STAGE_LOOK[stg].color }}>
+              <span className="ls-name">{STAGE_LOOK[stg].name}</span>
+              <div className="ls-dots">
+                {items.map(({ st, i }) => {
+                  const L = PHASE_LOOK[st.phase];
+                  const done = i !== idx && (i < idx || stepDone[i]);
+                  return (
+                    <button key={i} className={`ls-dot ${i === idx ? 'cur' : done ? 'done' : ''}`} onClick={() => go(i)} aria-current={i === idx ? 'step' : undefined} aria-label={`Paso ${i + 1}: ${L.name}${done ? ' (hecho)' : ''}`} title={`${i + 1}. ${L.name}`}>
+                      {done ? <Check size={15} strokeWidth={3} /> : <L.icon size={15} strokeWidth={2.2} />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </nav>
       <div className="step-head">
+        <PhaseBadge phase={step.phase} />
         <h2>{step.title}</h2>
-        <span className="faint small">{PHASE_LABEL[step.phase].replace(/^\d+ · /, '')} · paso {idx + 1} de {lesson.steps.length}</span>
+        <span className="faint small">Paso {idx + 1} de {lesson.steps.length} · {PHASE_LOOK[step.phase].verb}</span>
       </div>
       <StepView key={`${lesson.id}-${idx}`} step={step} lesson={lesson} onDone={() => setStepDone((d) => ({ ...d, [idx]: true }))} />
       <div className="row" style={{ marginTop: 18 }}>
@@ -84,14 +109,15 @@ function StepView({ step, lesson, onDone }: { step: Step; lesson: Lesson; onDone
 
 function ExplainStep({ step }: { step: Extract<Step, { kind: 'explain' }> }) {
   const body = (
-    <div className="card">
-      <Rich text={step.text} />
+    <div className="explain">
+      <CoachBubble name="Profesor"><Rich text={step.text} /></CoachBubble>
       {step.terms && (
-        <div className="stack" style={{ marginTop: 10 }}>
-          <span className="faint small">Vocabulario</span>
-          {Object.entries(step.terms).map(([t, d]) => <div key={t} className="small"><strong>{t}</strong>: <span className="muted">{d}</span></div>)}
+        <div className="vocab">
+          <span className="vocab-h">Vocabulario</span>
+          <dl>{Object.entries(step.terms).map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
         </div>
       )}
+      {(step.marks?.length || step.arrows?.length) ? <BoardKey marks={step.marks} arrows={step.arrows} /> : null}
     </div>
   );
   if (!step.fen) return <div style={{ maxWidth: 760 }}>{body}</div>;
@@ -100,6 +126,25 @@ function ExplainStep({ step }: { step: Extract<Step, { kind: 'explain' }> }) {
       <Board fen={step.fen} orientation={step.orientation ?? 'w'} marks={step.marks} arrows={step.arrows} />
       <div className="side-panel">{body}</div>
     </div>
+  );
+}
+
+const MARK_NAME: Partial<Record<string, string>> = {
+  attack: 'atacada', defend: 'defendida', hanging: 'se puede perder', escape: 'escape libre', controlled: 'casilla controlada',
+  target: 'objetivo', hint: 'zona clave', focus: 'pieza clave', good: 'bien', bad: 'mal', blocked: 'bloqueada',
+};
+const ARROW_NAME: Partial<Record<string, string>> = { main: 'la idea', good: 'buena jugada', threat: 'amenaza', bad: 'mala jugada', alt: 'candidata' };
+
+/** Qué significan los colores y flechas que hay en el tablero de este paso. */
+function BoardKey({ marks = [], arrows = [] }: { marks?: Mark[]; arrows?: Arrow[] }) {
+  const mk = [...new Set(marks.map((m) => m.kind))].filter((k) => MARK_NAME[k]);
+  const ak = [...new Set(arrows.map((a) => a.kind ?? 'main'))].filter((k) => ARROW_NAME[k]);
+  if (!mk.length && !ak.length) return null;
+  return (
+    <ul className="board-key" aria-label="Qué significan las marcas del tablero">
+      {ak.map((k) => <li key={`a${k}`}><i className={`bk-arrow a-${k}`} aria-hidden />{ARROW_NAME[k]}</li>)}
+      {mk.map((k) => <li key={`m${k}`}><i className={`bk-sq mark-${k}`} aria-hidden />{MARK_NAME[k]}</li>)}
+    </ul>
   );
 }
 
@@ -134,7 +179,7 @@ export function DemoPlayer({ fen, moves, intro, baseMarks, baseArrows }: { fen: 
           </div>
           <p className="faint small" style={{ marginTop: 8 }}>Jugada {i} de {moves.length}</p>
         </div>
-        <CoachBubble msg={{ text: i === 0 ? intro : `**${formatSan(mv!.san, n)}** — ${mv!.text}`, tone: 'info' }} />
+        <CoachBubble name="Profesor" msg={{ text: i === 0 ? intro : `**${formatSan(mv!.san, n)}** — ${mv!.text}`, tone: 'info' }} />
       </div>
     </div>
   );
