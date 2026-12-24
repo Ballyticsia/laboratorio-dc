@@ -527,7 +527,7 @@ function Guess({ g, m, start }: { g: CGame; m: CMoves; start: number }) {
             </div>
           )}
           {ex?.think && v && <div className="cz-think"><Lightbulb size={18} aria-hidden /><div><b>Cómo pensarlo: {ex.think.title}</b><p>{ex.think.text}</p></div></div>}
-          {ex && v && <p className="small muted">{ex.engine}</p>}
+          {ex && v && <p className="small muted">Sobre {formatSan(p.san, n)} de Carlsen: {ex.engine.charAt(0).toLowerCase() + ex.engine.slice(1)}</p>}
           <div className="row">
             {!v ? <>
               <button className="btn" disabled={hint || busy} onClick={() => setHint(true)}>Pista: qué pieza mueve</button>
