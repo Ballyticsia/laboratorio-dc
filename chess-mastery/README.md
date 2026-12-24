@@ -3,9 +3,10 @@
 Aplicación web (React + TypeScript) para aprender ajedrez **pensando**, no memorizando:
 lecciones con método de 9 pasos, profesor que explica cada jugada, partidas contra Stockfish,
 laboratorio de posiciones, entrenamiento de visualización, aperturas por ideas, finales,
-academia de mate, contrarreloj de problemas con récord, puntuación estimada al estilo Elo,
-revisión de tus partidas con precisión y jugadas por categoría, e historial de errores con
-repaso espaciado.
+academia de mate, problemas por tema con su propia puntuación, contrarreloj de problemas con
+récord, diez rivales con nombre y estilo de juego, puntuación estimada al estilo Elo, nombre de
+la apertura mientras juegas y resultados por apertura, revisión de tus partidas con precisión y
+jugadas por categoría, e historial de errores con repaso espaciado.
 
 Pensada también para el **celular**: partida a pantalla completa con relojes, arrastre con
 el dedo, confirmación de jugadas, práctica rápida de 3–10 minutos y progreso sincronizado
@@ -76,6 +77,12 @@ npm run validate:engine    # revisa con Stockfish las soluciones de los ejercici
   dificultad y conserva el récord al sincronizar.
 - `tests/rating.test.ts`: la puntuación estimada solo cuenta partidas sin ayuda y sube más
   al ganar a rivales más fuertes.
+- `tests/puzzles.test.ts`: los problemas por tema eligen uno cercano a tu puntuación, no
+  repiten los recientes y la puntuación sube más al resolver uno difícil.
+- `tests/personas.test.ts`: un rival por nivel; el estilo cambia sus preferencias (el agresivo,
+  jaques y capturas; el sólido, enrocar) y siguen jugando jugadas legales.
+- `tests/openings-names.test.ts`: las 100 líneas de aperturas son legales y se reconocen
+  también por transposición.
 - `tests/diagram.test.ts` y `tests/daily.test.ts`: diagramas de la academia y ejercicio del día.
 - `tests/boundary.test.tsx`: aviso cuando una pantalla falla.
 - `validate:engine`: Stockfish evalúa cada ejercicio de jugada y avisa si la solución

@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { openingOf } from '../chess/openingNames';
 import { formatSan, type Notation } from '../chess/util';
 
 interface Props {
@@ -17,6 +18,8 @@ interface Props {
 /** Lista de jugadas navegable (también con flechas del teclado). */
 export default function MoveList({ startFen, sans, current, onSelect, notation, classes, compact }: Props) {
   const strip = useRef<HTMLDivElement>(null);
+  // apertura de la posición que se está viendo
+  const opening = useMemo(() => openingOf(startFen, sans.slice(0, current)), [startFen, sans, current]);
   useEffect(() => {
     if (!compact) return;
     const el = strip.current?.querySelector('.cur') as HTMLElement | null;
@@ -26,6 +29,8 @@ export default function MoveList({ startFen, sans, current, onSelect, notation, 
     const blackFirst0 = startFen.split(' ')[1] === 'b';
     const no0 = Number(startFen.split(' ')[5] || 1);
     return (
+      <>
+      {opening && <div className="ms-open" aria-live="polite">{opening.name}</div>}
       <div className="move-strip" ref={strip} aria-label="Jugadas">
         <button className="btn sm" onClick={() => onSelect(Math.max(0, current - 1))} aria-label="Jugada anterior"><ChevronLeft size={18} /></button>
         <div className="move-strip-in">
@@ -42,6 +47,7 @@ export default function MoveList({ startFen, sans, current, onSelect, notation, 
         </div>
         <button className="btn sm" onClick={() => onSelect(Math.min(sans.length, current + 1))} aria-label="Jugada siguiente"><ChevronRight size={18} /></button>
       </div>
+      </>
     );
   }
   const blackFirst = startFen.split(' ')[1] === 'b';
@@ -59,7 +65,7 @@ export default function MoveList({ startFen, sans, current, onSelect, notation, 
       if (e.key === 'ArrowRight') onSelect(Math.min(sans.length, current + 1));
     }} tabIndex={0} aria-label="Lista de jugadas">
       <div className="row between" style={{ marginBottom: 6 }}>
-        <span className="faint small">Jugadas</span>
+        <span className="faint small ml-head">Jugadas{opening && <> · <b className="ml-open">{opening.name}</b></>}</span>
         <div className="row" style={{ gap: 4 }}>
           <button className="btn sm" onClick={() => onSelect(0)} aria-label="Inicio"><ChevronsLeft size={18} /></button>
           <button className="btn sm" onClick={() => onSelect(Math.max(0, current - 1))} aria-label="Atrás"><ChevronLeft size={18} /></button>

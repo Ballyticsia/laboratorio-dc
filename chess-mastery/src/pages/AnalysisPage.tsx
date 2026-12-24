@@ -1,6 +1,7 @@
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import RatingChart from '../components/RatingChart';
 import { computeRating, myScore, PROVISIONAL } from '../progress/rating';
+import { openingFamily, openingOf } from '../chess/openingNames';
 import { plural } from '../ui/text';
 import { useMemo, useState } from 'react';
 import { copyText, saveFile } from '../ui/files';
@@ -15,7 +16,8 @@ import { formatSan, START_FEN, type Color } from '../chess/util';
 import MoveList from '../components/MoveList';
 import PositionTrainer from '../components/PositionTrainer';
 import { CoachBubble } from '../components/Coach';
-import { describeEval, LEVELS } from '../engine';
+import { describeEval } from '../engine';
+import { personaOf } from '../engine/personas';
 
 const reports = new Map<string, GameReport>();
 
@@ -40,6 +42,20 @@ function GameList() {
   const wins = done.filter((g) => myScore(g) === 1).length, draws = done.filter((g) => myScore(g) === 0.5).length;
   const accs = p.games.filter((g) => g.accuracy !== undefined).map((g) => g.accuracy!);
   const last = rating.series[rating.series.length - 1];
+  // aperturas de cada partida y resultados por familia de apertura
+  const openings = useMemo(() => new Map(p.games.map((g) => [g.id, openingOf(g.startFen, g.sans)?.name ?? ''])), [p.games]);
+  const byOpening = useMemo(() => {
+    const m = new Map<string, { name: string; n: number; pts: number; w: number; b: number }>();
+    for (const g of p.games) {
+      const sc = myScore(g); const name = openings.get(g.id);
+      if (sc === null || !name) continue;
+      const fam = openingFamily(name);
+      const e = m.get(fam) ?? { name: fam, n: 0, pts: 0, w: 0, b: 0 };
+      e.n++; e.pts += sc; if (g.playerColor === 'w') e.w++; else e.b++;
+      m.set(fam, e);
+    }
+    return [...m.values()].sort((a, b) => b.n - a.n || b.pts / b.n - a.pts / a.n).slice(0, 8);
+  }, [p.games, openings]);
   function importPgn() {
     try {
       const c = new Chess();
@@ -88,8 +104,8 @@ function GameList() {
                   <Link to={`/analisis/${g.id}`} className="game-row">
                     <span className={`gr-res ${res[2]}`} aria-label={res[1]}>{res[0]}</span>
                     <span className="gr-main">
-                      <span className="gr-t">{MODE_NAME[g.mode] ?? g.mode}{g.level ? ` · ${LEVELS[g.level - 1]?.name ?? ''} (nivel ${g.level})` : ''}</span>
-                      <span className="gr-s">{new Date(g.date).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' })} · con {g.playerColor === 'w' ? 'blancas' : 'negras'} · {plural(Math.ceil(g.sans.length / 2), 'jugada')} · {g.reason}</span>
+                      <span className="gr-t">{MODE_NAME[g.mode] ?? g.mode}{g.level ? ` · ${personaOf(g.level).name} (nivel ${g.level})` : ''}</span>
+                      <span className="gr-s">{new Date(g.date).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' })} · con {g.playerColor === 'w' ? 'blancas' : 'negras'}{openings.get(g.id) ? ` · ${openings.get(g.id)}` : ''} · {plural(Math.ceil(g.sans.length / 2), 'jugada')} · {g.reason}</span>
                     </span>
                     <span className="gr-acc">{g.accuracy !== undefined ? <><b>{Math.round(g.accuracy)}%</b><span>precisión</span></> : <span>Sin analizar</span>}</span>
                     {rated ? <span className={`gr-delta ${rated.delta >= 0 ? 'up' : 'down'}`}>{rated.delta >= 0 ? '+' : '−'}{Math.abs(rated.delta)}</span> : <span className="gr-delta" />}
@@ -101,6 +117,26 @@ function GameList() {
           </ul>
         )}
       </section>
+
+      {byOpening.length > 0 && (
+        <section className="home-sec">
+          <h2>Tus aperturas</h2>
+          <p className="muted small">Puntos por apertura en tus partidas terminadas (victoria 1, tablas ½). Si una te cuesta, repásala en <Link to="/aperturas">Aperturas</Link>.</p>
+          <table className="op-table">
+            <thead><tr><th scope="col">Apertura</th><th scope="col">Partidas</th><th scope="col">Con blancas · negras</th><th scope="col">Puntos</th></tr></thead>
+            <tbody>
+              {byOpening.map((o) => (
+                <tr key={o.name}>
+                  <th scope="row">{o.name}</th>
+                  <td>{o.n}</td>
+                  <td>{o.w} · {o.b}</td>
+                  <td><span className="op-score"><span className="op-bar"><span style={{ width: `${(100 * o.pts) / o.n}%` }} /></span>{Math.round((100 * o.pts) / o.n)}%</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
 
       <section className="home-sec">
         <h2>Importar una partida (PGN)</h2>
@@ -156,6 +192,7 @@ function GameAnalysis({ game }: { game: GameRecord }) {
     <div>
       <div className="row between"><Link to="/analisis" className="btn ghost sm back"><ArrowLeft size={16} />Mis partidas</Link><span className="faint small">{game.result} · {game.reason}</span></div>
       <h1 style={{ marginTop: 10 }}>Informe de la partida</h1>
+      {(() => { const o = openingOf(game.startFen, game.sans); return o ? <p className="muted" style={{ marginTop: -4 }}>Apertura: <b>{o.name}</b>{o.repId && <> · <Link to="/aperturas">estúdiala en Aperturas</Link></>}</p> : null; })()}
       <div className="row" style={{ marginBottom: 10 }}>
         <button className="btn sm" onClick={async () => setFileMsg((await copyText(game.pgn)) ? 'PGN copiado.' : 'No se pudo copiar; selecciona el texto de abajo.')}>Copiar PGN</button>
         <button className="btn sm" onClick={async () => setFileMsg((await saveFile(`partida-${game.date.slice(0, 10)}-${game.id}.txt`, game.pgn)).msg)}>Descargar PGN</button>

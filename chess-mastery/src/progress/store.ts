@@ -39,6 +39,8 @@ export interface ErrorEntry {
   srs: Srs;
 }
 
+export interface PuzzleLog { key: string; concept: string; ok: boolean; date: string; rating: number }
+
 export interface RushRun { date: string; mode: string; score: number; tried: number }
 
 export interface GameRecord {
@@ -131,6 +133,8 @@ export interface Progress {
   achievements: string[];
   /** Contrarreloj de problemas: récord por modalidad y últimas sesiones. */
   rush: { best: Record<string, number>; runs: RushRun[] };
+  /** Problemas por tema: tu puntuación de problemas, cuántos llevas y los últimos. */
+  puzzles: { rating: number; n: number; log: PuzzleLog[] };
   diagnostic?: { date: string; results: Record<string, boolean> };
   settings: Settings;
   /** Momento del último cambio de ajustes (para elegir los más nuevos al sincronizar). */
@@ -169,6 +173,7 @@ export function defaultProgress(): Progress {
     history: [],
     achievements: [],
     rush: { best: {}, runs: [] },
+    puzzles: { rating: 800, n: 0, log: [] },
     settings: { ...DEFAULT_SETTINGS },
     settingsAt: '',
     current: null,
@@ -212,6 +217,7 @@ export function migrate(p: Partial<Progress>): Progress {
     lessons: p.lessons ?? {}, concepts: p.concepts ?? {}, errors: p.errors ?? [], games: p.games ?? [],
     history: p.history ?? [], achievements: p.achievements ?? [],
     rush: { best: p.rush?.best ?? {}, runs: p.rush?.runs ?? [] },
+    puzzles: { rating: p.puzzles?.rating ?? 800, n: p.puzzles?.n ?? 0, log: p.puzzles?.log ?? [] },
     settingsAt: p.settingsAt ?? '', current: p.current ?? null, currentAt: p.currentAt ?? '',
     resetAt: p.resetAt ?? '', updatedAt: p.updatedAt ?? '',
   };

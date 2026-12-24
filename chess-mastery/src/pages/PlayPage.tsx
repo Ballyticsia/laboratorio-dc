@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import Board, { type Arrow, type Mark } from '../board/Board';
 import { LEVELS, chooseMove, evalWhite } from '../engine';
+import { PERSONAS, STYLE_INFO, personaOf, pieceValue, rivalLine, type Persona, type RivalEvent } from '../engine/personas';
+import { MeAvatar, RivalAvatar } from '../components/RivalAvatar';
 import { judgeStudentMove, type MoveVerdict } from '../tutor/coach';
 import { START_FEN, isLegalFen, formatSan, type Color, type Square } from '../chess/util';
 import { CoachBubble } from '../components/Coach';
@@ -68,7 +70,7 @@ function Setup({ mode0, onStart }: { mode0: Mode; onStart: (g: Game, clock?: { w
         <div className="card resume-card">
           <div style={{ flex: 1 }}>
             <strong>Tienes una partida a medias</strong>
-            <div className="faint small">{MODE_INFO[cur.mode as Mode].short} · con {cur.me === 'w' ? 'blancas' : 'negras'} · rival nivel {cur.level} · {plural(Math.ceil(curSans!.length / 2), 'jugada')}{cur.tc ? ` · reloj ${cur.tc}` : ''}</div>
+            <div className="faint small">{MODE_INFO[cur.mode as Mode].short} · con {cur.me === 'w' ? 'blancas' : 'negras'} · contra {personaOf(cur.level).name} (nivel {cur.level}) · {plural(Math.ceil(curSans!.length / 2), 'jugada')}{cur.tc ? ` · reloj ${cur.tc}` : ''}</div>
           </div>
           <div className="row">
             <button className="btn primary" onClick={() => onStart({ id: cur.id, startFen: cur.startFen, sans: curSans!, me: cur.me, level: cur.level, mode: cur.mode as Mode, tc: cur.tc, over: null, result: '*' }, cur.clock)}>Continuar</button>
@@ -85,9 +87,16 @@ function Setup({ mode0, onStart }: { mode0: Mode; onStart: (g: Game, clock?: { w
           <div className="toggle">{([['w', 'Blancas'], ['b', 'Negras'], ['r', 'Al azar']] as const).map(([c, l]) => <button key={c} className={color === c ? 'on' : ''} onClick={() => setColor(c)}>{l}</button>)}</div>
         </div>
         <div>
-          <div className="field-label">Fuerza del rival: nivel {level} · {LEVELS[level - 1].name} <span className="faint">({LEVELS[level - 1].elo})</span></div>
-          <input type="range" min={1} max={10} value={level} onChange={(e) => setLevel(Number(e.target.value))} style={{ width: '100%' }} aria-label="Nivel del rival" />
-          <div className="faint small">Los niveles bajos cometen errores humanos a propósito; el 10 es el motor a plena fuerza.</div>
+          <div className="field-label">Rival</div>
+          <div className="rivals" role="radiogroup" aria-label="Elige tu rival">
+            {PERSONAS.map((pp) => (
+              <button key={pp.level} role="radio" aria-checked={level === pp.level} className={`rival ${level === pp.level ? 'on' : ''}`} onClick={() => setLevel(pp.level)} title={`${pp.name} · nivel ${pp.level}`} aria-label={`${pp.name}, nivel ${pp.level}, ${STYLE_INFO[pp.style].label.toLowerCase()}`}>
+                <RivalAvatar persona={pp} size={42} />
+                <span className="rv-lv">{pp.level}</span>
+              </button>
+            ))}
+          </div>
+          <RivalCard persona={personaOf(level)} />
         </div>
         <div>
           <div className="field-label">Reloj</div>
@@ -137,6 +146,38 @@ function GameView({ initial, initialClock, onNew }: { initial: Game; initialCloc
   const allGames = useProgress().games;
   const rating = useMemo(() => computeRating(allGames), [allGames]);
   const ratedHere = rating.series.find((x) => x.gameId === g.id);
+  const persona = personaOf(g.level);
+  const [rivalSay, setRivalSay] = useState<string | null>(null);
+  const sayTimer = useRef<number>();
+  const prevLen = useRef(initial.sans.length);
+  function say(ev: RivalEvent, chance = 1) {
+    if (Math.random() > chance) return;
+    const line = rivalLine(persona, ev);
+    if (!line) return;
+    setRivalSay(line);
+    clearTimeout(sayTimer.current);
+    sayTimer.current = window.setTimeout(() => setRivalSay(null), 4500);
+  }
+  useEffect(() => { if (initial.sans.length === 0) say('hello'); return () => clearTimeout(sayTimer.current); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const n = g.sans.length;
+    const grew = n > prevLen.current;
+    prevLen.current = n;
+    if (!grew || g.over) return;
+    try {
+      const c = new Chess(g.startFen);
+      for (const s of g.sans.slice(0, -1)) c.move(s);
+      const m = c.move(g.sans[n - 1]);
+      const big = m.captured ? pieceValue(m.captured) >= 3 : false;
+      if (m.color !== g.me) { if (big) say('capture', 0.8); else if (c.inCheck()) say('check', 0.5); }
+      else if (big) say('lostPiece', 0.6);
+    } catch { /* partida dañada: sin comentario */ }
+  }, [g.sans.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!g.over) return;
+    const myWin = (g.result === '1-0' && g.me === 'w') || (g.result === '0-1' && g.me === 'b');
+    say(g.result === '1/2-1/2' ? 'draw' : myWin ? 'lose' : 'win');
+  }, [g.over]); // eslint-disable-line react-hooks/exhaustive-deps
   const [clock, setClock] = useState<ClockState | null>(() => {
     if (!tc) return null;
     const c = initialClock ?? { w: tc.base, b: tc.base };
@@ -236,8 +277,9 @@ function GameView({ initial, initialClock, onNew }: { initial: Game; initialCloc
     const c = new Chess(g.startFen);
     if (g.startFen !== START_FEN) { c.setHeader('SetUp', '1'); c.setHeader('FEN', g.startFen); }
     for (const s of g.sans) c.move(s);
-    c.setHeader('White', g.me === 'w' ? 'Alumno' : `Computadora nivel ${g.level}`);
-    c.setHeader('Black', g.me === 'b' ? 'Alumno' : `Computadora nivel ${g.level}`);
+    const rivalName = `${personaOf(g.level).name} (computadora, nivel ${g.level})`;
+    c.setHeader('White', g.me === 'w' ? (settings.name || 'Alumno') : rivalName);
+    c.setHeader('Black', g.me === 'b' ? (settings.name || 'Alumno') : rivalName);
     c.setHeader('Result', g.result);
     if (tc) c.setHeader('TimeControl', `${tc.base / 1000}+${tc.inc / 1000}`);
     update((p) => {
@@ -256,7 +298,7 @@ function GameView({ initial, initialClock, onNew }: { initial: Game; initialCloc
     let alive = true;
     setThinking(true);
     const t0 = Date.now();
-    chooseMove(fen, g.level).then((uci) => {
+    chooseMove(fen, g.level, Math.random, personaOf(g.level).style).then((uci) => {
       const wait = Math.max(0, 450 - (Date.now() - t0));
       setTimeout(() => {
         if (!alive) return;
@@ -357,8 +399,10 @@ function GameView({ initial, initialClock, onNew }: { initial: Game; initialCloc
   const bar = (c: Color) => (
     <PlayerBar
       color={c}
-      label={c === g.me ? (settings.name || 'Tú') : `Rival · nivel ${g.level}`}
-      sub={c === g.me ? (g.mode === 'independiente' ? `Puntuación ${rating.rating}${rating.provisional ? ' (provisional)' : ''}` : undefined) : `${LEVELS[g.level - 1].name} · ${LEVELS[g.level - 1].elo}`}
+      label={c === g.me ? (settings.name || 'Tú') : persona.name}
+      sub={c === g.me ? (g.mode === 'independiente' ? `Puntuación ${rating.rating}${rating.provisional ? ' (provisional)' : ''}` : undefined) : `${LEVELS[g.level - 1].elo} · ${STYLE_INFO[persona.style].label.toLowerCase()}`}
+      avatar={c === g.me ? <MeAvatar name={settings.name} size={34} /> : <RivalAvatar persona={persona} size={34} />}
+      say={c === g.me ? null : rivalSay}
       captured={c === 'w' ? mat.byWhite : mat.byBlack}
       adv={c === 'w' ? mat.diff : -mat.diff}
       clock={clock}
@@ -375,7 +419,7 @@ function GameView({ initial, initialClock, onNew }: { initial: Game; initialCloc
     <div className="play-page">
       <div className="play-head">
         <h2>{MODE_INFO[g.mode].title}</h2>
-        <span className="faint small">{g.me === 'w' ? 'Blancas' : 'Negras'} · nivel {g.level} · {LEVELS[g.level - 1].name}{g.tc ? ` · ${g.tc}` : ''}</span>
+        <span className="faint small">{g.me === 'w' ? 'Blancas' : 'Negras'} · contra {persona.name} (nivel {g.level}){g.tc ? ` · ${g.tc}` : ''}</span>
       </div>
       <div className="play-area">
         <div className="play-board">
@@ -443,17 +487,32 @@ function GameView({ initial, initialClock, onNew }: { initial: Game; initialCloc
   );
 }
 
+function RivalCard({ persona }: { persona: Persona }) {
+  const lv = LEVELS[persona.level - 1];
+  return (
+    <div className="rival-card">
+      <RivalAvatar persona={persona} size={56} />
+      <div>
+        <div><strong>{persona.name}</strong> <span className="faint">· nivel {persona.level} · {lv.elo}</span></div>
+        <span className="chip">{STYLE_INFO[persona.style].label}</span>
+        <p className="muted small">{persona.bio} {STYLE_INFO[persona.style].desc}</p>
+      </div>
+    </div>
+  );
+}
+
 function Ico({ d }: { d: string }) {
   return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
 }
 
-function PlayerBar({ color, label, sub, captured, adv, clock, thinking, warn }: {
-  color: Color; label: string; sub?: string; captured: string[]; adv: number; clock: ClockState | null; thinking: boolean; warn: boolean;
+function PlayerBar({ color, label, sub, captured, adv, clock, thinking, warn, avatar, say }: {
+  color: Color; label: string; sub?: string; captured: string[]; adv: number; clock: ClockState | null; thinking: boolean; warn: boolean; avatar?: React.ReactNode; say?: string | null;
 }) {
   const other = color === 'w' ? 'b' : 'w';
   return (
     <div className={`player-bar ${clock?.running === color ? 'active' : ''}`}>
-      <span className={`pb-dot ${color}`} aria-hidden />
+      <span className="pb-av">{avatar}<span className={`pb-dot ${color}`} aria-hidden /></span>
+      {say && <span className="pb-say" role="status">{say}</span>}
       <div className="pb-name">
         <strong>{label}</strong>{sub && <span className="faint"> · {sub}</span>}{thinking && <span className="faint"> · pensando…</span>}
         <div className="pb-caps" aria-label={`Piezas capturadas: ${captured.length}`}>

@@ -65,6 +65,7 @@ export function pruneBeforeReset(p: Progress): Progress {
     ...p,
     games: p.games.filter((g) => g.date >= r),
     rush: { best: p.rush.best, runs: p.rush.runs.filter((x) => x.date >= r) },
+    puzzles: { ...p.puzzles, log: p.puzzles.log.filter((x) => x.date >= r) },
     errors: p.errors.filter((e) => e.date >= r),
     lessons: Object.fromEntries(Object.entries(p.lessons).filter(([, l]) => l.updatedAt >= r)),
   };
@@ -91,6 +92,9 @@ export function mergeProgress(a0: Progress, b0: Progress): Progress {
     runs: unionBy(a.rush.runs, b.rush.runs, (r) => `${r.date}|${r.mode}|${r.score}|${r.tried}`, (x) => x)
       .sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : x.mode < y.mode ? 1 : -1)).slice(0, 50),
   };
+  // la puntuación de problemas no se puede sumar: gana el dispositivo con más problemas hechos (y luego el más reciente)
+  const pz = pick(a.puzzles, b.puzzles, (x) => [x.n, x.log[0]?.date ?? '']);
+  const puzzles = { rating: pz.rating, n: pz.n, log: unionBy(a.puzzles.log, b.puzzles.log, (l) => `${l.date}|${l.key}`, (x) => x).sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : x.key < y.key ? 1 : -1)).slice(0, 300) };
   const diagnostic = !a.diagnostic ? b.diagnostic : !b.diagnostic ? a.diagnostic : pick(a.diagnostic, b.diagnostic, (d) => [d.date]);
   const settingsSide = pick({ settings: a.settings, settingsAt: a.settingsAt }, { settings: b.settings, settingsAt: b.settingsAt }, (p) => [p.settingsAt]);
   const currentSide = pick({ current: a.current, currentAt: a.currentAt }, { current: b.current, currentAt: b.currentAt }, (p) => [p.currentAt]);
@@ -105,6 +109,7 @@ export function mergeProgress(a0: Progress, b0: Progress): Progress {
     daily,
     history,
     rush,
+    puzzles,
     achievements: [...new Set([...a.achievements, ...b.achievements])].sort(),
     settings: settingsSide.settings,
     settingsAt: settingsSide.settingsAt,

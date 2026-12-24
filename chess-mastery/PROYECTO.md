@@ -12,7 +12,7 @@
 | Currículo | 30 lecciones, niveles 0–7, cada una con los 9 pasos (intuitiva, técnica, demostración, ejemplo, guiado, independiente, corrección razonada, transferencia, evaluación) | `tests/curriculum.test.ts` (estructura, legalidad de todas las jugadas) |
 | Calidad de los ejercicios | 95 ejercicios de jugada revisados con Stockfish; posiciones legales | `npm run validate:engine` → «Sin problemas»; test de posiciones legales |
 | Progreso | dominio por concepto, repaso espaciado (SM-2), historial de errores convertido en ejercicios, XP, logros, meta diaria; exportar/importar | `tests/progress.test.ts` |
-| Páginas | Inicio, Academia, Profesor, Pensar, Tácticas, Estrategia, Medio juego, Finales, Mate, Visualización, Laboratorio, Aperturas, Jugar (guiado, semiguiado o independiente; blancas o negras; dificultad ajustable), Mis partidas, Errores, Contrarreloj, Desafíos y exámenes, Diagnóstico, Configuración | `tests/ui.test.tsx`; Playwright en 1366 px y iPhone 13: sin errores ni desbordes |
+| Páginas | Inicio, Academia, Profesor, Pensar, Tácticas, Estrategia, Medio juego, Finales, Mate, Visualización, Laboratorio, Aperturas, Jugar (guiado, semiguiado o independiente; blancas o negras; dificultad ajustable), Mis partidas, Errores, Problemas, Contrarreloj, Desafíos y exámenes, Diagnóstico, Configuración | `tests/ui.test.tsx`; Playwright en 1366 px y iPhone 13: sin errores ni desbordes |
 | Aperturas | Italiana, Española, Escocesa, Londres, Gambito de dama (blancas); Siciliana, Francesa, Caro-Kann (negras): ideas por jugada, plan de peones, trampas, práctica con desvíos juzgados por el motor | `tests/content.test.ts` (líneas legales); navegador |
 | Profesor IA | servidor propio con la clave fuera del cliente; las jugadas que cita la IA se validan contra jugadas legales, líneas del motor y la partida | `tests/server.test.ts` (saneado, /api/health) |
 | Profesor offline | explicaciones, 5 pistas progresivas, plan sugerido, conceptos detectados | pruebas de interfaz y uso en navegador |
@@ -24,6 +24,9 @@
 | Práctica rápida | Sesiones de 3, 5 o 10 minutos: primero tus errores de partida con repaso pendiente, luego conceptos que tocan o que fallas, luego ejercicios de tus lecciones (sin desafíos largos ni repetidos); resumen y XP al final | `tests/mobile.test.ts`, `tests/ui.test.tsx`; visor |
 | Contrarreloj | Problemas uno tras otro, de menos a más difíciles (tandas de tres por nivel, del 0 al 7), en 3 minutos, 5 minutos o sin reloj; con tres errores termina. Sin pistas y un solo intento. Récord por modalidad y últimas sesiones, sincronizados. Los fallados pasan al historial de errores. Usa los 128 problemas de tablero de las lecciones | `tests/rush.test.ts`; visor: tres fallos terminan la sesión y queda guardada |
 | Puntuación estimada | Al estilo Elo, empieza en 800 y se calcula con tus partidas «contra la computadora» (sin ayuda, desde la posición inicial) frente a la fuerza aproximada de cada nivel. Gráfica partida a partida en Mis partidas, cambio tras cada partida y cifra en el inicio. Es propia de la app: no es un Elo FIDE | `tests/rating.test.ts`; visor con partidas de ejemplo |
+| Problemas por tema | Los 128 problemas de tablero de las lecciones, agrupados por tema (horquilla, clavada, mate en uno…). Puntuación propia de problemas (empieza en 800): cada uno tiene una dificultad según su nivel; se elige el más cercano a tu puntuación y no repite los 30 últimos. Solo cuenta como acierto sin pistas. Muestra los temas que más te cuestan. Sincronizado | `tests/puzzles.test.ts`; visor: un problema fallado baja la puntuación y «Siguiente» carga otro |
+| Rivales con personalidad | Cada nivel de la computadora es un personaje inventado con nombre, avatar, historia y estilo (impulsivo, agresivo, sólido, atacante, posicional, táctico, clásico, preciso; el 10 es Stockfish). El estilo solo desempata entre jugadas de valor parecido (nunca más de 1,2 peones peores) y pesa menos en los niveles fuertes. Dicen frases al empezar, al capturar, al dar jaque y al terminar | `tests/personas.test.ts`; visor: Lucía saluda y responde a 1.e4 |
+| Nombre de la apertura | Unas 100 líneas en español (abiertas, semiabiertas, cerradas, indias y de flanco), reconocidas por la posición para que valgan las transposiciones. Se ve encima de las jugadas mientras juegas y en el informe, con enlace al repertorio si la apertura está en Aperturas. En Mis partidas, tabla de puntos por apertura | `tests/openings-names.test.ts`; visor con partidas de ejemplo |
 | Revisión de partida | Precisión, jugadas por categoría con icono (la mejor, excelente, buena, razonable, imprecisión, error, error grave, golpe que se escapó), gráfica de ventaja que se toca para ir a la jugada, con los errores marcados | Visor: partida analizada de principio a fin |
 | Sincronización | Dentro de claude.ai el progreso se guarda en tu espacio privado del artefacto (base de datos de claude.ai) y se combina entre celular y computador sin perder nada: lecciones, conceptos, errores, partidas, historial y logros se unen; los ajustes más recientes ganan; reiniciar el progreso se propaga. Nunca escribe antes de leer lo guardado. Se puede desactivar | `tests/sync.test.ts` (combinación, documentos, base de datos simulada: no escribe antes de leer, no repite escrituras, reinicio); visor: «Sincronizado» |
 | Copias de seguridad | Descargar copia (dentro de claude.ai con el permiso de descargas), copiar al portapapeles, importar archivo o pegar copia. PGN de cada partida: copiar o descargar | visor; `tests/progress.test.ts` |
@@ -61,7 +64,14 @@
   (dar mate en N, coronar) se juegan contra Stockfish en la app; las posiciones son legales
   y las ganadoras se comprobaron a mano con el motor, pero no hay prueba automática de que
   cada una se pueda ganar dentro del límite de jugadas.
-- El paquete JS principal pesa ~520 KB (sin dividir en trozos); funciona, pero se podría
+- **Problemas por tema**: son los 128 problemas de las lecciones, no una base grande como la
+  de Lichess (este entorno no tiene acceso a ella). La dificultad de cada uno sale de su nivel,
+  no de cuánta gente lo resolvió.
+- **Rivales**: los personajes son inventados. El estilo cambia preferencias entre jugadas
+  parecidas; no imitan a jugadores reales.
+- **No incluido**: partidas en línea contra otras personas, torneos y clubes (necesitan un
+  servidor con cuentas) y juegos de piezas nuevos (necesitan dibujos con licencia).
+- El paquete JS principal pesa ~650 KB (sin dividir en trozos); funciona, pero se podría
   cargar por partes.
 
 ## Pendiente (siguientes fases)
@@ -72,6 +82,14 @@
 4. División del paquete JS por rutas.
 
 ## Registro de verificación de esta fase
+
+Problemas, rivales y aperturas (24-12-2026):
+
+- `npx tsc -b`: sin errores. `npm test`: 144 pruebas pasan (1 omitida a propósito).
+- Visor de claude.ai a 390, 700 y 1280 px: 22 pantallas sin desbordes ni errores.
+- Problemas: uno resuelto con pistas cuenta como fallado y baja la puntuación; el siguiente es otro.
+- Partida contra Lucía (nivel 4): saludo al empezar, nombre y estilo en su barra, respuesta legal a 1.e4.
+- Mis partidas con partidas de ejemplo: nombre de cada apertura y tabla de puntos por apertura.
 
 Comparación con Chess.com y Lichess (24-12-2026):
 

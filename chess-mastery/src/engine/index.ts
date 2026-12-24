@@ -5,6 +5,7 @@
 import { Chess } from 'chess.js';
 import { StockfishEngine } from './stockfish';
 import { jsAnalyze } from './jsEngine';
+import { styleBonus, type Style } from './personas';
 import { lineScore, type AnalyzeOptions, type EngineKind, type EngineLine } from './types';
 
 export * from './types';
@@ -109,8 +110,8 @@ export const LEVELS: Level[] = [
   { id: 10, name: 'Motor completo', depth: 18, randomP: 0, temp: 0, elo: '2700+' },
 ];
 
-/** Elige la jugada del ordenador según el nivel (con errores humanos en niveles bajos). */
-export async function chooseMove(fen: string, levelId: number, rng: () => number = Math.random): Promise<string> {
+/** Elige la jugada del ordenador según el nivel (con errores humanos en niveles bajos) y el estilo del personaje. */
+export async function chooseMove(fen: string, levelId: number, rng: () => number = Math.random, style?: Style): Promise<string> {
   const lvl = LEVELS.find((l) => l.id === levelId) ?? LEVELS[2];
   const c = new Chess(fen);
   const legal = c.moves({ verbose: true });
@@ -125,14 +126,25 @@ export async function chooseMove(fen: string, levelId: number, rng: () => number
     }
   }
   if (rng() < lvl.randomP) {
-    const m = legal[Math.floor(rng() * legal.length)];
+    // la jugada «humana» al azar también sigue el gusto del personaje
+    const liked = style ? legal.filter((m) => styleBonus(fen, m, style) >= 25) : [];
+    const from = liked.length && rng() < 0.6 ? liked : legal;
+    const m = from[Math.floor(rng() * from.length)];
     return m.from + m.to + (m.promotion ?? '');
   }
   const lines = await analyze(fen, { depth: lvl.depth, multipv: lvl.temp > 0 ? 5 : 1 });
   if (!lines.length) { const m = legal[0]; return m.from + m.to + (m.promotion ?? ''); }
   if (lvl.temp <= 0 || lines.length === 1) return lines[0].uci[0];
   const best = lineScore(lines[0]);
-  const w = lines.map((l) => Math.exp((lineScore(l) - best) / lvl.temp));
+  // el estilo pesa menos cuanto más fuerte es el nivel, y nunca a cambio de perder más de 1,2 peones
+  const scale = Math.max(0.2, Math.min(1, lvl.temp / 60));
+  const bonus = (l: (typeof lines)[number]) => {
+    if (!style || best - lineScore(l) > 120) return 0;
+    const u = l.uci[0];
+    const mv = legal.find((m) => m.from + m.to + (m.promotion ?? '') === u);
+    return mv ? styleBonus(fen, mv, style) * scale : 0;
+  };
+  const w = lines.map((l) => Math.exp((lineScore(l) + bonus(l) - best) / lvl.temp));
   const total = w.reduce((a, b) => a + b, 0);
   let r = rng() * total;
   for (let i = 0; i < lines.length; i++) { r -= w[i]; if (r <= 0) return lines[i].uci[0]; }
