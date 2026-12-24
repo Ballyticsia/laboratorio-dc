@@ -1627,6 +1627,8 @@ function calChart(pts) {
 const PP_EST = { seguro: { n: "Favoritos claros", c: "#3d8bff", d: "El resultado más probable, si es de 60 % o más" }, valor: { n: "Valor", c: "#ffb020", d: "Donde el modelo propio ve más que la casa" } };
 const ppLado = (L, f) => f.lado === "D" ? "Empate" : `Gana ${corto(L, f.lado === "H" ? f.home : f.away)}`;
 const ppU = u => u == null ? "—" : `${u > 0 ? "+" : u < 0 ? "−" : ""}${dec(Math.abs(u), 2)} u`;
+// menos de 1 % de ROI para cualquier lado es empate: no se pinta de rojo ni de verde
+const ppTono = x => !x || !x.n || x.roi == null || Math.abs(x.roi) < 0.01 ? "" : x.roi > 0 ? "good" : "bad";
 const ppPlata = u => `${u > 0 ? "+" : u < 0 ? "−" : ""}$${Math.round(Math.abs(u) * 1000).toLocaleString("es-CL")}`;
 function ppFila(f, corta) {
   const L = D.ligas[f.liga] || { equipos: {}, nombre: (D.meta && D.meta[f.liga] || {}).nombre || "" };
@@ -1657,7 +1659,7 @@ function ppKpis(k, x) {
   if (!x || !x.n) return `<div class="panel pp-k" style="--c:${e.c}"><span class="pp-kh">${e.n}</span><small class="muted">${e.d}</small><p class="note">${x && x.pendientes ? `${x.pendientes} picks esperando resultado.` : "Todavía sin picks calificados."}</p></div>`;
   return `<div class="panel pp-k" style="--c:${e.c}"><div class="pp-kt"><div><span class="pp-kh">${e.n}</span><small class="muted">${e.d}</small></div>
     <span class="pp-gauge" style="--a:${Math.round(100 * x.acierto)};--e:${Math.round(100 * x.esperado)}" title="Acertados ${pct(x.acierto, 0)} · esperado ${pct(x.esperado, 0)}"><b class="num">${pct(x.acierto, 0)}</b><small>acierto</small></span></div>
-    <b class="pp-big num ${x.unidades > 0 ? "good" : x.unidades < 0 ? "bad" : ""}">${ppU(x.unidades)}</b>
+    <b class="pp-big num ${ppTono(x)}">${ppU(x.unidades)}</b>${!ppTono(x) ? `<small class="muted">Prácticamente en cero: ni gana ni pierde</small>` : ""}
     <span class="muted">ROI <b class="num">${x.roi > 0 ? "+" : ""}${pct(x.roi, 1)}</b> · ${x.ganados} de ${x.n} acertados (${pct(x.acierto, 0)}; se esperaba ${pct(x.esperado, 0)}) · cuota media ${dec(x.cuota_media)}</span>
     <span class="faint">Con $1.000 por pick: ${ppPlata(x.unidades)} en ${x.n} picks${x.pendientes ? ` · ${x.pendientes} por jugarse` : ""}</span>
     ${x.cuota_media > 1 ? `<p class="note pp-be">Fallan ${Math.max(0, Math.round(10 * (1 - x.acierto)))} de cada 10. Con cuota media ${dec(x.cuota_media)} hay que acertar <b class="num">${pct(1 / x.cuota_media, 0)}</b> solo para no perder ${help("Punto de equilibrio = 1 ÷ cuota. Con cuota 1,25, cada pick ganado deja 0,25 y cada perdido quita 1: hacen falta 4 aciertos para pagar un error. Por eso acertar mucho no es lo mismo que ganar plata.")}</p>` : ""}</div>`;
@@ -1676,7 +1678,7 @@ function vPicks() {
     if (D.picksPubErr) return `<section class="view narrow"><h1>Picks públicos</h1><div class="panel empty stack"><b>La primera lista se publica con la próxima actualización.</b><span class="muted">Dos listas por día con regla fija, calificadas gane o pierda. Vuelve en un rato.</span></div></section>`;
     getJSON("data/picks_publicos.json").then(x => { D.picksPub = x; }).catch(() => { D.picksPubErr = 1; }).then(() => { if (R.v === "picks") render(); });
     return `<section class="view">${skeleton()}</section>`; }
-  const Rs = P.resumen || {}, T = Rs.todos || {}, hoyK = isoDay(new Date()), dias = P.dias || [];
+  const Rs = P.resumen || {}, T = Rs.todos || {}, S = Rs.seguro || {}, hoyK = isoDay(new Date()), dias = P.dias || [];
   if (P.valor_pausa) PP_EST.valor.d = `En pausa desde el ${fecha(P.valor_pausa.dia + "T12:00")}`;
   const prox = dias.filter(d => d.dia >= hoyK).sort((a, b) => a.dia.localeCompare(b.dia)), hist = dias.filter(d => d.dia < hoyK);
   const lista = d => `<div class="panel flush pp-dia"><div class="ph"><h3>${esc(dayLabel(d.dia))}</h3><span class="note">Fijada ${esc(fecha(d.fijado))} ${esc(hhmm(d.fijado))}${d.tarde ? " (el mismo día, con los partidos que faltaban)" : ""}</span></div>
@@ -1686,9 +1688,9 @@ function vPicks() {
   return `<section class="view" aria-labelledby="h-pp">
     <div class="pp-hero"><div class="pp-hero-t"><span class="pr-kick">Transparencia total</span><h1 id="h-pp">Picks públicos</h1>
       <p>${P.valor_pausa ? "Una lista por día, los favoritos claros," : "Dos listas por día"} con una regla fija. Se publican antes de los partidos y se califican todas, ganen o pierdan, con la cuota real que pagaba la casa.</p></div>
-      <div class="pp-hero-s">${[["Picks calificados", T.n || 0, ""], ["Acertados", T.n ? pct(T.acierto, 0) : "—", ""], ["Resultado", T.n ? ppU(T.unidades) : "—", T.unidades > 0 ? "good" : T.unidades < 0 ? "bad" : ""]].map(([l, v, c]) => `<div><small>${l}</small><b class="num ${c}">${v}</b></div>`).join("")}</div></div>
+      <div class="pp-hero-r"><span class="pp-hero-l">${PP_EST.seguro.n}</span><div class="pp-hero-s">${[["Calificados", S.n || 0, ""], ["Acertados", S.n ? pct(S.acierto, 0) : "—", ""], ["Resultado", S.n ? ppU(S.unidades) : "—", ppTono(S)]].map(([l, v, c]) => `<div><small>${l}</small><b class="num ${c}">${v}</b></div>`).join("")}</div></div></div>
     ${pocos ? `<div class="panel note-panel"><b>${T.n ? `Muestra chica (${T.n} picks calificados).` : `Empezó el ${esc(fecha((P.reglas || {}).desde + "T12:00"))}.`}</b> Con menos de 100 picks una buena o mala racha es casi pura suerte: con cuotas cercanas a 1,30, perder 2 de 6 ya deja el día en negativo. Mira la curva cuando pasen algunas semanas.</div>` : ""}
-    <div class="grid2">${Object.keys(PP_EST).map(k => ppKpis(k, Rs[k])).join("")}</div>
+    <div class="grid2 pp-kpis">${Object.keys(PP_EST).map(k => ppKpis(k, Rs[k])).join("")}</div>
     ${ppPausa(P)}
     ${T.n ? `<div class="panel stack"><h3>Ganancia acumulada</h3><p class="note">1 unidad por pick. Si la línea sube, la regla ganó plata con las cuotas que había.</p>${ppCurva(Rs)}${T.clv != null ? `<p class="note">Cuota al fijar contra la de cierre: <b class="num">${T.clv > 0 ? "+" : ""}${pct(T.clv, 1)}</b> ${help("Si la cuota de cierre (la última antes del partido) quedó más baja que la que se tomó al fijar la lista, el mercado se movió a favor del pick. Ganarle a la cuota de cierre de forma sostenida es la mejor señal de que hay valor real, más que el resultado de unos pocos partidos.")}</p>` : ""}</div>` : ""}
     <h2>Próximas listas</h2>
@@ -1706,11 +1708,11 @@ function vPicks() {
 document.addEventListener("click", e => { if (e.target.id === "pp-more") { VV.ppLim = (VV.ppLim || 10) + 10; go({ v: "picks", keepScroll: true }); } });
 function ppHome() {
   const P = D.picksPub; if (!P) return "";
-  const hoyK = isoDay(new Date()), d = (P.dias || []).filter(x => x.dia >= hoyK && x.picks.length).sort((a, b) => a.dia.localeCompare(b.dia))[0], T = (P.resumen || {}).todos || {};
+  const hoyK = isoDay(new Date()), d = (P.dias || []).filter(x => x.dia >= hoyK && x.picks.length).sort((a, b) => a.dia.localeCompare(b.dia))[0], T = (P.resumen || {}).seguro || {};
   if (!d && !T.n) return "";
   return `<div class="panel pp-home"><div class="ph"><h3><span class="tag">Picks públicos</span> ${d ? esc(dayLabel(d.dia)) : "Récord"}</h3><button class="link" data-go="picks">Ver todo →</button></div>
     ${d ? `<div class="pp-hl">${d.picks.filter(f => f.est === "seguro").concat(d.picks.filter(f => f.est === "valor")).slice(0, 4).map(f => ppFila(f, true)).join("")}</div>` : ""}
-    <p class="note">${T.n ? `Récord: <b class="num ${T.unidades > 0 ? "good" : T.unidades < 0 ? "bad" : ""}">${ppU(T.unidades)}</b> en ${T.n} picks (${T.ganados} acertados, ROI ${T.roi > 0 ? "+" : ""}${pct(T.roi, 1)}).` : "Regla fija, cuota real y todos se califican, ganen o pierdan."} No es un consejo de apuesta.</p></div>`;
+    <p class="note">${T.n ? `${PP_EST.seguro.n}: ${T.ganados} de ${T.n} acertados (${pct(T.acierto, 0)}) · <b class="num ${ppTono(T)}">${ppU(T.unidades)}</b>.` : "Regla fija, cuota real y todos se califican, ganen o pierdan."} No es un consejo de apuesta.</p></div>`;
 }
 
 /* ---------- registro público ---------- */
