@@ -1,4 +1,4 @@
-import { useSyncExternalStore, type ReactNode, type MouseEvent } from 'react';
+import { useSyncExternalStore, type AnchorHTMLAttributes, type MouseEvent } from 'react';
 
 /** Enrutador mínimo basado en el hash (#/ruta): funciona en cualquier hosting estático. */
 function current() { return window.location.hash.replace(/^#/, '') || '/'; }
@@ -7,9 +7,9 @@ function subscribe(cb: () => void) { window.addEventListener('hashchange', cb); 
 export function useRoute(): string { return useSyncExternalStore(subscribe, current, () => '/'); }
 export function navigate(to: string) { window.location.hash = to; }
 
-export function Link({ to, children, className, title }: { to: string; children: ReactNode; className?: string; title?: string }) {
+export function Link({ to, children, ...rest }: { to: string } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>) {
   return (
-    <a href={`#${to}`} className={className} title={title} onClick={(e: MouseEvent) => { if (e.metaKey || e.ctrlKey) return; }}>
+    <a href={`#${to}`} {...rest} onClick={(e: MouseEvent<HTMLAnchorElement>) => { if (e.metaKey || e.ctrlKey) return; rest.onClick?.(e); }}>
       {children}
     </a>
   );

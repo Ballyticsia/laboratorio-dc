@@ -27,6 +27,7 @@
 | Personalización | Color de acento (6), 8 tableros, tamaño de texto, sonidos sintetizados (jugada, captura, enroque, jaque, coronación, aciertos, poco tiempo), vibración donde el navegador la permite, marcar jugadas posibles, resaltar última jugada, coronar siempre a dama, confirmar jugadas (nunca, en pantallas táctiles, siempre), reloj, color y nivel por defecto | `tests/ui.test.tsx` (tema y reinicio); visor |
 | Vega personalizable | Nombre propio y 5 personalidades (cercana, tranquila, entusiasta, exigente, divertida) que cambian sus frases y su estilo con Claude; los hechos siguen saliendo del motor | `tests/mobile.test.ts` |
 | Motor dentro de claude.ai | Stockfish 10 (asm.js) cargado desde jsDelivr dentro de un worker, con tiempo máximo por jugada; si no carga, el motor interno | Visor con el archivo servido localmente: carga y juega; sin red: cae al motor interno sin errores visibles |
+| Diseño | Identidad propia «tablero de torneo»: fondos blancos y neutros, menú lateral oscuro, tablero de madera como imagen principal y un solo color de acento (cobalto por defecto). Títulos en IBM Plex Serif y textos en IBM Plex Sans (incluidas en la app, sin servicios externos). Iconos Lucide en lugar de símbolos. Inicio con la posición de tu siguiente lección, cifras sobrias y plan del día; Academia por niveles con el método de 9 pasos. El tablero nunca supera el alto de la pantalla. Tema «Automático» que sigue a claude.ai o al dispositivo. Los valores antiguos (acento ámbar, tablero grafito, tema oscuro fijo) se cambiaron una sola vez; lo que elijas después se respeta | `tests/ui.test.tsx` (tema automático, claro y oscuro), `tests/mobile.test.ts` (cambio único de valores por defecto); visor a 390×844 y 1280×820, claro y oscuro: 19 pantallas sin desbordes |
 | Protección ante fallos | Si una pantalla falla aparece un aviso con «Reintentar», «Ir al inicio» y, en una partida, «Descartar la partida a medias», en vez de una página en blanco | `tests/boundary.test.tsx` |
 
 ## Limitaciones conocidas (honestas)
@@ -66,6 +67,15 @@
 4. División del paquete JS por rutas.
 
 ## Registro de verificación de esta fase
+
+Rediseño (24-12-2026):
+
+- `npx tsc -b`: sin errores. `npm test`: 121 pruebas pasan (1 omitida a propósito).
+- Visor de claude.ai a 390×844 y 1280×820, en claro y en oscuro: 19 pantallas sin desbordes
+  ni errores; capturas antes y después de Inicio, Academia, lección, partida, práctica y
+  configuración. La lección de la horquilla ya no muestra el tablero girado ni de 900 px de alto.
+
+Fase anterior:
 
 - `npx tsc -b`: sin errores.
 - `npm test`: 120 pruebas pasan (antes 97) (1 omitida a propósito: imprime respuestas solo si `PRINT=1`).

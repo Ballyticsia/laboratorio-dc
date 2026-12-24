@@ -1,14 +1,33 @@
-import { resumable } from '../chess/replay';
-import { plural } from '../ui/text';
+import { useEffect, useState } from 'react';
+import { ArrowRight, Award, ChevronRight, ClipboardCheck, History, Lock, RotateCcw, Swords, Timer } from 'lucide-react';
 import { useProgress, today } from '../progress/store';
 import { ACHIEVEMENTS, playerLevel } from '../progress/learning';
 import { overallStats, recommendedLesson, lastDays, lessonForConcept } from '../progress/stats';
-import { conceptName, LESSONS } from '../curriculum';
+import { conceptName, LEVELS, LESSONS } from '../curriculum';
+import type { Lesson } from '../curriculum/types';
+import type { Arrow, Mark } from '../board/Board';
 import { Link } from '../router';
-import { useEffect, useState } from 'react';
 import { engineLabel, engineKind, onEngineChange } from '../engine';
+import { resumable } from '../chess/replay';
+import { plural } from '../ui/text';
+import Board from '../board/Board';
 
 const pct = (x: number | null) => (x === null ? '—' : `${Math.round(x * 100)}%`);
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+/** La posición con la que empieza una lección: es la imagen del inicio. */
+function heroPosition(l?: Lesson): { fen: string; marks?: Mark[]; arrows?: Arrow[]; orientation: 'w' | 'b' } {
+  for (const s of l?.steps ?? []) {
+    if (s.kind === 'explain' && s.fen) return { fen: s.fen, marks: s.marks, arrows: s.arrows, orientation: s.orientation ?? 'w' };
+    if (s.kind === 'demo') return { fen: s.fen, marks: s.marks, arrows: s.arrows, orientation: s.fen.split(' ')[1] as 'w' | 'b' };
+  }
+  return { fen: START, orientation: 'w' };
+}
+
+function longDate() {
+  const s = new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 
 export default function Dashboard() {
   const p = useProgress();
@@ -20,103 +39,141 @@ export default function Dashboard() {
   const doneToday = p.daily.date === today() ? p.daily.done : 0;
   const [eng, setEng] = useState(engineKind());
   useEffect(() => { const off = onEngineChange(setEng); return () => { off(); }; }, []);
-  const name = p.settings.name ? `, ${p.settings.name}` : '';
+  const hero = heroPosition(rec);
+  const level = rec ? LEVELS.find((l) => l.level === rec.level) : undefined;
+  const started = rec ? !!p.lessons[rec.id] : false;
+  const cur = resumable(p.current);
+  const pendingErrors = p.errors.filter((e) => !e.resolved && e.srs.due <= today()).length;
+  const greet = p.settings.name ? `Hola, ${p.settings.name}` : 'Hola';
+  const streak = p.daily.streak ? ` · racha de ${plural(p.daily.streak, 'día')}` : '';
+
+  const plan: { to: string; icon: typeof Timer; title: string; sub: string; cta: string }[] = [];
+  if (cur && p.current) plan.push({ to: `/jugar/${p.current.mode}`, icon: Swords, title: 'Partida a medias', sub: `${plural(Math.ceil(cur.length / 2), 'jugada')} · rival nivel ${p.current.level}${p.current.tc ? ` · reloj ${p.current.tc}` : ''}`, cta: 'Continuar' });
+  if (!p.diagnostic) plan.push({ to: '/diagnostico', icon: ClipboardCheck, title: 'Diagnóstico inicial', sub: 'Unas 12 preguntas para saltarte lo que ya dominas.', cta: 'Empezar' });
+  plan.push({ to: '/practica', icon: Timer, title: 'Práctica rápida', sub: '3, 5 o 10 minutos con tus errores, repasos y lecciones.', cta: 'Practicar' });
+  plan.push({ to: '/desafios', icon: RotateCcw, title: 'Repaso del día', sub: s.due.length ? `${plural(s.due.length, 'concepto')} toca${s.due.length === 1 ? '' : 'n'} repasar hoy.` : 'Nada pendiente por ahora.', cta: s.due.length ? 'Repasar' : 'Ver' });
+  if (pendingErrors) plan.push({ to: '/errores', icon: History, title: 'Errores para corregir', sub: `${plural(pendingErrors, 'posición', 'posiciones')} de tus partidas esperan una jugada mejor.`, cta: 'Corregir' });
 
   return (
-    <div>
-      <div className="page-head">
-        <h1>Hola{name}. Sigamos entrenando.</h1>
-        <p>El objetivo no es que la computadora juegue por ti, sino que aprendas a mirar el tablero, anticipar y decidir por tu cuenta.</p>
-      </div>
-
-      {!p.diagnostic && (
-        <div className="card" style={{ marginBottom: 14, borderColor: 'var(--accent)' }}>
-          <div className="row between">
-            <div><h3>Empieza por el diagnóstico inicial</h3><p className="muted" style={{ margin: 0 }}>Unas 12 preguntas rápidas para saber qué fundamentos dominas y adaptar el plan de estudios.</p></div>
-            <Link to="/diagnostico" className="btn primary">Hacer el diagnóstico</Link>
-          </div>
-        </div>
-      )}
-
-      {resumable(p.current) && (
-        <div className="card resume-card">
-          <div style={{ flex: 1 }}><strong>Tienes una partida a medias</strong><div className="faint small">{plural(Math.ceil(resumable(p.current)!.length / 2), 'jugada')} · rival nivel {p.current!.level}{p.current!.tc ? ` · reloj ${p.current!.tc}` : ''}</div></div>
-          <Link to={`/jugar/${p.current!.mode}`} className="btn primary">Continuar partida</Link>
-        </div>
-      )}
-      <div className="card quick-card" style={{ marginBottom: 14 }}>
-        <div style={{ flex: 1 }}>
-          <h3 style={{ margin: 0 }}>Práctica rápida</h3>
-          <p className="muted small" style={{ margin: 0 }}>3, 5 o 10 minutos: tus errores pendientes, repasos y ejercicios de lo que estudias.</p>
-        </div>
-        <Link to="/practica" className="btn primary">Practicar 5 min</Link>
-      </div>
-
-      <div className="grid cols-4">
-        <div className="card"><div className="stat-label">Nivel de jugador</div><div className="stat">{lvl.level}</div><div className="bar"><div style={{ width: `${(lvl.into / lvl.need) * 100}%` }} /></div><div className="faint small" style={{ marginTop: 4 }}>{lvl.into}/{lvl.need} XP</div></div>
-        <div className="card"><div className="stat-label">Objetivo de hoy</div><div className="stat">{Math.min(doneToday, p.settings.dailyGoal)}/{p.settings.dailyGoal}</div><div className="bar good"><div style={{ width: `${Math.min(1, doneToday / p.settings.dailyGoal) * 100}%` }} /></div><div className="faint small" style={{ marginTop: 4 }}>ejercicios · racha {p.daily.streak} día{p.daily.streak === 1 ? '' : 's'}</div></div>
-        <div className="card"><div className="stat-label">Precisión</div><div className="stat">{pct(s.attempts ? s.accuracy : null)}</div><div className="faint small">{s.correct} de {s.attempts} ejercicios a la primera</div></div>
-        <div className="card"><div className="stat-label">Dependencia de pistas</div><div className="stat">{s.attempts ? s.hintRate.toFixed(1) : '—'}</div><div className="faint small">pistas por ejercicio (cuanto menos, mejor)</div></div>
-      </div>
-
-      <div className="grid cols-2" style={{ marginTop: 14 }}>
-        <div className="card">
-          <h3>Tu siguiente paso</h3>
+    <div className="dash">
+      <section className="hero" aria-labelledby="hero-title">
+        <div className="hero-text">
+          <p className="hero-kicker">{greet} · {longDate()}{streak}</p>
           {rec ? (
             <>
-              <p><strong>{rec.title}</strong><br /><span className="muted">{rec.summary}</span></p>
-              <Link to={`/leccion/${rec.id}`} className="btn primary">{p.lessons[rec.id] ? 'Continuar lección' : 'Empezar lección'}</Link>
+              <p className="hero-eyebrow">{started ? 'Continúa tu lección' : 'Tu siguiente lección'}{level ? ` · Nivel ${level.level}, ${level.title.toLowerCase()}` : ''}</p>
+              <h1 id="hero-title">{rec.title}</h1>
+              <p className="hero-lead">{rec.summary}</p>
             </>
-          ) : <p className="muted">Has completado todas las lecciones disponibles. ¡Juega partidas y analiza tus errores!</p>}
-          <hr style={{ border: 0, borderTop: '1px solid var(--line)', margin: '16px 0' }} />
-          <div className="row between">
-            <div><strong>Repaso del día</strong><div className="muted small">{s.due.length ? `${s.due.length} concepto${s.due.length === 1 ? '' : 's'} pendiente${s.due.length === 1 ? '' : 's'} de repaso` : 'Nada pendiente por ahora'}</div></div>
-            <Link to="/desafios" className="btn" >{s.due.length ? 'Repasar ahora' : 'Ver desafíos'}</Link>
-          </div>
+          ) : (
+            <>
+              <h1 id="hero-title">Has completado todas las lecciones</h1>
+              <p className="hero-lead">Ahora toca jugar: cada partida analizada alimenta tu historial de errores y tus repasos.</p>
+            </>
+          )}
         </div>
+        <div className="hero-board">
+          <Board fen={hero.fen} orientation={hero.orientation} marks={hero.marks} arrows={hero.arrows} movable="none" />
+        </div>
+        <div className="hero-cta">
+          {rec
+            ? <Link to={`/leccion/${rec.id}`} className="btn primary lg">{started ? 'Continuar la lección' : 'Empezar la lección'}<ArrowRight size={18} /></Link>
+            : <Link to="/jugar/semiguiado" className="btn primary lg">Jugar una partida<ArrowRight size={18} /></Link>}
+          {rec && <span className="faint small">{plural(rec.steps.length, 'paso')} · idea, demostración, ejercicios y evaluación</span>}
+        </div>
+      </section>
 
-        <div className="card">
-          <h3>Lo que más te cuesta</h3>
-          {s.weak.length === 0 ? <p className="muted">Todavía no hay suficientes datos. Resuelve ejercicios y juega partidas: aquí aparecerán los conceptos que debes reforzar.</p> : (
-            <div className="stack">
+      <section className="figures" aria-label="Tu progreso">
+        <div className="figure">
+          <span className="stat-label">Nivel de jugador</span>
+          <span className="figure-n">{lvl.level}</span>
+          <div className="bar"><div style={{ width: `${(lvl.into / lvl.need) * 100}%` }} /></div>
+          <span className="faint small">{lvl.into} de {lvl.need} XP para el siguiente</span>
+        </div>
+        <div className="figure">
+          <span className="stat-label">Objetivo de hoy</span>
+          <span className="figure-n">{Math.min(doneToday, p.settings.dailyGoal)}<small>/{p.settings.dailyGoal}</small></span>
+          <div className="bar good"><div style={{ width: `${Math.min(1, doneToday / p.settings.dailyGoal) * 100}%` }} /></div>
+          <span className="faint small">ejercicios resueltos</span>
+        </div>
+        <div className="figure">
+          <span className="stat-label">Aciertos a la primera</span>
+          <span className="figure-n">{pct(s.attempts ? s.accuracy : null)}</span>
+          <span className="faint small">{s.attempts ? `${s.correct} de ${s.attempts} ejercicios` : 'Aún sin ejercicios'}</span>
+        </div>
+        <div className="figure">
+          <span className="stat-label">Pistas por ejercicio</span>
+          <span className="figure-n">{s.attempts ? s.hintRate.toFixed(1) : '—'}</span>
+          <span className="faint small">cuantas menos, más autonomía</span>
+        </div>
+      </section>
+
+      <div className="dash-grid">
+        <section className="card">
+          <h2>Tu plan de hoy</h2>
+          <div className="plan">
+            {plan.map((it) => (
+              <Link key={it.title} to={it.to} className="plan-row">
+                <span className="plan-ico"><it.icon size={18} strokeWidth={1.8} /></span>
+                <span className="plan-txt"><strong>{it.title}</strong><span className="muted small">{it.sub}</span></span>
+                <span className="plan-cta">{it.cta}<ChevronRight size={16} /></span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="card">
+          <h2>Últimos 14 días</h2>
+          <div className="spark" role="img" aria-label="Experiencia ganada cada día de los últimos 14 días">
+            {days.map((d) => <div key={d.date} className={d.xp ? '' : 'zero'} title={`${d.date}: ${d.xp} XP, ${d.solved} ejercicios`} style={{ height: `${Math.max(4, (d.xp / maxXp) * 100)}%` }} />)}
+          </div>
+          <div className="row between faint small" style={{ marginTop: 6 }}><span>hace 2 semanas</span><span>hoy</span></div>
+          <h3 style={{ marginTop: 22 }}>Dominio por área</h3>
+          <div className="areas">
+            {([['Pensar antes de mover', s.thinking], ['Táctica', s.tactical], ['Estrategia', s.strategic], ['Jaque mate', s.mates], ['Finales', s.endgames]] as [string, number | null][]).map(([label, v]) => (
+              <div key={label} className="area">
+                <span>{label}</span>
+                <div className="bar"><div style={{ width: `${(v ?? 0) * 100}%` }} /></div>
+                <span className="muted small">{pct(v)}</span>
+              </div>
+            ))}
+          </div>
+          <p className="faint small" style={{ marginTop: 10, marginBottom: 0 }}>{s.lessonsMastered} de {LESSONS.length} lecciones dominadas · {plural(s.mastered.length, 'concepto dominado', 'conceptos dominados')}</p>
+        </section>
+
+        <section className="card">
+          <h2>Lo que más te cuesta</h2>
+          {s.weak.length === 0 ? <p className="muted" style={{ marginBottom: 0 }}>Aún no hay datos suficientes. Cuando resuelvas ejercicios y juegues partidas, aquí verás los conceptos que conviene reforzar.</p> : (
+            <div className="plan">
               {s.weak.slice(0, 5).map((w) => {
                 const l = lessonForConcept(w.id);
                 return (
-                  <div key={w.id} className="row between">
-                    <div><div>{conceptName(w.id)}</div><div className="faint small">dominio {pct(w.mastery)} · {w.errors} error{w.errors === 1 ? '' : 'es'} pendiente{w.errors === 1 ? '' : 's'}</div></div>
-                    {l && <Link to={`/leccion/${l.id}`} className="btn sm">Reforzar</Link>}
-                  </div>
+                  <Link key={w.id} to={l ? `/leccion/${l.id}` : '/errores'} className="plan-row">
+                    <span className="plan-txt"><strong>{conceptName(w.id)}</strong><span className="muted small">dominio {pct(w.mastery)} · {plural(w.errors, 'error pendiente', 'errores pendientes')}</span></span>
+                    <span className="plan-cta">Reforzar<ChevronRight size={16} /></span>
+                  </Link>
                 );
               })}
             </div>
           )}
-        </div>
-      </div>
+        </section>
 
-      <div className="grid cols-2" style={{ marginTop: 14 }}>
-        <div className="card">
-          <h3>Rendimiento por área</h3>
-          {[['Pensar antes de mover', s.thinking], ['Táctica', s.tactical], ['Estrategia', s.strategic], ['Jaque mate', s.mates], ['Finales', s.endgames]].map(([label, v]) => (
-            <div key={label as string} style={{ marginBottom: 10 }}>
-              <div className="row between small"><span>{label}</span><span className="muted">{pct(v as number | null)}</span></div>
-              <div className="bar"><div style={{ width: `${((v as number | null) ?? 0) * 100}%` }} /></div>
-            </div>
-          ))}
-          <p className="faint small">Lecciones dominadas: {s.lessonsMastered} de {LESSONS.length} · conceptos dominados: {s.mastered.length}</p>
-        </div>
-        <div className="card">
-          <h3>Evolución (14 días)</h3>
-          <div className="spark" aria-label="Experiencia diaria">{days.map((d) => <div key={d.date} title={`${d.date}: ${d.xp} XP, ${d.solved} ejercicios`} style={{ height: `${(d.xp / maxXp) * 100}%` }} />)}</div>
-          <div className="row between faint small"><span>{days[0].date.slice(5)}</span><span>hoy</span></div>
-          <h3 style={{ marginTop: 16 }}>Logros</h3>
-          <div className="row">
-            {Object.entries(ACHIEVEMENTS).map(([id, a]) => (
-              <span key={id} className={`chip ${p.achievements.includes(id) ? 'accent' : ''}`} title={a.desc} style={{ opacity: p.achievements.includes(id) ? 1 : 0.45 }}>{p.achievements.includes(id) ? '★' : '☆'} {a.title}</span>
-            ))}
+        <section className="card">
+          <h2>Logros</h2>
+          <div className="medals">
+            {Object.entries(ACHIEVEMENTS).map(([id, a]) => {
+              const got = p.achievements.includes(id);
+              return (
+                <div key={id} className={`medal ${got ? 'got' : ''}`} title={a.desc}>
+                  <span className="medal-ico">{got ? <Award size={18} strokeWidth={1.8} /> : <Lock size={15} strokeWidth={1.8} />}</span>
+                  <span><strong>{a.title}</strong><span className="faint small">{a.desc}</span></span>
+                </div>
+              );
+            })}
           </div>
-        </div>
+        </section>
       </div>
-      <p className="faint small" style={{ marginTop: 14 }}>Motor de análisis: {engineLabel(eng)}.</p>
+      <p className="faint small" style={{ marginTop: 18 }}>Motor de análisis: {engineLabel(eng)}.</p>
     </div>
   );
 }

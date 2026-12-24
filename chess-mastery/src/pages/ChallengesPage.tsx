@@ -1,3 +1,4 @@
+import { ArrowLeft, Check, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import ExerciseRunner, { type ExerciseResult } from '../exercises/ExerciseRunner';
 import type { Exercise, GoalExercise } from '../curriculum/types';
@@ -129,7 +130,7 @@ function Session({ title, items, mode, exam, onExit }: { title: string; items: {
       <div className="card" style={{ maxWidth: 560 }}>
         <h2>{title}: {ok}/{items.length}</h2>
         {exam && <p>{pass ? '¡Aprobado! Dominas los contenidos de este nivel.' : 'Aún no alcanzas el 75%. Repasa las lecciones de los conceptos que fallaste y vuelve a intentarlo.'}</p>}
-        <ul className="small">{items.map((it, k) => <li key={k}>{conceptName(it.concept)}: {results[k]?.correct && !results[k]?.revealed ? '✔' : '✘'}</li>)}</ul>
+        <ul className="small">{items.map((it, k) => <li key={k} className="result-row">{results[k]?.correct && !results[k]?.revealed ? <Check size={16} className="ok" aria-label="Bien" /> : <X size={16} className="ko" aria-label="Fallado" />}{conceptName(it.concept)}</li>)}</ul>
         <button className="btn primary" onClick={() => { if (exam && pass) addXp(80); onExit(); }}>Terminar</button>
       </div>
     );
@@ -138,13 +139,13 @@ function Session({ title, items, mode, exam, onExit }: { title: string; items: {
   return (
     <div>
       <div className="row between" style={{ marginBottom: 12 }}>
-        <div className="row"><button className="btn ghost sm" onClick={onExit}>← Salir</button><strong>{title}</strong>{items.length > 1 && <span className="chip">{i + 1}/{items.length}</span>}</div>
+        <div className="row"><button className="btn ghost sm back" onClick={onExit}><ArrowLeft size={16} />Salir</button><strong>{title}</strong>{items.length > 1 && <span className="chip">{i + 1}/{items.length}</span>}</div>
         {cur.note && <span className="faint small">{cur.note}</span>}
       </div>
       <ExerciseRunner key={i} exercise={cur.ex} mode={mode} concept={cur.concept} onComplete={(r) => { setResults((x) => { const y = [...x]; y[i] = r; return y; }); setDone(true); }} />
       <div className="row" style={{ marginTop: 12 }}>
         <button className={`btn ${done ? 'primary' : ''}`} onClick={() => { if (!results[i]) setResults((x) => { const y = [...x]; y[i] = { correct: false, hints: 0, firstTry: false, revealed: true }; return y; }); setI(i + 1); setDone(false); }}>
-          {done ? (i + 1 < items.length ? 'Siguiente →' : 'Ver resultado') : 'Saltar'}
+          {done ? (i + 1 < items.length ? 'Siguiente' : 'Ver resultado') : 'Saltar'}
         </button>
       </div>
     </div>

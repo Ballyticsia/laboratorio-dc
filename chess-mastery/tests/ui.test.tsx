@@ -34,9 +34,14 @@ test('el tema claro/oscuro se aplica desde la configuración', () => {
   window.location.hash = '#/configuracion';
   render(<App />);
   fireEvent.click(screen.getByText('Claro'));
-  expect(document.documentElement.dataset.theme).toBe('light');
+  expect(document.documentElement.dataset.ui).toBe('light');
   fireEvent.click(screen.getByText('Oscuro'));
-  expect(document.documentElement.dataset.theme).toBe('dark');
+  expect(document.documentElement.dataset.ui).toBe('dark');
+  // «Automático» sigue el tema que fija claude.ai en la raíz
+  document.documentElement.dataset.theme = 'light';
+  fireEvent.click(screen.getByText('Automático'));
+  expect(document.documentElement.dataset.ui).toBe('light');
+  delete document.documentElement.dataset.theme;
 });
 
 test('Vega saluda, juega una jugada dictada y la comenta', async () => {

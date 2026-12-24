@@ -83,6 +83,16 @@ empezaste en el computador (se puede desactivar en **Configuración**). Allí ta
 descargar o copiar una copia de seguridad, importarla o reiniciar el progreso (tus ajustes
 se conservan).
 
+## Diseño
+
+- Tipografía: IBM Plex Serif (títulos) e IBM Plex Sans (interfaz), empaquetadas con
+  `@fontsource`, sin cargar nada de Google Fonts.
+- Iconos: `lucide-react`.
+- Colores en `src/styles/app.css`: tokens por tema en `[data-ui='light']` y `[data-ui='dark']`
+  (la app usa su propio atributo para no pisar el `data-theme` de claude.ai) y el acento en
+  `--accent-l` / `--accent-d` según `[data-accent]`.
+- Tamaño del tablero: `--board-max` (nunca más alto que la pantalla).
+
 ## Estado del proyecto
 
 Ver [PROYECTO.md](PROYECTO.md): qué está terminado, qué falta y cómo se verificó.
@@ -93,3 +103,5 @@ Ver [PROYECTO.md](PROYECTO.md): qué está terminado, qué falta y cómo se veri
   de claude.ai): GPL-3.0.
 - Piezas «cburnett»: CC BY-SA 3.0 (Colin M. L. Burnett).
 - chess.js: BSD-2-Clause.
+- IBM Plex Sans y Serif: SIL Open Font License 1.1.
+- Lucide: ISC.

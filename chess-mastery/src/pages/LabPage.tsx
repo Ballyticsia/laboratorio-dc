@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { plural } from '../ui/text';
 import { useEffect, useMemo, useState } from 'react';
 import { copyText } from '../ui/files';
@@ -167,10 +168,10 @@ export default function LabPage() {
               <Board fen={fen} orientation={orientation} movable="both" lastMove={lastMove} marks={marks} arrows={arrows} drawable drawMode={drawMode}
                 onMove={(m) => { playMove(m.san); }} ariaLabel="Tablero del laboratorio" />
               <div className="row" style={{ marginTop: 10 }}>
-                <button className="btn sm" onClick={() => setCur(0)} disabled={cur === 0} aria-label="Al inicio">⏮</button>
-                <button className="btn sm" onClick={() => setCur(Math.max(0, cur - 1))} disabled={cur === 0} aria-label="Atrás">◀</button>
-                <button className="btn sm" onClick={() => setCur(Math.min(line.length, cur + 1))} disabled={cur >= line.length} aria-label="Adelante">▶</button>
-                <button className="btn sm" onClick={() => setCur(line.length)} disabled={cur >= line.length} aria-label="Al final">⏭</button>
+                <button className="btn sm" onClick={() => setCur(0)} disabled={cur === 0} aria-label="Al inicio"><ChevronsLeft size={18} /></button>
+                <button className="btn sm" onClick={() => setCur(Math.max(0, cur - 1))} disabled={cur === 0} aria-label="Atrás"><ChevronLeft size={18} /></button>
+                <button className="btn sm" onClick={() => setCur(Math.min(line.length, cur + 1))} disabled={cur >= line.length} aria-label="Adelante"><ChevronRight size={18} /></button>
+                <button className="btn sm" onClick={() => setCur(line.length)} disabled={cur >= line.length} aria-label="Al final"><ChevronsRight size={18} /></button>
                 <button className="btn sm" onClick={() => setOrientation(opposite(orientation))}>⇅ Girar</button>
                 <button className={`btn sm ${drawMode ? 'primary' : ''}`} onClick={() => setDrawMode(!drawMode)} title="Dibuja flechas arrastrando; clic en una casilla la marca. También con clic derecho.">✎ Dibujar</button>
                 <button className="btn sm" onClick={() => setEditing(true)}>Editar posición</button>

@@ -107,7 +107,7 @@ export const PHASE_LABEL: Record<Phase, string> = {
 export interface DemoMove { san: string; text: string; arrows?: Arrow[]; marks?: Mark[] }
 
 export type Step =
-  | { kind: 'explain'; phase: 'intuitiva' | 'tecnica'; title: string; text: string; fen?: string; marks?: Mark[]; arrows?: Arrow[]; terms?: Record<string, string> }
+  | { kind: 'explain'; phase: 'intuitiva' | 'tecnica'; title: string; text: string; fen?: string; marks?: Mark[]; arrows?: Arrow[]; terms?: Record<string, string>; /** Por defecto, blancas abajo. */ orientation?: 'w' | 'b' }
   | { kind: 'demo'; phase: 'demostracion' | 'ejemplo'; title: string; fen: string; intro: string; moves: DemoMove[]; marks?: Mark[]; arrows?: Arrow[] }
   | { kind: 'exercise'; phase: 'guiado' | 'independiente' | 'transferencia'; title: string; exercise: Exercise }
   | { kind: 'assessment'; phase: 'evaluacion'; title: string; exercises: Exercise[]; pass: number };

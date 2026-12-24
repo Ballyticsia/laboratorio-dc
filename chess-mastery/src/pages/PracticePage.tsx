@@ -1,3 +1,4 @@
+import { Check, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import ExerciseRunner, { type ExerciseResult } from '../exercises/ExerciseRunner';
 import PositionTrainer from '../components/PositionTrainer';
@@ -92,7 +93,7 @@ function Run({ items, minutes, onExit, onAgain }: { items: PracticeItem[]; minut
         <p className="muted">{ok === played && played > 0 ? 'Perfecta. Tu cerebro está aprendiendo a ver los patrones.' : ok >= played / 2 ? 'Buen trabajo. Lo que fallaste volverá a aparecer en el momento justo para repasarlo.' : 'Hoy costó, y es normal: los ejercicios fallados se repetirán hasta que salgan solos.'}</p>
         <ul className="small">
           {items.slice(0, played).map((it, k) => (
-            <li key={k}>{results[k]?.correct && !results[k]?.revealed ? '✔' : '✘'} {it.kind === 'error' ? 'Corregir un error de partida' : conceptName(it.concept)}</li>
+            <li key={k} className="result-row">{results[k]?.correct && !results[k]?.revealed ? <Check size={16} className="ok" aria-label="Bien" /> : <X size={16} className="ko" aria-label="Fallado" />}{it.kind === 'error' ? 'Corregir un error de partida' : conceptName(it.concept)}</li>
           ))}
         </ul>
         <div className="row">
@@ -117,7 +118,7 @@ function Run({ items, minutes, onExit, onAgain }: { items: PracticeItem[]; minut
         : <ExerciseRunner key={i} exercise={cur.ex} mode="practica" concept={cur.concept} onComplete={record} />}
       <div className="practice-next">
         <button className={`btn lg ${done ? 'primary' : ''}`} onClick={next}>
-          {done ? (timeUp || i + 1 >= items.length ? 'Ver resultado' : 'Siguiente →') : 'Saltar'}
+          {done ? (timeUp || i + 1 >= items.length ? 'Ver resultado' : 'Siguiente') : 'Saltar'}
         </button>
       </div>
     </div>

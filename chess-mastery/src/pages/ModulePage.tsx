@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { LESSONS, conceptName } from '../curriculum';
 import type { Exercise, Lesson, ModuleId } from '../curriculum/types';
@@ -132,13 +133,13 @@ function PracticeStream({ lessons, onExit }: { lessons: Lesson[]; onExit: () => 
   return (
     <div>
       <div className="row between" style={{ marginBottom: 12 }}>
-        <div className="row"><button className="btn ghost sm" onClick={onExit}>← Módulo</button><span className="chip">{conceptName(cur.concept)}</span></div>
+        <div className="row"><button className="btn ghost sm back" onClick={onExit}><ArrowLeft size={16} />Módulo</button><span className="chip">{conceptName(cur.concept)}</span></div>
         <span className="muted small">Aciertos: {score.ok}/{score.total}</span>
       </div>
       <ExerciseRunner key={n} exercise={cur.ex} mode="practica" concept={cur.concept}
         onComplete={(r) => { setDone(r); setScore((s) => ({ ok: s.ok + (r.correct && !r.revealed ? 1 : 0), total: s.total + 1 })); }} />
       <div className="row" style={{ marginTop: 12 }}>
-        <button className={`btn ${done ? 'primary' : ''}`} onClick={next}>{done ? 'Siguiente ejercicio →' : 'Saltar'}</button>
+        <button className={`btn ${done ? 'primary' : ''}`} onClick={next}>{done ? 'Siguiente ejercicio' : 'Saltar'}</button>
         <Link to={`/leccion/${cur.lesson.id}`} className="btn ghost">Ver la lección «{cur.lesson.title}»</Link>
       </div>
     </div>

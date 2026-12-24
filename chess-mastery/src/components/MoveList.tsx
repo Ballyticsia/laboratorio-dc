@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { formatSan, type Notation } from '../chess/util';
 
@@ -26,7 +27,7 @@ export default function MoveList({ startFen, sans, current, onSelect, notation, 
     const no0 = Number(startFen.split(' ')[5] || 1);
     return (
       <div className="move-strip" ref={strip} aria-label="Jugadas">
-        <button className="btn sm" onClick={() => onSelect(Math.max(0, current - 1))} aria-label="Jugada anterior">◀</button>
+        <button className="btn sm" onClick={() => onSelect(Math.max(0, current - 1))} aria-label="Jugada anterior"><ChevronLeft size={18} /></button>
         <div className="move-strip-in">
           {sans.map((s, k) => {
             const ply = k + (blackFirst0 ? 1 : 0);
@@ -39,7 +40,7 @@ export default function MoveList({ startFen, sans, current, onSelect, notation, 
             );
           })}
         </div>
-        <button className="btn sm" onClick={() => onSelect(Math.min(sans.length, current + 1))} aria-label="Jugada siguiente">▶</button>
+        <button className="btn sm" onClick={() => onSelect(Math.min(sans.length, current + 1))} aria-label="Jugada siguiente"><ChevronRight size={18} /></button>
       </div>
     );
   }
@@ -60,10 +61,10 @@ export default function MoveList({ startFen, sans, current, onSelect, notation, 
       <div className="row between" style={{ marginBottom: 6 }}>
         <span className="faint small">Jugadas</span>
         <div className="row" style={{ gap: 4 }}>
-          <button className="btn sm" onClick={() => onSelect(0)} aria-label="Inicio">⏮</button>
-          <button className="btn sm" onClick={() => onSelect(Math.max(0, current - 1))} aria-label="Atrás">◀</button>
-          <button className="btn sm" onClick={() => onSelect(Math.min(sans.length, current + 1))} aria-label="Adelante">▶</button>
-          <button className="btn sm" onClick={() => onSelect(sans.length)} aria-label="Final">⏭</button>
+          <button className="btn sm" onClick={() => onSelect(0)} aria-label="Inicio"><ChevronsLeft size={18} /></button>
+          <button className="btn sm" onClick={() => onSelect(Math.max(0, current - 1))} aria-label="Atrás"><ChevronLeft size={18} /></button>
+          <button className="btn sm" onClick={() => onSelect(Math.min(sans.length, current + 1))} aria-label="Adelante"><ChevronRight size={18} /></button>
+          <button className="btn sm" onClick={() => onSelect(sans.length)} aria-label="Final"><ChevronsRight size={18} /></button>
         </div>
       </div>
       {sans.length === 0 ? <p className="faint small">Aún no hay jugadas.</p> : (

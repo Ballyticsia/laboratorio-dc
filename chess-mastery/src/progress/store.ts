@@ -55,14 +55,17 @@ export interface GameRecord {
 }
 
 export type Accent = 'ambar' | 'azul' | 'verde' | 'violeta' | 'rosa' | 'turquesa';
-export type BoardTheme = 'grafito' | 'bosque' | 'arena' | 'oceano' | 'marmol' | 'nogal' | 'lavanda' | 'contraste';
+export type BoardTheme = 'madera' | 'grafito' | 'bosque' | 'arena' | 'oceano' | 'marmol' | 'nogal' | 'lavanda' | 'contraste';
 export type VegaStyle = 'cercana' | 'tranquila' | 'entusiasta' | 'exigente' | 'divertida';
 export type TextSize = 'normal' | 'grande' | 'muy-grande';
 /** Control de tiempo: '' = sin reloj; si no, "minutos+incremento". */
 export type TimeControl = '' | '3+2' | '5+3' | '10+5' | '15+10' | '30+0';
 
 export interface Settings {
-  theme: 'dark' | 'light';
+  /** 'auto' sigue el tema de claude.ai o del sistema. */
+  theme: 'auto' | 'dark' | 'light';
+  /** Versión del diseño con la que se fijaron los valores por defecto. */
+  designV: number;
   accent: Accent;
   textSize: TextSize;
   notation: Notation;
@@ -140,8 +143,8 @@ const KEY = 'chess-mastery-progress-v1';
 export const today = () => new Date().toISOString().slice(0, 10);
 
 export const DEFAULT_SETTINGS: Settings = {
-  theme: 'dark', accent: 'ambar', textSize: 'normal',
-  notation: 'es', palette: 'normal', boardTheme: 'grafito', animations: true, sound: true, vibrate: true,
+  theme: 'auto', designV: 2, accent: 'azul', textSize: 'normal',
+  notation: 'es', palette: 'normal', boardTheme: 'madera', animations: true, sound: true, vibrate: true,
   showCoords: true, showLegal: true, highlightLast: true, confirmMove: 'nunca', autoQueen: false,
   clock: '', defaultLevel: 2, defaultColor: 'w',
   assist: 3, routine: 'completa', aiTutor: true, voiceOn: true, talk: 'normal', voiceName: '', voiceRate: 1.05,
@@ -160,10 +163,7 @@ export function defaultProgress(): Progress {
     daily: { date: today(), done: 0, streak: 0, lastActive: '' },
     history: [],
     achievements: [],
-    settings: {
-      ...DEFAULT_SETTINGS,
-      theme: typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark',
-    },
+    settings: { ...DEFAULT_SETTINGS },
     settingsAt: '',
     current: null,
     currentAt: '',
@@ -186,10 +186,18 @@ function load(): Progress {
 export function migrate(p: Partial<Progress>): Progress {
   const d = defaultProgress();
   if (!p || typeof p !== 'object') throw new Error('Archivo de progreso no válido');
+  const settings = { ...d.settings, ...(p.settings ?? {}) };
+  if (!((p.settings?.designV ?? 0) >= 2)) {
+    // rediseño: los valores por defecto anteriores pasan a los nuevos (el resto de tus ajustes se conserva)
+    if (settings.accent === 'ambar') settings.accent = 'azul';
+    if (settings.boardTheme === 'grafito') settings.boardTheme = 'madera';
+    if (settings.theme === 'dark') settings.theme = 'auto';
+    settings.designV = 2;
+  }
   return {
     ...d, ...p,
     version: 1,
-    settings: { ...d.settings, ...(p.settings ?? {}) },
+    settings,
     daily: { ...d.daily, ...(p.daily ?? {}) },
     lessons: p.lessons ?? {}, concepts: p.concepts ?? {}, errors: p.errors ?? [], games: p.games ?? [],
     history: p.history ?? [], achievements: p.achievements ?? [],

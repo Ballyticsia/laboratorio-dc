@@ -1,5 +1,6 @@
-.board-wrap { width: 100%; max-width: 620px; margin: 0 auto; user-select: none; -webkit-user-select: none; touch-action: none; }
-.board { position: relative; width: 100%; aspect-ratio: 1; border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); cursor: pointer; }
+.board-wrap { width: 100%; max-width: var(--board-max, 620px); margin: 0 auto; user-select: none; -webkit-user-select: none; touch-action: none; }
+.board { position: relative; width: 100%; aspect-ratio: 1; border-radius: 6px; overflow: hidden; cursor: pointer; box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 2px 4px rgba(0, 0, 0, .08), 0 18px 36px -20px rgba(0, 0, 0, .5); }
+.theme-madera { --sq-light: #eedbbd; --sq-dark: #b4855c; --coord-l: #a37650; --coord-d: #f3e4cb; }
 .theme-grafito { --sq-light: #e3dccf; --sq-dark: #7d8797; --coord-l: #7d8797; --coord-d: #e3dccf; }
 .theme-bosque { --sq-light: #eeeed2; --sq-dark: #769656; --coord-l: #769656; --coord-d: #eeeed2; }
 .theme-arena { --sq-light: #f0d9b5; --sq-dark: #b58863; --coord-l: #b58863; --coord-d: #f0d9b5; }
@@ -7,11 +8,11 @@
 .sq { position: absolute; width: 12.5%; height: 12.5%; }
 .sq.light { background: var(--sq-light); }
 .sq.dark { background: var(--sq-dark); }
-.sq.last::after { content: ''; position: absolute; inset: 0; background: rgba(230, 190, 60, .38); }
-.sq.selected::after { content: ''; position: absolute; inset: 0; background: rgba(230, 169, 74, .55); }
+.sq.last::after { content: ''; position: absolute; inset: 0; background: rgba(250, 214, 92, .44); }
+.sq.selected::after { content: ''; position: absolute; inset: 0; background: rgba(246, 196, 58, .62); }
 .sq.check::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255, 40, 40, .85) 0%, rgba(255, 40, 40, .35) 45%, transparent 70%); }
 .sq.user-mark { box-shadow: inset 0 0 0 4px rgba(76, 195, 138, .9); }
-.coord { position: absolute; font-size: clamp(8px, 1.6vw, 11px); font-weight: 700; pointer-events: none; z-index: 2; }
+.coord { position: absolute; font-size: clamp(9px, 1.5vw, 11.5px); font-weight: 600; pointer-events: none; z-index: 2; font-family: var(--font); }
 .coord.rank { top: 2px; left: 3px; }
 .coord.file { bottom: 1px; right: 4px; }
 .sq.light .coord { color: var(--coord-l); }
@@ -19,10 +20,10 @@
 .piece { position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%; pointer-events: none; z-index: 5; will-change: transform; }
 .animate .piece { transition: transform .22s var(--ease); }
 .piece.dragging { transform-origin: center; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35)); scale: 1.12; }
-.dot { position: absolute; left: 50%; top: 50%; width: 28%; height: 28%; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(20, 20, 30, .28); z-index: 6; pointer-events: none; }
-.dot.capture { width: 88%; height: 88%; background: transparent; border: 5px solid rgba(20, 20, 30, .28); }
+.dot { position: absolute; left: 50%; top: 50%; width: 27%; height: 27%; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(24, 20, 16, .24); z-index: 6; pointer-events: none; }
+.dot.capture { width: 90%; height: 90%; background: transparent; border: 5px solid rgba(24, 20, 16, .24); }
 .mark { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.mark-label { position: absolute; right: 3px; top: 1px; font-size: clamp(9px, 1.8vw, 13px); font-weight: 800; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
+.mark-label { position: absolute; right: 3px; top: 3px; font-size: clamp(9px, 1.5vw, 12px); font-weight: 600; line-height: 1.35; color: #fff; background: rgba(18, 18, 22, .72); border-radius: 4px; padding: 0 4px; font-family: var(--font); }
 .mark-attack { background: var(--m-attack); }
 .mark-defend { background: var(--m-defend); }
 .mark-hanging { background: var(--m-hanging); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .6); }
@@ -54,7 +55,7 @@
 .arrow-good { stroke: var(--a-good); } .ah-good { fill: var(--a-good); }
 .arrow-bad { stroke: var(--a-bad); } .ah-bad { fill: var(--a-bad); }
 .arrow-user { stroke: var(--a-user); } .ah-user { fill: var(--a-user); }
-.promo { position: absolute; inset: 0; z-index: 30; background: rgba(10, 12, 18, .72); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.promo { position: absolute; inset: 0; z-index: 30; background: rgba(12, 12, 14, .62); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; gap: 8px; }
 .promo button { width: 18%; aspect-ratio: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
 .promo button img { width: 100%; }
 .promo-cancel { width: 9% !important; font-size: 1.2rem; }

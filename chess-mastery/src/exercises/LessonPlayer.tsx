@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ChevronsLeft } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
 import Board, { type Arrow, type Mark } from '../board/Board';
@@ -26,7 +27,12 @@ export default function LessonPlayer({ lesson }: { lesson: Lesson }) {
   function go(i: number) {
     setIdx(i);
     if (!saved || saved.status === 'en-curso') setLesson(lesson.id, { step: i });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // lleva la vista al paso (no al título), para que el tablero quepa entero
+    const bar = document.querySelector('.lesson-steps');
+    if (bar && typeof (bar as HTMLElement).scrollIntoView === 'function') {
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      (bar as HTMLElement).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    }
   }
 
   const isExercise = step.kind === 'exercise' || step.kind === 'assessment';
@@ -34,10 +40,10 @@ export default function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const missing = lesson.requires?.filter((r) => !p.lessons[r] || p.lessons[r].status === 'en-curso') ?? [];
 
   return (
-    <div>
-      <div className="page-head">
-        <div className="row"><Link to="/academia" className="btn ghost sm">← Academia</Link><span className="chip">Nivel {lesson.level}</span></div>
-        <h1 style={{ marginTop: 12 }}>{lesson.title}</h1>
+    <div className="lesson">
+      <div className="page-head lesson-head">
+        <div className="row"><Link to="/academia" className="btn ghost sm back"><ArrowLeft size={16} />Academia</Link><span className="faint small">Nivel {lesson.level}</span></div>
+        <h1>{lesson.title}</h1>
         <p>{lesson.summary}</p>
         {missing.length > 0 && (
           <div className="notice warn small">Esta lección se apoya en: {missing.map((m) => lessonsById[m]?.title ?? m).join(', ')}. Puedes seguir, pero te recomiendo repasarlas antes.</div>
@@ -48,18 +54,17 @@ export default function LessonPlayer({ lesson }: { lesson: Lesson }) {
           <button key={i} className={i === idx ? 'cur' : i < idx || stepDone[i] ? 'done' : ''} onClick={() => go(i)} title={PHASE_LABEL[s.phase]} aria-label={PHASE_LABEL[s.phase]} />
         ))}
       </div>
-      <div className="row between" style={{ marginBottom: 12 }}>
-        <span className="chip accent">{PHASE_LABEL[step.phase]}</span>
-        <span className="faint small">Paso {idx + 1} de {lesson.steps.length}</span>
+      <div className="step-head">
+        <h2>{step.title}</h2>
+        <span className="faint small">{PHASE_LABEL[step.phase].replace(/^\d+ · /, '')} · paso {idx + 1} de {lesson.steps.length}</span>
       </div>
-      <h2>{step.title}</h2>
       <StepView key={`${lesson.id}-${idx}`} step={step} lesson={lesson} onDone={() => setStepDone((d) => ({ ...d, [idx]: true }))} />
       <div className="row" style={{ marginTop: 18 }}>
-        <button className="btn" disabled={idx === 0} onClick={() => go(idx - 1)}>← Anterior</button>
+        <button className="btn" disabled={idx === 0} onClick={() => go(idx - 1)}><ArrowLeft size={16} />Anterior</button>
         <div className="spacer" />
         {idx < lesson.steps.length - 1 && (
           <button className="btn primary" disabled={!canNext} onClick={() => go(idx + 1)} title={canNext ? '' : 'Completa el ejercicio para continuar'}>
-            Siguiente →
+            Siguiente<ArrowRight size={16} />
           </button>
         )}
       </div>
@@ -92,7 +97,7 @@ function ExplainStep({ step }: { step: Extract<Step, { kind: 'explain' }> }) {
   if (!step.fen) return <div style={{ maxWidth: 760 }}>{body}</div>;
   return (
     <div className="play-area">
-      <Board fen={step.fen} orientation={step.fen.split(' ')[1] as 'w' | 'b'} marks={step.marks} arrows={step.arrows} />
+      <Board fen={step.fen} orientation={step.orientation ?? 'w'} marks={step.marks} arrows={step.arrows} />
       <div className="side-panel">{body}</div>
     </div>
   );
@@ -122,9 +127,9 @@ export function DemoPlayer({ fen, moves, intro, baseMarks, baseArrows }: { fen: 
       <div className="side-panel">
         <div className="card">
           <div className="row">
-            <button className="btn sm" onClick={() => setI(0)} disabled={i === 0} aria-label="Inicio">⏮</button>
-            <button className="btn sm" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0} aria-label="Atrás">◀</button>
-            <button className="btn sm primary" onClick={() => setI(Math.min(moves.length, i + 1))} disabled={i >= moves.length}>Siguiente jugada ▶</button>
+            <button className="btn sm" onClick={() => setI(0)} disabled={i === 0} aria-label="Inicio"><ChevronsLeft size={18} /></button>
+            <button className="btn sm" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0} aria-label="Atrás"><ChevronLeft size={18} /></button>
+            <button className="btn sm primary" onClick={() => setI(Math.min(moves.length, i + 1))} disabled={i >= moves.length}>Siguiente jugada<ChevronRight size={16} /></button>
             <button className="btn sm" onClick={() => { if (i >= moves.length) setI(0); setAuto(!auto); }}>{auto ? 'Pausa' : 'Reproducir'}</button>
           </div>
           <p className="faint small" style={{ marginTop: 8 }}>Jugada {i} de {moves.length}</p>

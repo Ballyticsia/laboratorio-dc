@@ -54,6 +54,12 @@ describe('ajustes nuevos', () => {
     expect(old.settings.showLegal).toBe(true);
     expect(old.current).toBeNull();
   });
+  test('el rediseño cambia una sola vez los valores por defecto antiguos y respeta lo elegido', () => {
+    const viejo = migrate({ version: 1, settings: { theme: 'dark', accent: 'ambar', boardTheme: 'grafito' } } as never).settings;
+    expect([viejo.theme, viejo.accent, viejo.boardTheme]).toEqual(['auto', 'azul', 'madera']);
+    const elegido = migrate({ version: 1, settings: { theme: 'dark', accent: 'ambar', boardTheme: 'grafito', designV: 2 } } as never).settings;
+    expect([elegido.theme, elegido.accent, elegido.boardTheme]).toEqual(['dark', 'ambar', 'grafito']);
+  });
 });
 
 describe('personalidad de la asistente', () => {

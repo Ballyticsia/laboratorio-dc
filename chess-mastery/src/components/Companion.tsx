@@ -1,3 +1,4 @@
+import { AudioLines } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import type { Arrow, Mark } from '../board/Board';
@@ -239,7 +240,7 @@ export default function Companion({ startFen, sans, me, mode, canMove, over, res
   return (
     <div className={`card vega ${compact ? 'compact' : ''}`}>
       <div className="vega-head">
-        <div className={`vega-orb ${state}`} aria-hidden><i /><i /><i /><b /></div>
+        <div className={`vega-av ${state}`} aria-hidden>{name.slice(0, 1).toUpperCase()}<i /><span className="wave"><AudioLines size={11} strokeWidth={2.4} color="var(--accent-ink)" /></span></div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <strong>{name}</strong>
           <div className="faint small" aria-live="polite">{status}{aiKind === 'claude' && s.aiTutor ? ' · con Claude' : ''}</div>

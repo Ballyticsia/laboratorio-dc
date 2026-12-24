@@ -61,7 +61,7 @@ function Setup({ mode0, onStart }: { mode0: Mode; onStart: (g: Game, clock?: { w
   }
 
   return (
-    <div style={{ maxWidth: 760 }}>
+    <div className="setup">
       <div className="page-head"><h1>{MODE_INFO[mode].title}</h1><p>{MODE_INFO[mode].desc}</p></div>
       {cur && curOk && (
         <div className="card resume-card">
@@ -75,31 +75,37 @@ function Setup({ mode0, onStart }: { mode0: Mode; onStart: (g: Game, clock?: { w
           </div>
         </div>
       )}
-      <div className="card stack">
-        <div><div className="faint small">Modalidad</div>
+      <div className="setup-grid">
+      <div className="card stack setup-form">
+        <div><div className="field-label">Modalidad</div>
           <div className="toggle">{(Object.keys(MODE_INFO) as Mode[]).map((m) => <button key={m} className={mode === m ? 'on' : ''} onClick={() => setMode(m)}>{MODE_INFO[m].short}</button>)}</div>
         </div>
-        <div><div className="faint small">Tu color</div>
+        <div><div className="field-label">Tu color</div>
           <div className="toggle">{([['w', 'Blancas'], ['b', 'Negras'], ['r', 'Al azar']] as const).map(([c, l]) => <button key={c} className={color === c ? 'on' : ''} onClick={() => setColor(c)}>{l}</button>)}</div>
         </div>
         <div>
-          <div className="faint small">Fuerza del rival: nivel {level} · {LEVELS[level - 1].name} ({LEVELS[level - 1].elo})</div>
+          <div className="field-label">Fuerza del rival: nivel {level} · {LEVELS[level - 1].name} <span className="faint">({LEVELS[level - 1].elo})</span></div>
           <input type="range" min={1} max={10} value={level} onChange={(e) => setLevel(Number(e.target.value))} style={{ width: '100%' }} aria-label="Nivel del rival" />
           <div className="faint small">Los niveles bajos cometen errores humanos a propósito; el 10 es el motor a plena fuerza.</div>
         </div>
         <div>
-          <div className="faint small">Reloj</div>
+          <div className="field-label">Reloj</div>
           <div className="toggle">{TIME_CONTROLS.map((t) => <button key={t.id} className={tc === t.id ? 'on' : ''} onClick={() => setTc(t.id)} title={t.desc}>{t.label}</button>)}</div>
           <div className="faint small" style={{ marginTop: 4 }}>{TIME_CONTROLS.find((t) => t.id === tc)?.desc}{tc && ' El reloj se detiene mientras el profesor revisa tu jugada y si sales de la app.'}</div>
         </div>
         {more ? (
           <div>
-            <div className="faint small">Posición inicial (opcional, en FEN)</div>
+            <div className="field-label">Posición inicial (opcional, en FEN)</div>
             <input type="text" value={fen} onChange={(e) => setFen(e.target.value)} placeholder="Vacío = posición inicial normal" style={{ width: '100%' }} />
             {!fenOk && <div className="small" style={{ color: 'var(--bad)' }}>FEN no válido.</div>}
           </div>
         ) : <button className="btn ghost sm" style={{ alignSelf: 'flex-start' }} onClick={() => setMore(true)}>Empezar desde otra posición…</button>}
         <button className="btn primary lg" disabled={!fenOk} onClick={start}>{cur && curOk ? 'Empezar una partida nueva' : 'Empezar partida'}</button>
+      </div>
+      <div className="setup-board" aria-hidden>
+        <Board fen={fenOk && fen.trim() ? fen.trim() : START_FEN} orientation={color === 'b' ? 'b' : 'w'} movable="none" />
+        <p className="faint small">{color === 'r' ? 'El color se sortea al empezar.' : `Juegas con ${color === 'w' ? 'blancas: empiezas tú' : 'negras: empieza el rival'}.`}</p>
+      </div>
       </div>
       <p className="faint small" style={{ marginTop: 10 }}>Para probar posiciones, retroceder y comparar variantes usa el <a href="#/laboratorio">laboratorio</a>. Para objetivos concretos (desarrollar, ganar material, dar mate) ve a <a href="#/desafios">desafíos</a>.</p>
     </div>

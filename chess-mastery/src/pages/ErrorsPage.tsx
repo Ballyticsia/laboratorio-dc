@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 import Board from '../board/Board';
 import { useProgress, today, update } from '../progress/store';
@@ -19,12 +20,12 @@ export default function ErrorsPage() {
 
   if (err) return (
     <div>
-      <button className="btn ghost sm" onClick={() => setActive(null)}>← Historial</button>
+      <button className="btn ghost sm back" onClick={() => setActive(null)}><ArrowLeft size={16} />Historial</button>
       <h2 style={{ marginTop: 10 }}>{conceptName(err.concept)}</h2>
       <p className="muted small">{err.note}</p>
       <PositionTrainer key={err.id} fen={err.fen} played={err.played.startsWith('(') ? undefined : err.played} onSolved={(h, ok) => reviewError(err.id, ok, h)} />
       <div className="row" style={{ marginTop: 10 }}>
-        {(() => { const next = list.find((e) => e.id !== err.id); return next ? <button className="btn primary" onClick={() => setActive(next.id)}>Siguiente error →</button> : null; })()}
+        {(() => { const next = list.find((e) => e.id !== err.id); return next ? <button className="btn primary" onClick={() => setActive(next.id)}>Siguiente error<ArrowRight size={16} /></button> : null; })()}
       </div>
     </div>
   );

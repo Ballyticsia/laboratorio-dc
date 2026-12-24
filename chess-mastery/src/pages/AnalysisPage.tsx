@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react';
 import { plural } from '../ui/text';
 import { useMemo, useState } from 'react';
 import { copyText, saveFile } from '../ui/files';
@@ -104,7 +105,7 @@ function GameAnalysis({ game }: { game: GameRecord }) {
 
   if (practice) return (
     <div>
-      <button className="btn ghost sm" onClick={() => setPractice(null)}>← Volver al informe</button>
+      <button className="btn ghost sm back" onClick={() => setPractice(null)}><ArrowLeft size={16} />Volver al informe</button>
       <h2 style={{ marginTop: 10 }}>Repite la posición de la jugada {Math.floor(practice.ply / 2) + 1}</h2>
       <PositionTrainer fen={practice.fenBefore} played={practice.san} onSolved={(h, ok) => errorEntry && reviewError(errorEntry.id, ok, h)} />
     </div>
@@ -112,7 +113,7 @@ function GameAnalysis({ game }: { game: GameRecord }) {
 
   return (
     <div>
-      <div className="row between"><Link to="/analisis" className="btn ghost sm">← Mis partidas</Link><span className="faint small">{game.result} · {game.reason}</span></div>
+      <div className="row between"><Link to="/analisis" className="btn ghost sm back"><ArrowLeft size={16} />Mis partidas</Link><span className="faint small">{game.result} · {game.reason}</span></div>
       <h1 style={{ marginTop: 10 }}>Informe de la partida</h1>
       <div className="row" style={{ marginBottom: 10 }}>
         <button className="btn sm" onClick={async () => setFileMsg((await copyText(game.pgn)) ? 'PGN copiado.' : 'No se pudo copiar; selecciona el texto de abajo.')}>Copiar PGN</button>

@@ -1,3 +1,4 @@
+import { Check, Timer, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Move } from 'chess.js';
 import Board, { type Mark } from '../board/Board';
@@ -79,7 +80,7 @@ function Coordinates() {
           {running ? <>
             <div className="faint small">Haz clic en</div>
             <div style={{ fontSize: '3.4rem', fontWeight: 800, letterSpacing: '-.03em' }}>{target}</div>
-            <div className="row between"><span className="chip">⏱ {left}s</span><span className="small">✔ {score.ok} · ✘ {score.bad}</span></div>
+            <div className="row between"><span className="chip"><Timer size={14} />{left} s</span><span className="small row" style={{ gap: 10 }}><span className="row" style={{ gap: 3 }}><Check size={15} className="ok" />{score.ok}</span><span className="row" style={{ gap: 3 }}><X size={15} className="ko" />{score.bad}</span></span></div>
           </> : <>
             <h3>30 segundos</h3>
             <p className="muted small">Aparece una casilla; haz clic en ella lo más rápido posible. Las coordenadas del borde están ocultas. Objetivo: 10 aciertos con un 85% de precisión.</p>

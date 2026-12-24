@@ -1,3 +1,4 @@
+import { ArrowLeft, ChevronLeft, ChevronRight, ChevronsLeft } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
 import Board, { type Arrow } from '../board/Board';
@@ -109,7 +110,7 @@ function OpeningView({ op, onBack }: { op: Opening; onBack: () => void }) {
 
   return (
     <div>
-      <button className="btn ghost sm" onClick={onBack}>← Aperturas</button>
+      <button className="btn ghost sm back" onClick={onBack}><ArrowLeft size={16} />Aperturas</button>
       <div className="page-head" style={{ marginTop: 10 }}><h1>{op.name}</h1><p>{op.summary}</p></div>
       <div className="toggle" style={{ marginBottom: 14 }}>
         <button className={mode === 'estudiar' ? 'on' : ''} onClick={() => setMode('estudiar')}>Estudiar las ideas</button>
@@ -123,9 +124,9 @@ function OpeningView({ op, onBack }: { op: Opening; onBack: () => void }) {
               onMove={(m) => { void onMove(m.san); return false; }} />}
           {mode === 'estudiar' && (
             <div className="row" style={{ marginTop: 10 }}>
-              <button className="btn sm" onClick={() => setI(0)} disabled={i === 0}>⏮</button>
-              <button className="btn sm" onClick={() => setI(i - 1)} disabled={i === 0}>◀</button>
-              <button className="btn sm primary" onClick={() => setI(i + 1)} disabled={i >= sans.length}>▶ Siguiente</button>
+              <button className="btn sm" onClick={() => setI(0)} disabled={i === 0} aria-label="Al inicio"><ChevronsLeft size={18} /></button>
+              <button className="btn sm" onClick={() => setI(i - 1)} disabled={i === 0} aria-label="Atrás"><ChevronLeft size={18} /></button>
+              <button className="btn sm primary" onClick={() => setI(i + 1)} disabled={i >= sans.length}>Siguiente<ChevronRight size={16} /></button>
               <span className="faint small">{i}/{sans.length}</span>
             </div>
           )}

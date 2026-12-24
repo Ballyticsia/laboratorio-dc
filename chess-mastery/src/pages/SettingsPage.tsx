@@ -25,11 +25,11 @@ function Toggle<T extends string | boolean | number>({ value, options, onChange,
 }
 
 const ACCENTS: [Accent, string, string][] = [
-  ['ambar', 'Ámbar', '#e6a94a'], ['azul', 'Azul', '#6aa7ff'], ['verde', 'Verde', '#4cc38a'],
-  ['violeta', 'Violeta', '#b08cff'], ['rosa', 'Rosa', '#ff7eb3'], ['turquesa', 'Turquesa', '#3fd0c9'],
+  ['azul', 'Cobalto', '#2f5bea'], ['verde', 'Verde', '#16865a'], ['turquesa', 'Petróleo', '#0e7c86'],
+  ['violeta', 'Violeta', '#6d4ad8'], ['rosa', 'Frambuesa', '#c2336d'], ['ambar', 'Ámbar', '#b86e0b'],
 ];
 const BOARDS: [BoardTheme, string, string, string][] = [
-  ['grafito', 'Grafito', '#e3dccf', '#7d8797'], ['bosque', 'Bosque', '#eeeed2', '#769656'], ['arena', 'Arena', '#f0d9b5', '#b58863'],
+  ['madera', 'Madera', '#eedbbd', '#b4855c'], ['grafito', 'Grafito', '#e3dccf', '#7d8797'], ['bosque', 'Bosque', '#eeeed2', '#769656'], ['arena', 'Arena', '#f0d9b5', '#b58863'],
   ['oceano', 'Océano', '#dee3e6', '#6f8fae'], ['marmol', 'Mármol', '#ecebe7', '#a6a39c'], ['nogal', 'Nogal', '#e8cfa6', '#8a5a3b'],
   ['lavanda', 'Lavanda', '#ebe6f3', '#9584bf'], ['contraste', 'Alto contraste', '#ffffff', '#3d4350'],
 ];
@@ -73,7 +73,7 @@ export default function SettingsPage() {
           <section className="card" id="set-apariencia">
             <h3>Apariencia</h3>
             <Row label="Tu nombre" help="Solo se usa para saludarte."><input type="text" value={s.name} maxLength={30} onChange={(e) => set('name', e.target.value)} placeholder="Opcional" /></Row>
-            <Row label="Tema"><Toggle value={s.theme} options={[['dark', 'Oscuro'], ['light', 'Claro']]} onChange={(v) => set('theme', v)} /></Row>
+            <Row label="Tema" help="«Automático» usa el mismo tema que claude.ai o tu dispositivo."><Toggle value={s.theme} options={[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Oscuro']]} onChange={(v) => set('theme', v)} /></Row>
             <Row label="Color de acento">
               <div className="swatches" role="group" aria-label="Color de acento">
                 {ACCENTS.map(([id, l, c]) => <button key={id} className={`swatch ${s.accent === id ? 'on' : ''}`} style={{ background: c }} title={l} aria-label={l} aria-pressed={s.accent === id} onClick={() => set('accent', id)} />)}
