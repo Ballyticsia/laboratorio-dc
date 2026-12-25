@@ -16,6 +16,8 @@ import { conceptName, lessonForConcept } from '../curriculum';
 import { formatSan, START_FEN, type Color } from '../chess/util';
 import MoveList from '../components/MoveList';
 import EvalGraph from '../components/EvalGraph';
+import Playback from '../components/Playback';
+import { sanToSpeech } from '../tutor/speech';
 import PositionTrainer from '../components/PositionTrainer';
 import { CoachBubble } from '../components/Coach';
 import { describeEval } from '../engine';
@@ -188,6 +190,7 @@ function GameAnalysis({ game }: { game: GameRecord }) {
   }
 
   const cur = rep?.plies.find((pl) => pl.ply === view - 1);
+  const mine = useMemo(() => new Map((rep?.plies ?? []).map((pl) => [pl.ply, pl])), [rep]);
   const lastMove = view > 0 ? (() => { const c = new Chess(fens[view - 1]); const m = c.move(game.sans[view - 1]); return { from: m.from, to: m.to }; })() : null;
   const errorEntry = practice ? p.errors.find((e) => e.fen === practice.fenBefore && e.played === practice.san) : undefined;
 
@@ -215,6 +218,15 @@ function GameAnalysis({ game }: { game: GameRecord }) {
       <div className="play-area" style={{ marginTop: 14 }}>
         <div>
           <Board fen={fens[view]} orientation={game.playerColor} lastMove={lastMove} arrows={cur && cur.best && cur.best !== cur.san ? (() => { const c = new Chess(cur.fenBefore); const b = c.move(cur.best!); return [{ from: b.from, to: b.to, kind: 'good' as const }]; })() : []} badges={cur && lastMove ? [{ square: lastMove.to, kind: BADGE_OF[kindOf(cur).id] }] : []} />
+          <Playback view={view} max={game.sans.length} onGo={setView} sanAt={(i) => game.sans[i - 1]}
+            keyMoment={rep ? (i) => { const pl = mine.get(i - 1); return pl && (pl.cls === 'error' || pl.cls === 'error grave') ? `${plyLabel(game.startFen, game.sans, i, n)}: ${pl.cls === 'error' ? 'un error' : 'un error grave'} (pierdes ${(pl.lossCp / 100).toFixed(1).replace('.', ',')} peones)${pl.best ? `; la mejor era ${formatSan(pl.best, n)} (flecha verde)` : ''}` : null; } : undefined}
+            keyLabel="Parar en mis errores"
+            narration={(i, stopped) => {
+              const pl = mine.get(i - 1);
+              let t = `${pl ? 'Tú' : 'Tu rival'}: ${sanToSpeech(game.sans[i - 1])}.`;
+              if (stopped && pl) t += ` Aquí pierdes ${(pl.lossCp / 100).toFixed(1).replace('.', ',')} peones.${pl.best ? ` La mejor era ${sanToSpeech(pl.best)}.` : ''}`;
+              return t;
+            }} />
           {rep && <EvalGraph evals={rep.evals} marks={rep.plies.filter((p) => p.cls === 'error' || p.cls === 'error grave' || p.cls === 'imprecisión').map((p) => ({ ply: p.ply, tone: p.cls === 'imprecisión' ? 'warn' : 'bad' }))} view={view} onGo={setView} pov={game.playerColor}
             sides={{ me: 'Tú', opp: 'Tu rival', meAdv: 'Tu ventaja', oppAdv: 'Ventaja de tu rival' }}
             labelOf={(i) => plyLabel(game.startFen, game.sans, i, n)} />}
@@ -228,7 +240,7 @@ function GameAnalysis({ game }: { game: GameRecord }) {
             const text = [...cur.notes, said ? 'La flecha verde marca esa jugada' : '', cur.best && cur.best !== cur.san && !said ? `La mejor era ${formatSan(cur.best, n)} (flecha verde)${cur.bestLine.length > 1 ? `; el motor sigue con ${cur.bestLine.slice(1, 4).map((s) => formatSan(s, n)).join(' ')}` : ''}` : '', describeEval(cur.evalAfter, null)]
               .filter(Boolean).map((t) => t.charAt(0).toUpperCase() + t.slice(1)).join('. ') + '.';
             return (
-              <div className={`rv-card ${k.tone}`}>
+              <div className={`rv-card ${k.tone} rv-in`} key={view}>
                 <div className="rv-card-h">
                   <span className={`rv-ico big ${k.tone}`} aria-hidden>{k.ico}</span>
                   <div><b>{k.label}</b><span className="faint small"> · {Math.floor(cur.ply / 2) + 1}{cur.color === 'w' ? '.' : '…'} {formatSan(cur.san, n)}</span></div>

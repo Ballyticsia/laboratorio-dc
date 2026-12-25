@@ -5,6 +5,8 @@ import Board, { type Arrow, type Badge, type Mark } from '../board/Board';
 import MiniBoard from '../board/MiniBoard';
 import MoveList from '../components/MoveList';
 import EvalGraph, { type EvalMark } from '../components/EvalGraph';
+import Playback from '../components/Playback';
+import { sanToSpeech } from '../tutor/speech';
 import { CoachBubble } from '../components/Coach';
 import { Link, match, navigate, useRoute } from '../router';
 import { useProgress } from '../progress/store';
@@ -306,10 +308,24 @@ function Viewer({ g, m, start }: { g: CGame; m: CMoves; start: number }) {
   const classes = plies.map((p) => (p.loss > 80 ? p.cls : undefined));
   const k = cur ? kindOf(judged(cur)) : undefined;
   const badges: Badge[] = cur && k ? [{ square: cur.to as Badge['square'], kind: BADGE_OF[k.id] }] : [];
+  const keys = useMemo(() => new Map(keyPlies(plies).map((p) => [p.ply + 1, p])), [plies]);
+  const whoOf = (p: CPly) => (p.carlsen ? 'Carlsen' : names.opp);
+  const keyMoment = (i: number) => {
+    const p = keys.get(i);
+    return p ? `${moveNo(p)} ${formatSan(p.san, n)}: ${whoOf(p)} pierde ${pawns(p.loss)} peones; la mejor era ${formatSan(p.best ?? '', n)} (flecha verde)` : null;
+  };
+  const narration = (i: number, stopped: boolean) => {
+    const p = plies[i - 1];
+    let t = `${whoOf(p)}: ${sanToSpeech(p.san)}.`;
+    if (stopped && keys.has(i)) t += ` Momento clave: pierde ${pawns(p.loss)} peones. El motor prefería ${sanToSpeech(p.best ?? '')}.`;
+    if (stopped) { const th = explainPly(plies, i - 1, names, n).think; if (th) t += ` ${th.text}`; }
+    return t;
+  };
   return (
     <div className="play-area cz-play">
       <div>
         <Board fen={fen} orientation={g.carlsen} lastMove={cur ? { from: cur.from as Badge['square'], to: cur.to as Badge['square'] } : null} arrows={cur ? bestArrow(cur) : []} badges={badges} ariaLabel="Tablero de la partida" />
+        <Playback view={view} max={plies.length} onGo={setView} sanAt={(i) => plies[i - 1].san} keyMoment={keyMoment} narration={narration} />
         {phone && <MoveList compact startFen={START_FEN} sans={m.sans} current={view} onSelect={setView} notation={n} classes={classes} />}
         <EvalGraph evals={evals} marks={marks} view={view} onGo={setView} pov={g.carlsen}
           sides={{ me: 'Carlsen', opp: names.opp, meAdv: 'Ventaja de Carlsen', oppAdv: `Ventaja de ${names.opp}` }}
@@ -319,7 +335,7 @@ function Viewer({ g, m, start }: { g: CGame; m: CMoves; start: number }) {
       <div className="side-panel">
         {!phone && <div className="card"><MoveList startFen={START_FEN} sans={m.sans} current={view} onSelect={setView} notation={n} classes={classes} /></div>}
         {cur && ex && k ? (
-          <div className={`rv-card ${k.tone}`}>
+          <div className={`rv-card ${k.tone} rv-in`} key={view}>
             <div className="rv-card-h">
               <span className={`rv-ico big ${k.tone}`} aria-hidden>{k.ico}</span>
               <div><b>{k.label}</b><span className="faint small"> · {moveNo(cur)} {formatSan(cur.san, n)} · {ex.who}</span></div>
@@ -393,10 +409,14 @@ function GameIdeas({ g, plies, view, onGo }: { g: CGame; plies: CPly[]; view: nu
   );
 }
 
+/** Los momentos clave de una partida: los (hasta 6) errores de más de un peón, en orden. */
+const keyPlies = (plies: CPly[]) => plies.filter((p) => p.loss >= 100).sort((a, b) => b.loss - a.loss).slice(0, 6).sort((a, b) => a.ply - b.ply);
+const pawns = (cp: number) => (cp / 100).toFixed(1).replace('.', ',');
+
 function Summary({ g, plies, onGo }: { g: CGame; plies: CPly[]; onGo: (v: number) => void }) {
   const n = useProgress().settings.notation;
   const mine = plies.filter((p) => p.carlsen), theirs = plies.filter((p) => !p.carlsen);
-  const key = plies.filter((p) => p.loss >= 100).sort((a, b) => b.loss - a.loss).slice(0, 6).sort((a, b) => a.ply - b.ply);
+  const key = keyPlies(plies);
   const opp = surname(opponentOf(g));
   return (
     <div className="card cz-sum">

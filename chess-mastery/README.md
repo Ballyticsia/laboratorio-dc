@@ -7,8 +7,8 @@ academia de mate, problemas por tema con su propia puntuación, contrarreloj de 
 récord, diez rivales con nombre y estilo de juego, puntuación estimada al estilo Elo, nombre de
 la apertura mientras juegas y resultados por apertura, revisión de tus partidas con precisión y
 jugadas por categoría, historial de errores con repaso espaciado, y las partidas de Carlsen
-analizadas jugada a jugada (con ideas de juego sacadas de los datos y un modo para adivinar
-sus jugadas). Diseño didáctico: color e
+analizadas jugada a jugada (con ideas de juego sacadas de los datos, un modo para adivinar
+sus jugadas y un reproductor con pausa en los momentos clave y narración opcional). Diseño didáctico: color e
 icono por módulo, profesor dibujado que explica cada paso, y ✓/✕ e iconos de categoría sobre el
 tablero.
 
@@ -92,6 +92,7 @@ npm run validate:engine    # revisa con Stockfish las soluciones de los ejercici
 - `tests/carlsen.test.tsx`: las partidas de Carlsen son legales, cada posición tiene su
   evaluación, las cifras de las ideas se recalculan igual en TypeScript que en el script que
   las genera, las explicaciones salen de los hechos y la página funciona.
+- `tests/playback.test.tsx`: el reproductor de partidas (avance, pausa, velocidad, momentos clave, teclado).
 - `tests/diagram.test.ts` y `tests/daily.test.ts`: diagramas de la academia y ejercicio del día.
 - `tests/boundary.test.tsx`: aviso cuando una pantalla falla.
 - `validate:engine`: Stockfish evalúa cada ejercicio de jugada y avisa si la solución

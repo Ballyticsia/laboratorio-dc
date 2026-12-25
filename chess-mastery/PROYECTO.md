@@ -30,6 +30,7 @@
 | Nombre de la apertura | Unas 100 líneas en español (abiertas, semiabiertas, cerradas, indias y de flanco), reconocidas por la posición para que valgan las transposiciones. Se ve encima de las jugadas mientras juegas y en el informe, con enlace al repertorio si la apertura está en Aperturas. En Mis partidas, tabla de puntos por apertura | `tests/openings-names.test.ts`; visor con partidas de ejemplo |
 | Revisión de partida | Precisión, jugadas por categoría con icono (la mejor, excelente, buena, razonable, imprecisión, error, error grave, golpe que se escapó), gráfica de ventaja que se toca para ir a la jugada, con los errores marcados | Visor: partida analizada de principio a fin |
 | Partidas de Carlsen | 2.851 partidas de Magnus Carlsen (2001–2019, colección goatchess con licencia MIT) con sus 261.332 posiciones analizadas por Stockfish 16 (40.000 nodos por posición). Visor jugada a jugada: categoría sobre el tablero, evaluación, mejor jugada del motor con flecha, qué hace la jugada y «Cómo pensarlo»; gráfica de ventaja, precisión de los dos jugadores, momentos clave e ideas de Carlsen en esa partida. Nueve ideas de juego calculadas con sus 1.513 partidas clásicas (cifra, datos, pregunta para hacerse, consejo y ejemplos que abren la jugada). Evolución por año, colecciones (mundiales, de niño, remontadas, finales, contra los mejores) y buscador por rival, torneo, año, ritmo, color y resultado. «Adivina sus jugadas»: 3 puntos si coincides, y si no, el motor juzga tu alternativa; récord guardado. Los datos se descargan solo al abrir la sección | `tests/carlsen.test.tsx`: las 2.851 partidas se reproducen con chess.js (todas legales), una evaluación por posición, las mejores jugadas guardadas son legales, las cifras de las ideas se recalculan igual en TypeScript que en Python, explicaciones con casos conocidos; visor: inicio, partida y adivinanza en claro, oscuro, 390 y 1280 px |
+| Reproductor de partidas | En las partidas de Carlsen y en la revisión de tus partidas: reproducir/pausa, jugada anterior y siguiente, inicio y final, tres velocidades (2,8 s, 1,6 s y 0,7 s por jugada), sonido de cada jugada, barra de avance, pausa automática en los momentos clave (o en tus errores) con el motivo, y narración en voz alta opcional (la jugada en palabras y, al parar, la explicación). Tocar una jugada o la gráfica detiene la reproducción. Espacio y flechas del teclado. La explicación de cada jugada entra con una animación corta. Velocidad y opciones se recuerdan | `tests/playback.test.tsx` (avance, pausa, velocidad guardada, parada en momento clave, parada al navegar, ver otra vez, teclado); visor: partida Duda–Carlsen se detiene sola en 38.Tc1 |
 | Sincronización | Dentro de claude.ai el progreso se guarda en tu espacio privado del artefacto (base de datos de claude.ai) y se combina entre celular y computador sin perder nada: lecciones, conceptos, errores, partidas, historial y logros se unen; los ajustes más recientes ganan; reiniciar el progreso se propaga. Nunca escribe antes de leer lo guardado. Se puede desactivar | `tests/sync.test.ts` (combinación, documentos, base de datos simulada: no escribe antes de leer, no repite escrituras, reinicio); visor: «Sincronizado» |
 | Copias de seguridad | Descargar copia (dentro de claude.ai con el permiso de descargas), copiar al portapapeles, importar archivo o pegar copia. PGN de cada partida: copiar o descargar | visor; `tests/progress.test.ts` |
 | Personalización | Color de acento (6), 8 tableros, tamaño de texto, sonidos sintetizados (jugada, captura, enroque, jaque, coronación, aciertos, poco tiempo), vibración donde el navegador la permite, marcar jugadas posibles, resaltar última jugada, coronar siempre a dama, confirmar jugadas (nunca, en pantallas táctiles, siempre), reloj, color y nivel por defecto | `tests/ui.test.tsx` (tema y reinicio); visor |
@@ -95,6 +96,15 @@
 4. División del paquete JS por rutas.
 
 ## Registro de verificación de esta fase
+
+Reproductor de partidas (25-12-2026):
+
+- `npx tsc -b`: sin errores. `npm test`: 161 pruebas pasan (1 omitida a propósito).
+- Visor a 1280 px: «Reproducir» avanza, «Rápido» acelera, se detiene solo en 38.Tc1 (momento clave)
+  con su aviso, «Seguir» continúa, tocar una jugada pausa, el espacio reproduce y pausa. Celular
+  (390 px) en claro y oscuro; 26 pantallas sin desbordes a 390 y 1280 px.
+- La narración usa la voz de claude.ai (o la del navegador); en el visor solo se comprobó que
+  aparece la opción, no se escuchó.
 
 Partidas de Carlsen (24-12-2026):
 
