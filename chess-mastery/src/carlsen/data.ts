@@ -13,7 +13,8 @@ export interface CGame {
   id: number; white: string; black: string; result: string; date: string; event: string; site: string; round: string;
   eco: string; whiteElo: string; blackElo: string; plies: number; carlsen: Color; tc: Tc; acc: number | null;
 }
-export interface IdeaExample { id: number; ply: number; label: string }
+/** Un ejemplo de una idea: se abre en `ply`; `fen` y `last` son la posición que se dibuja y su última jugada. */
+export interface IdeaExample { id: number; ply: number; label: string; fen?: string; last?: string | null }
 export interface Idea {
   id: string; icon: string; title: string; fig: string; figLabel: string; data: string; tip: string; think: string;
   examples: IdeaExample[]; n: Record<string, unknown>;

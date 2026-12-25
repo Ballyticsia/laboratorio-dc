@@ -1,8 +1,8 @@
 /** Partidas de Carlsen: los datos son legales y coherentes, las cifras de las ideas se pueden recalcular y la página funciona. */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { render, screen, cleanup, waitFor } from '@testing-library/react';
-import { Chess } from 'chess.js';
+import { render, screen, cleanup, waitFor, fireEvent } from '@testing-library/react';
+import { Chess, type Square } from 'chess.js';
 import App from '../src/App';
 import { __setState, defaultProgress } from '../src/progress/store';
 import {
@@ -87,7 +87,12 @@ test('cada idea tiene cifra, consejo y ejemplos que existen', async () => {
     for (const e of i.examples) {
       expect(idx.byId.has(e.id), `${i.id}: ejemplo ${e.id}`).toBe(true);
       expect(e.ply).toBeLessThanOrEqual(idx.byId.get(e.id)!.plies);
+      // la posición que se dibuja en la ficha es legal y su última jugada está en el tablero
+      expect(e.fen, `${i.id}: posición del ejemplo`).toBeTruthy();
+      const b = new Chess(e.fen!);
+      if (e.last) expect(b.get(e.last.slice(2, 4) as Square), `${i.id}: ${e.last}`).toBeTruthy();
     }
+    expect(i.examples.length, i.id).toBeGreaterThan(0)
   }
   for (const c of idx.collections) for (const id of c.ids) expect(idx.byId.has(id), `${c.id}: ${id}`).toBe(true);
 });
@@ -145,10 +150,26 @@ test('textos de evaluación y búsqueda de partidas', async () => {
 test('la página muestra las ideas y una partida con su explicación', async () => {
   window.location.hash = '#/carlsen';
   const { unmount } = render(<App />);
-  await waitFor(() => expect(screen.getByText('Cómo juega, según sus partidas')).toBeTruthy());
+  await waitFor(() => expect(screen.getByText('Cómo juega Carlsen')).toBeTruthy());
   const idx = await loadIndex();
   for (const i of idx.ideas) expect(screen.getByText(i.title)).toBeTruthy();
+  // cada idea es una ficha con una posición real que lleva a su página
+  expect(document.querySelectorAll('.cz-tile .mini').length).toBe(idx.ideas.length);
   unmount();
+  const idea = idx.ideas.find((i) => i.id === 'finales')!;
+  window.location.hash = '#/carlsen/idea/finales';
+  const v = render(<App />);
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: idea.title })).toBeTruthy());
+  expect(screen.getByText(idea.think)).toBeTruthy();
+  expect(screen.getByText(idea.fig)).toBeTruthy();
+  const tabs = screen.getAllByRole('button', { pressed: false }).filter((b) => b.classList.contains('cz-exb'));
+  expect(tabs.length).toBe(idea.examples.length - 1);
+  const first = idea.examples[0];
+  expect(screen.getByRole('link', { name: /Ver la partida/ }).getAttribute('href')).toBe(`#/carlsen/partida/${first.id}/${first.ply}`);
+  fireEvent.click(tabs[0]);
+  const second = idea.examples[1];
+  expect(screen.getByRole('link', { name: /Ver la partida/ }).getAttribute('href')).toBe(`#/carlsen/partida/${second.id}/${second.ply}`);
+  v.unmount();
   const g = idx.games.find((x) => x.plies > 30 && x.tc === 'c')!;
   window.location.hash = `#/carlsen/partida/${g.id}/21`;
   render(<App />);

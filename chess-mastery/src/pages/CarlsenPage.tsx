@@ -1,6 +1,7 @@
 /** Partidas de Carlsen: ideas sacadas de todas sus partidas, buscador, visor jugada a jugada y «Adivina la jugada». */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, Check, Clock, Crown, Eye, Feather, Flag, Lightbulb, Search, Shield, Target, TrendingUp, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, Clock, Crown, Eye, Feather, Flag, Lightbulb, Play, Search, Shield, Target, TrendingUp, X } from 'lucide-react';
+import { MODULE_LOOK } from '../components/Visual';
 import Board, { type Arrow, type Badge, type Mark } from '../board/Board';
 import MiniBoard from '../board/MiniBoard';
 import MoveList from '../components/MoveList';
@@ -51,20 +52,18 @@ export default function CarlsenPage() {
   let p;
   if ((p = match('/carlsen/partida/:id/:ply', path) ?? match('/carlsen/partida/:id', path))) return <GamePage key={path} idx={idx} id={Number(p.id)} ply={Number(p.ply ?? 0)} guess={false} />;
   if ((p = match('/carlsen/adivina/:id/:ply', path))) return <GamePage key={path} idx={idx} id={Number(p.id)} ply={Number(p.ply)} guess />;
-  return <Home idx={idx} focus={match('/carlsen/idea/:id', path)?.id} />;
+  if ((p = match('/carlsen/idea/:id', path))) { const idea = idx.ideas.find((i) => i.id === p!.id); if (idea) return <IdeaPage key={path} idx={idx} idea={idea} />; }
+  return <Home idx={idx} />;
 }
 
 // ---------------------------------------------------------------------------
 // Portada
 
-function Home({ idx, focus }: { idx: CIndex; focus?: string }) {
+function Home({ idx }: { idx: CIndex }) {
   const listRef = useRef<HTMLElement>(null);
   const [filter, setFilter] = useState<GameFilter>({ q: '', tc: '', color: '', result: '' });
   const [col, setCol] = useState('');
   const [shown, setShown] = useState(30);
-  useEffect(() => {
-    if (focus) document.getElementById(`idea-${focus}`)?.scrollIntoView?.({ block: 'start' });
-  }, [focus]);
   const collection = idx.collections.find((c) => c.id === col);
   const list = useMemo(() => {
     const base = collection ? collection.ids.map((i) => idx.byId.get(i)!).filter(Boolean) : [...idx.games].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id));
@@ -95,9 +94,13 @@ function Home({ idx, focus }: { idx: CIndex; focus?: string }) {
       </section>
 
       <section className="home-sec" id="cz-ideas">
-        <h2>Cómo juega, según sus partidas</h2>
-        <p className="muted cz-note">Las cifras salen de sus {fmtN(idx.byTc.c ?? 0)} partidas clásicas de la colección. Los consejos y las preguntas son una interpretación de la app a partir de esas cifras, no frases de Carlsen.</p>
-        <ol className="cz-ideas">{idx.ideas.map((i) => <IdeaCard key={i.id} idea={i} idx={idx} on={focus === i.id} />)}</ol>
+        <div className="cz-sec-h">
+          <div>
+            <h2>Cómo juega Carlsen</h2>
+            <p className="muted">{idx.ideas.length} ideas sacadas de sus {fmtN(idx.byTc.c ?? 0)} partidas clásicas, cada una con posiciones reales.</p>
+          </div>
+        </div>
+        <ul className="cz-tiles">{orderedIdeas(idx).map((i) => <IdeaTile key={i.id} idea={i} idx={idx} />)}</ul>
       </section>
 
       <Years idx={idx} />
@@ -164,22 +167,110 @@ function GameRow({ g }: { g: CGame }) {
   );
 }
 
-function IdeaCard({ idea, idx, on }: { idea: Idea; idx: CIndex; on: boolean }) {
-  const Ico = ICONS[idea.icon] ?? Lightbulb;
+/** Etiqueta y color de cada idea (los mismos colores que los módulos de la academia). */
+const IDEA_LOOK: Record<string, { tag: string; color: string }> = {
+  apertura: { tag: 'Apertura', color: MODULE_LOOK.aperturas.color },
+  aperturas: { tag: 'Repertorio', color: MODULE_LOOK.aperturas.color },
+  tranquilas: { tag: 'Medio juego', color: MODULE_LOOK.estrategia.color },
+  ventaja: { tag: 'Convertir', color: MODULE_LOOK.tacticas.color },
+  paciencia: { tag: 'Paciencia', color: MODULE_LOOK.pensar.color },
+  errores: { tag: 'Precisión', color: MODULE_LOOK.pensar.color },
+  damas: { tag: 'Cambios', color: MODULE_LOOK.estrategia.color },
+  finales: { tag: 'Finales', color: MODULE_LOOK.finales.color },
+  rey: { tag: 'Finales', color: MODULE_LOOK.finales.color },
+};
+const lookOf = (id: string) => IDEA_LOOK[id] ?? { tag: 'Idea', color: '#3d4b63' };
+/** De la apertura al final, como se juega una partida. */
+const IDEA_ORDER = ['apertura', 'aperturas', 'tranquilas', 'ventaja', 'paciencia', 'errores', 'damas', 'finales', 'rey'];
+const orderedIdeas = (idx: CIndex) => [...idx.ideas].sort((a, b) => (IDEA_ORDER.indexOf(a.id) + 99) % 99 - (IDEA_ORDER.indexOf(b.id) + 99) % 99);
+/** «Contra Caruana (2018): igualada en la jugada 15» → «Igualada en la jugada 15». */
+const exampleNote = (label: string) => { const t = label.includes(':') ? label.slice(label.indexOf(':') + 1).trim() : label; return t.charAt(0).toUpperCase() + t.slice(1); };
+const exampleOf = (idea: Idea, idx: CIndex) => idea.examples.find((e) => e.fen && idx.byId.has(e.id));
+
+/** Una idea como ficha de lección: posición real, cifra y título. */
+function IdeaTile({ idea, idx, small }: { idea: Idea; idx: CIndex; small?: boolean }) {
+  const ex = exampleOf(idea, idx);
+  const look = lookOf(idea.id);
+  const g = ex ? idx.byId.get(ex.id) : undefined;
   return (
-    <li className={`cz-idea ${on ? 'on' : ''}`} id={`idea-${idea.id}`}>
-      <div className="cz-idea-h"><span className="cz-ico" aria-hidden><Ico size={22} /></span><h3>{idea.title}</h3></div>
-      <p className="cz-fig"><b>{idea.fig}</b><span>{idea.figLabel}</span></p>
-      <p className="small muted">{idea.data}</p>
-      <p className="cz-ask"><Lightbulb size={16} aria-hidden /><span><b>Pregúntate:</b> {idea.think}</span></p>
-      <p className="small">{idea.tip}</p>
-      {idea.examples.length > 0 && (
-        <div className="cz-ex">
-          <span className="faint small">Míralo en sus partidas:</span>
-          {idea.examples.filter((e) => idx.byId.has(e.id)).map((e) => <Link key={`${e.id}-${e.ply}`} className="btn sm" to={`/carlsen/partida/${e.id}/${e.ply}`}>{e.label}</Link>)}
-        </div>
-      )}
+    <li className={`cz-tile${small ? ' sm' : ''}`} style={{ ['--tc' as string]: look.color }}>
+      <Link to={`/carlsen/idea/${idea.id}`} className="cz-tile-a">
+        <span className="cz-tile-board">
+          {ex?.fen && <MiniBoard fen={ex.fen} last={ex.last} orientation={g?.carlsen ?? 'w'} label={`Posición de la partida ${ex.label}`} />}
+          <span className={`cz-tile-fig${idea.fig.length > 6 ? ' long' : ''}`}>{idea.fig}</span>
+        </span>
+        <span className="cz-tile-body">
+          <span className="cz-tag">{look.tag}</span>
+          <span className="cz-tile-t">{idea.title}</span>
+          {!small && <span className="cz-tile-s">{idea.figLabel}</span>}
+        </span>
+      </Link>
     </li>
+  );
+}
+
+/** Página de una idea: la posición de sus partidas en grande, la cifra, la pregunta y cómo usarla. */
+function IdeaPage({ idx, idea }: { idx: CIndex; idea: Idea }) {
+  const exs = idea.examples.filter((e) => e.fen && idx.byId.has(e.id));
+  const [k, setK] = useState(0);
+  const ex = exs[k];
+  const g = ex ? idx.byId.get(ex.id)! : undefined;
+  const look = lookOf(idea.id);
+  const Ico = ICONS[idea.icon] ?? Lightbulb;
+  const others = orderedIdeas(idx).filter((i) => i.id !== idea.id);
+  useEffect(() => { window.scrollTo?.(0, 0); }, [idea.id]);
+  const lastMove = ex?.last ? { from: ex.last.slice(0, 2) as Badge['square'], to: ex.last.slice(2, 4) as Badge['square'] } : null;
+  return (
+    <div className="carlsen cz-ideap" style={{ ['--tc' as string]: look.color }}>
+      <Link to="/carlsen" className="btn ghost sm back"><ArrowLeft size={16} />Partidas de Carlsen</Link>
+      <header className="cz-ideap-h">
+        <span className="cz-ideap-ico" aria-hidden><Ico size={26} /></span>
+        <div>
+          <span className="cz-tag">{look.tag}</span>
+          <h1>{idea.title}</h1>
+        </div>
+      </header>
+      <div className="cz-ideap-grid">
+        <div className="cz-ideap-board">
+          {ex && g && (
+            <>
+              <Board fen={ex.fen!} orientation={g.carlsen} lastMove={lastMove} ariaLabel={`Posición: ${ex.label}`} />
+              <div className="cz-ideap-ex">
+                <p className="cz-ideap-cap"><b>{vsLine(g)}</b> · {exampleNote(ex.label)}</p>
+                {exs.length > 1 && (
+                  <div className="cz-exs" role="group" aria-label="Ejemplos de sus partidas">
+                    <span className="faint small">Ejemplos:</span>
+                    {exs.map((e, i) => { const gg = idx.byId.get(e.id)!; return <button key={`${e.id}-${e.ply}`} aria-pressed={i === k} className={`cz-exb${i === k ? ' on' : ''}`} onClick={() => setK(i)}>{surname(opponentOf(gg))} {yearOf(gg)}</button>; })}
+                  </div>
+                )}
+                <div className="row">
+                  <Link className="btn primary" to={`/carlsen/partida/${ex.id}/${ex.ply}`}><Play size={16} fill="currentColor" />Ver la partida</Link>
+                  <Link className="btn" to={`/carlsen/adivina/${ex.id}/${ex.ply}`}><Target size={16} />Adivina sus jugadas</Link>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+        <div className="cz-ideap-text">
+          <p className="cz-ideap-fig"><b>{idea.fig}</b><span>{idea.figLabel}</span></p>
+          <figure className="cz-quote">
+            <figcaption>La pregunta para hacerte</figcaption>
+            <blockquote>{idea.think}</blockquote>
+          </figure>
+          <h2>Cómo usarlo en tus partidas</h2>
+          <p className="cz-ideap-tip">{idea.tip}</p>
+          <details className="cz-data">
+            <summary>De dónde sale la cifra</summary>
+            <p>{idea.data}</p>
+            <p className="faint small">Cuentas hechas con sus {fmtN(idx.byTc.c ?? 0)} partidas clásicas y Stockfish 16. La pregunta y el consejo son una interpretación de la app, no palabras de Carlsen.</p>
+          </details>
+        </div>
+      </div>
+      <section className="home-sec">
+        <h2>Otras ideas</h2>
+        <ul className="cz-tiles sm">{others.map((i) => <IdeaTile key={i.id} idea={i} idx={idx} small />)}</ul>
+      </section>
+    </div>
   );
 }
 

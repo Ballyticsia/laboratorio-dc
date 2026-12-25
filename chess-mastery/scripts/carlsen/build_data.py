@@ -133,8 +133,13 @@ classical = [g for g in games if g['tc'] == 'c' and g['score'] is not None]
 pct = lambda a, b: round(100 * a / b) if b else 0
 
 
-def ex(g, ply, label):
-    return {'id': g['id'], 'ply': ply, 'label': label}
+def ex(g, ply, label, show=None):
+    """Un ejemplo de una idea: abre la partida en `ply`; `fen` y `last` son la posición que se dibuja
+    (en `show`, si se da: por ejemplo, el medio juego de una partida que se abre desde el principio)."""
+    k = ply if show is None else show
+    b = chess.Board()
+    for u in g['ucis'][:k]: b.push_uci(u)
+    return {'id': g['id'], 'ply': ply, 'label': label, 'fen': b.fen(), 'last': g['ucis'][k - 1] if k > 0 else None}
 
 
 def vs(g):
@@ -218,7 +223,7 @@ ideas.append({
     'data': f"Revisando {len(mineP)} jugadas suyas en partidas clásicas, el {good(mineP)}% fueron excelentes o buenas (pierden 0,4 peones o menos). Sus rivales, en esas mismas partidas, cometieron un error cada {every(oppP)} jugadas.",
     'tip': 'Antes de soltar la pieza, haz siempre la misma revisión: ¿qué deja sin defensa mi jugada? ¿qué amenaza el rival? ¿qué jaques y capturas tiene después? Evitar un error grave suma más que encontrar una jugada genial.',
     'think': 'Si juego esto, ¿cuál es la mejor respuesta del rival?',
-    'examples': [ex(g, 0, f"Contra {vs(g)}: precisión del {int(g['acc'])}%") for g in exs],
+    'examples': [ex(g, 0, f"Contra {vs(g)}: precisión del {int(g['acc'])}%", show=(len(g['sans']) // 4) * 2) for g in exs],
     'n': {'mine': len(mineP), 'mineErr': errs(mineP), 'opp': len(oppP), 'oppErr': errs(oppP)},
 })
 
@@ -327,7 +332,7 @@ tops = ', '.join(f"{names.get(m, '1.' + m)} el {pct(n, nw)}%" for m, n in top[:4
 exs = []
 for m, _ in top[:3]:
     c = sorted([g for g in classical if g['color'] == 'w' and g['sans'] and g['sans'][0] == m and g['score'] == 1], key=lambda g: -g['oelo'])
-    if c: exs.append(ex(c[0], 0, f"Con {names.get(m, m)} contra {vs(c[0])}"))
+    if c: exs.append(ex(c[0], 0, f"Con {names.get(m, m)} contra {vs(c[0])}", show=1))
 ideas.append({
     'id': 'aperturas', 'icon': 'book', 'title': 'No depende de una sola apertura',
     'fig': f"{len(eco_w | eco_b)}", 'figLabel': 'códigos de apertura distintos en sus partidas clásicas',

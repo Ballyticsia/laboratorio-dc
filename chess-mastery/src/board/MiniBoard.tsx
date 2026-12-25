@@ -9,7 +9,7 @@ const NAMES: Record<string, string> = { k: 'rey', q: 'dama', r: 'torre', b: 'alf
  * Diagrama de tablero estático y liviano (sin interacción), como los de un libro:
  * se usa para las miniaturas de las lecciones.
  */
-export default function MiniBoard({ fen, marks = [], arrows = [], orientation = 'w', label }: { fen: string; marks?: Mark[]; arrows?: Arrow[]; orientation?: 'w' | 'b'; label?: string }) {
+export default function MiniBoard({ fen, marks = [], arrows = [], orientation = 'w', label, last }: { fen: string; marks?: Mark[]; arrows?: Arrow[]; orientation?: 'w' | 'b'; label?: string; last?: string | null }) {
   const theme = useSettings().boardTheme;
   const uid = useId().replace(/:/g, '');
   const pos = (sq: string) => {
@@ -28,6 +28,7 @@ export default function MiniBoard({ fen, marks = [], arrows = [], orientation = 
   const desc = label ?? `Diagrama: ${pieces.filter((p) => p.type !== 'p').map((p) => `${NAMES[p.type]} ${p.color === 'w' ? 'blanco' : 'negro'} en ${p.sq}`).slice(0, 6).join(', ')}`;
   return (
     <div className={`mini theme-${theme} ${orientation === 'b' ? 'flip' : ''}`} role="img" aria-label={desc}>
+      {last && [last.slice(0, 2), last.slice(2, 4)].map((sq) => { const p = pos(sq); return <i key={'l' + sq} className="mini-last" style={{ left: `${p.x * 12.5}%`, top: `${p.y * 12.5}%` }} />; })}
       {marks.map((m, i) => { const p = pos(m.square); return <i key={'m' + i} className={`mark mark-${m.kind}`} style={{ left: `${p.x * 12.5}%`, top: `${p.y * 12.5}%` }} />; })}
       {pieces.map((pc) => { const p = pos(pc.sq); return <img key={pc.sq} src={`pieces/${pc.color}${pc.type.toUpperCase()}.svg`} alt="" draggable={false} style={{ left: `${p.x * 12.5}%`, top: `${p.y * 12.5}%` }} />; })}
       {arrows.length > 0 && (
