@@ -2325,3 +2325,8 @@ body,:root[data-theme="light"] body{background:var(--bg)}
 table.mk tr.grp .grp-p{margin-left:10px;font:500 12px var(--f-body);letter-spacing:0;text-transform:none;color:var(--muted)}
 table.mk tr.grp .grp-p.flojo{color:var(--card)}
 .pp-vacio{margin:0 0 14px;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:var(--t-sm,13px)}
+/* títulos de panel que van antes del primer h2 de la página (orden de encabezados para lectores de pantalla) */
+.panel h2.h3s{margin:0 0 4px;font-family:var(--f-body);font-weight:700;font-size:16px;letter-spacing:0;line-height:1.3}
+.pp-ig h2.h3s{margin:0 0 4px}
+/* contraste: la sigla de liga sin logo */
+.lmark{color:#8ab8ff}:root[data-theme="light"] .lmark{color:#1d4ed8}
