@@ -136,6 +136,9 @@ El robot guarda el xG de los partidos terminados desde las estadísticas de API-
 - La lista del día D se fija a las 18:00 (hora de Chile) del día D-1 o en la primera actualización después, solo con partidos que no han empezado, y no cambia más. Cuota real de DraftKings (ESPN) del momento en que se fijó; 1 unidad por pick; ganado suma cuota − 1, perdido resta 1, sin resultado 4 días después queda nulo. También se guarda la cuota de cierre.
 - Se ve en la sección Picks (`#/picks`), en una tarjeta del inicio y la IA los conoce. Si se cambia una regla, anotar la fecha en `REGLAS["cambios"]`.
 
+## Imágenes para Instagram
+En la página de picks, el panel "Imágenes para Instagram" dibuja en el navegador (canvas, 1080 × 1350) tres imágenes con los datos publicados: **Picks del día** (la próxima lista fijada de favoritos claros, con probabilidad y cuota), **Últimos resultados** (el último día calificado, con ✓/✗, marcador y unidades del día) y **Récord** (acierto, curva de unidades y el acierto que hace falta con la cuota media). Todas llevan el récord completo y el aviso de que no es un consejo de apuesta. En el teléfono se abre el menú de compartir (Instagram incluido); en el computador se descargan. Código: `igImage` en `app.js`.
+
 ## Páginas para Google y para compartir
 - `pipeline/seo.py` corre antes de publicar (no se guarda en el repositorio) y escribe en `site/` una página propia por partido (`partido/<liga>/<id>-<local>-vs-<visita>/`: los de los próximos 14 días y los ya calificados del registro), por liga (`liga/<liga>/`) y para Picks, Modelo, Cómo funciona y las páginas legales, más `sitemap.xml`, `robots.txt` y `404.html`.
 - Cada página es la misma app con su título, descripción, vista previa (`assets/og.png`), datos estructurados y el texto principal ya escrito; `app.js` lee la dirección y abre esa pantalla. El botón "Compartir enlace" del partido usa esa dirección, que en WhatsApp se ve con título y descripción.
