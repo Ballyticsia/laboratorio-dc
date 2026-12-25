@@ -188,12 +188,13 @@ El robot guarda el xG de los partidos terminados desde las estadísticas de API-
 ## Diseño (sistema de diseño)
 - Una sola familia, Archivo, en tres anchos: normal para la interfaz (`--f-body`), ancha para títulos y la marca (`--f-wide`) y angosta para marcadores y cifras (`--f-score`). Todo en tipo oración; nada de rótulos en MAYÚSCULAS espaciadas.
 - La angosta (`--f-score`) va solo en marcadores y cifras grandes (resultado, hora del partido, porcentajes destacados).
-- Marca: una B armada con la barra 1-X-2 (azul = local arriba; gris = empate y violeta = visita abajo). Está en `site/assets/favicon.svg`, en los íconos de la app (`icon-*.png`, `apple-touch-icon.png`), en la imagen para compartir (`og.png`) y dibujada en la cabecera (`.bmark` en `index.html`).
+- Marca: una B armada con la barra 1-X-2 (azul = local arriba; gris = empate y naranja = visita abajo). Está en `site/assets/favicon.svg`, en los íconos de la app (`icon-*.png`, `apple-touch-icon.png`), en la imagen para compartir (`og.png`) y dibujada en la cabecera (`.bmark` en `index.html`).
 - Archivos de marca para redes y otros usos en `site/assets/marca/`: la B sola (`ballytics-marca.svg`), el logo con el nombre para fondo oscuro y claro (`ballytics-horizontal-*.svg`) y la imagen de perfil de 1024 px (`ballytics-perfil-1024.png`).
 - Fondo liso, sin cuadrícula ni luces; los escudos van sueltos, sin caja ni resplandor.
 - Números con `font-variant-numeric: tabular-nums` (clase `.num`), sin fuente monoespaciada.
 - Títulos de panel: 16 px, 700, color de texto. Rótulos: 12 px, 600, gris (`.lbl`).
-- Colores: fondo `--bg #0b1019`, paneles `--panel #121925`, local `--pitch #3d8bff`, visita `--away #b18cff`, bien/mal `--good`/`--bad`.
+- Colores: fondo `--bg #0b1019`, paneles `--panel #121925`, local `--pitch #3d8bff`, visita `--away #ff8a4c` (claro `#c2410c`; azul y naranja se distinguen también con daltonismo), bien/mal `--good`/`--bad`.
+- Sin degradados azul-violeta, sin brillos de neón y sin el destello ✦ (se ven "hechos con IA"): colores lisos; el asistente usa un globo de conversación (`IAI` en `app.js`).
 - La capa está al final de `site/assets/app.css` ("v40 · Sistema de diseño"): lo nuevo debe usar esas variables.
 
 ## Revisión visual diaria
