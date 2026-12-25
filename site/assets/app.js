@@ -1391,6 +1391,10 @@ function vPartido() {
   for (let i = 0; i < N; i++) { heat += `<tr><th>${i}</th>`; for (let j = 0; j < N; j++) { const al = (m[i][j] / mx) * .92 + .03;
     heat += `<td style="background:rgba(var(--heat),${al.toFixed(3)});color:${al > .5 ? "var(--heat-ink)" : "var(--ink)"}">${(100 * m[i][j]).toFixed(1).replace(".", ",")}</td>`; } heat += "</tr>"; }
   const ct = p.ch != null ? p.ch + p.ca : null, tt = p.th != null ? p.th + p.ta : null;
+  // cuánto acierta cada mercado en el registro público (más/menos de la línea), para no vender igual un mercado flojo
+  const MREG = { "Goles": ["o25", "más/menos de 2,5"], "Ambos marcan": ["btts", "sí/no"], "Córners (total)": ["corners", "más/menos de 9,5"], "Tarjetas (total)": ["tarjetas", "más/menos de 4,5"] };
+  const grpPrec = g => { const k = MREG[g], m = k && ((D.registro || {}).mercados || {})[k[0]]; if (!m || !m.n || m.acierto == null) return "";
+    return `<span class="grp-p${m.acierto < .56 ? " flojo" : ""}">acierta ${pct(m.acierto, 0)} en ${k[1]} · ${m.n.toLocaleString("es-CL")} partidos${m.acierto < .56 ? " · precisión baja" : ""}</span>`; };
   const groups = [
     ["Resultado (1X2)", [["H", `Gana ${H}`, k.H], ["D", "Empate", k.D], ["A", `Gana ${A}`, k.A]]],
     ["Doble oportunidad", [["1X", `${H} o empate`, k.H + k.D], ["X2", `Empate o ${A}`, k.D + k.A], ["12", "Sin empate", k.H + k.A]]],
@@ -1409,7 +1413,7 @@ function vPartido() {
   }
   const mkt = vsMercado(L, p, k);
   const mk = `<tr><th>Mercado</th><th style="text-align:right">Prob.</th><th style="text-align:right">Justa ${help(TIPS.justa)}</th><th style="text-align:right">Tu cuota</th><th style="text-align:right">EV ${help(TIPS.ev)}</th><th><span class="sr">Combinada</span></th></tr>` +
-    groups.map(([g, rows]) => `<tr class="grp"><td colspan="6">${g}</td></tr>` + rows.map(([key, n, pr]) => `<tr><td>${esc(n)}</td><td class="n">${pct(pr, 1)}</td><td class="n">${dec(1 / pr)}</td>
+    groups.map(([g, rows]) => `<tr class="grp"><td colspan="6">${g}${grpPrec(g)}</td></tr>` + rows.map(([key, n, pr]) => `<tr><td>${esc(n)}</td><td class="n">${pct(pr, 1)}</td><td class="n">${dec(1 / pr)}</td>
       <td class="n"><input class="odd" inputmode="decimal" aria-label="Cuota ${esc(n)}" data-k="${esc(key)}" data-p="${pr}" value="${st[key] ? String(st[key]).replace(".", ",") : ""}" placeholder="—"></td><td class="n" data-ev="${esc(key)}"></td>
       <td class="n"><button class="addsel" data-sel="${esc(key)}" data-label="${esc(selLabel(g, n))}" data-jug="${key[0] === "G" ? esc(n.replace(/ \(.*\)$/, "")) : ""}" data-liga="${L.id}" data-mid="${esc(p.id)}" aria-pressed="${inCombo(p.id, key)}" title="Agregar a la combinada">+</button></td></tr>`).join("")).join("");
   const reg = D.registro && D.registro.filas && D.registro.filas.find(f => String(f.id) === String(p.id));
@@ -1683,7 +1687,7 @@ function ppPausa(P) {
 function vPicks() {
   const P = D.picksPub;
   if (!P) {
-    if (D.picksPubErr) return `<section class="view narrow"><h1>Picks públicos</h1><div class="panel empty stack"><b>La primera lista se publica con la próxima actualización.</b><span class="muted">Dos listas por día con regla fija, calificadas gane o pierda. Vuelve en un rato.</span></div></section>`;
+    if (D.picksPubErr) return `<section class="view narrow"><h1>Picks públicos</h1><div class="panel empty stack"><b>La primera lista se publica con la próxima actualización.</b><span class="muted">Favoritos claros con regla fija, calificados ganen o pierdan. Vuelve en un rato.</span></div></section>`;
     getJSON("data/picks_publicos.json").then(x => { D.picksPub = x; }).catch(() => { D.picksPubErr = 1; }).then(() => { if (R.v === "picks") render(); });
     return `<section class="view">${skeleton()}</section>`; }
   const Rs = P.resumen || {}, T = Rs.todos || {}, S = Rs.seguro || {}, hoyK = isoDay(new Date()), dias = P.dias || [];
@@ -1691,6 +1695,10 @@ function vPicks() {
   const prox = dias.filter(d => d.dia >= hoyK).sort((a, b) => a.dia.localeCompare(b.dia)), hist = dias.filter(d => d.dia < hoyK);
   const lista = d => `<div class="panel flush pp-dia"><div class="ph"><h3>${esc(dayLabel(d.dia))}</h3><span class="note">Fijada ${esc(fecha(d.fijado))} ${esc(hhmm(d.fijado))}${d.tarde ? " (el mismo día, con los partidos que faltaban)" : ""}</span></div>
     ${d.picks.length ? Object.keys(PP_EST).map(k => { const fs = d.picks.filter(f => f.est === k); return fs.length ? `<div class="pp-g"><span class="lbl" style="color:${PP_EST[k].c}">${PP_EST[k].n}</span>${fs.map(f => ppFila(f, true)).join("")}</div>` : ""; }).join("") : `<p class="empty">Ningún partido cumplió la regla ese día. Eso también cuenta: no se fuerza un pick.</p>`}</div>`;
+  // en el historial, los días seguidos sin picks van juntos en una línea (no ocupan una caja cada uno)
+  const listaHist = ds => { const out = []; let vac = [];
+    const cierra = () => { if (vac.length) out.push(`<p class="pp-vacio">Sin picks ${vac.length > 1 ? `del ${esc(fecha(vac[vac.length - 1] + "T12:00"))} al ${esc(fecha(vac[0] + "T12:00"))}` : `el ${esc(fecha(vac[0] + "T12:00"))}`}: ningún partido cumplió la regla. No se fuerza un pick.</p>`); vac = []; };
+    ds.forEach(d => { if (d.picks.length) { cierra(); out.push(lista(d)); } else vac.push(d.dia); }); cierra(); return out.join(""); };
   const pocos = (T.n || 0) < 100;
   const lim = VV.ppLim || 10;
   return `<section class="view" aria-labelledby="h-pp">
@@ -1706,7 +1714,7 @@ function vPicks() {
     <h2>Próximas listas</h2>
     ${prox.length ? prox.map(lista).join("") : ""}
     ${P.proxima && !prox.some(d => d.dia === P.proxima.dia) ? `<div class="panel note-panel">La lista de ${esc(dayLabel(P.proxima.dia).toLowerCase())} se fija ${esc(dayLabel(dayKey(P.proxima.hora)).toLowerCase())} a las ${esc(hhmm(P.proxima.hora))} (hora local).</div>` : ""}
-    ${hist.length ? `<h2>Historial</h2>${hist.slice(0, lim).map(lista).join("")}${hist.length > lim ? `<button class="vmore" id="pp-more">Ver más días (${hist.length - lim} restantes)</button>` : ""}` : ""}
+    ${hist.length ? `<h2>Historial</h2>${listaHist(hist.slice(0, lim))}${hist.length > lim ? `<button class="vmore" id="pp-more">Ver más días (${hist.length - lim} restantes)</button>` : ""}` : ""}
     <div class="panel stack"><h3>Las reglas</h3><ul class="pp-rules">
       <li><b>Favoritos claros.</b> ${esc((P.reglas || {}).seguro || "")}</li><li><b>Valor${P.valor_pausa ? " (en pausa)" : ""}.</b> ${esc((P.reglas || {}).valor || "")}</li>
       ${((P.reglas || {}).cambios || []).map(c => `<li><b>Cambio del ${esc(fecha(c.dia + "T12:00"))}.</b> ${esc(c.texto)}</li>`).join("")}
@@ -1771,7 +1779,7 @@ function vRegistro() {
   return `<section class="view" aria-labelledby="h-r">
     <h1 id="h-r">Resultados del modelo</h1>
     <p class="muted">Para cada partido se guarda la última predicción publicada antes del inicio (el robot actualiza cada 2 horas) y, al terminar, se califica con el resultado real: ganador, goles, ambos marcan, marcador, córners, tarjetas, goleador y amarilla. Las filas calificadas no se recalculan y el historial completo, con cada cambio, queda en el <a class="link" href="https://github.com/Ballyticsia/laboratorio-dc/commits/main/data/registro.csv" target="_blank" rel="noopener">repositorio público</a>.${g.desde ? ` Registro desde el ${fecha(g.desde + "T12:00")}.` : ""}</p>
-    <button class="panel pp-link" data-go="picks"><span><b>Picks públicos</b><small class="muted" style="display:block">Dos listas por día con regla fija y cuota real, calificadas gane o pierda</small></span><span aria-hidden="true">→</span></button>
+    <button class="panel pp-link" data-go="picks"><span><b>Picks públicos</b><small class="muted" style="display:block">Favoritos claros con regla fija y cuota real, calificados ganen o pierdan</small></span><span aria-hidden="true">→</span></button>
     ${g.n && g.n < 100 ? `<div class="panel note-panel"><b>Muestra todavía pequeña (${g.n} partidos).</b> Con menos de 100 partidos el acierto cambia mucho por azar: el del ganador (${pct(g.acierto_1x2, 0)}) podría estar en realidad entre ${pct(wilson(g.acierto_1x2, g.n)[0], 0)} y ${pct(wilson(g.acierto_1x2, g.n)[1], 0)} (intervalo de 95 %). Sirve para revisar, no para sacar conclusiones.</div>` : ""}
     ${hero}
     <div class="kpis">${kpi("m", "Partidos calificados", g.n || 0, `${(g.filas || []).filter(f => f.hg == null).length} por jugarse`)}${kpi("", "Acierto del ganador", pct(g.acierto_1x2, 1), g.n ? `entre ${pct(wilson(g.acierto_1x2, g.n)[0], 0)} y ${pct(wilson(g.acierto_1x2, g.n)[1], 0)} con 95 % de confianza` : "el resultado más probable")}${kpi("k", `Log-loss ${help(TIPS.logloss)}`, dec(g.logloss, 3), `ingenuo ${dec(g.logloss_ingenuo, 3)} · menos es mejor`)}${kpi("", "Marcador exacto", pct(g.marcador_exacto, 1), "el más probable")}</div>
