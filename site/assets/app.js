@@ -2880,7 +2880,7 @@ async function shareImage(L, p, fmt) {
   const x = c.getContext("2d");
   try { await document.fonts.ready; } catch (e) {}
   x.fillStyle = "#0b1019"; x.fillRect(0, 0, W, H);
-  const D1 = "'Archivo Cond', 'Arial Narrow', sans-serif", D2 = "'Source Sans 3', system-ui, sans-serif", D3 = "'Archivo Cond', 'Arial Narrow', sans-serif", DW = "'Archivo Wide', 'Archivo', sans-serif";
+  const D1 = "'Roboto Condensed', 'Arial Narrow', sans-serif", D2 = "'Roboto', system-ui, sans-serif", D3 = "'Roboto Condensed', 'Arial Narrow', sans-serif", DW = "'Archivo Wide', 'Archivo', sans-serif";
   try { await Promise.all([`700 40px ${D1}`, `500 30px ${D2}`, `800 44px ${DW}`].map(f => document.fonts.load(f))); } catch (e) {}
   // marca: la B de la barra 1-X-2
   x.save(); x.translate(62, 62); x.scale(1.25, 1.25);
@@ -2948,7 +2948,7 @@ async function igImage(kind) {
   const P = D.picksPub; if (!P) return;
   const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d"), S = (P.resumen || {}).seguro || {};
-  const FC = "'Archivo Cond', 'Arial Narrow', sans-serif", FS = "'Source Sans 3', system-ui, sans-serif", FH = "'Source Serif 4', Georgia, serif", FW = "'Archivo Wide', 'Archivo', sans-serif";
+  const FC = "'Roboto Condensed', 'Arial Narrow', sans-serif", FS = "'Roboto', system-ui, sans-serif", FH = "'Roboto', system-ui, sans-serif", FW = "'Archivo Wide', 'Archivo', sans-serif";
   try { await document.fonts.ready; await Promise.all([`700 60px ${FC}`, `600 30px ${FS}`, `700 70px ${FH}`, `800 44px ${FW}`].map(f => document.fonts.load(f))); } catch (e) {}
   const T = (t, px, y, o = {}) => { x.font = `${o.w || 600} ${px}px ${o.f || FS}`; x.fillStyle = o.c || IG.ink; x.textAlign = o.a || "left"; x.textBaseline = "alphabetic";
     let s = String(t); if (o.max) while (x.measureText(s).width > o.max && s.length > 3) s = s.slice(0, -2).trimEnd() + "…"; x.fillText(s, o.x != null ? o.x : 80, y); return x.measureText(s).width; };
