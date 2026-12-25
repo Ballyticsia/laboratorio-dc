@@ -2854,7 +2854,7 @@ async function shareImage(L, p, fmt) {
   x.fillStyle = g; x.fillRect(0, 0, W, H);
   const glow = (cx, cy, r, col) => { const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r); rg.addColorStop(0, col); rg.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = rg; x.fillRect(0, 0, W, H); };
   glow(160, 120, 560, "rgba(61,139,255,.35)"); glow(960, 1250, 600, "rgba(177,140,255,.28)");
-  const D1 = "'Archivo Cond', 'Arial Narrow', sans-serif", D2 = "'Archivo', system-ui, sans-serif", D3 = "'Archivo Cond', 'Arial Narrow', sans-serif", DW = "'Archivo Wide', 'Archivo', sans-serif";
+  const D1 = "'Archivo Cond', 'Arial Narrow', sans-serif", D2 = "'Source Sans 3', system-ui, sans-serif", D3 = "'Archivo Cond', 'Arial Narrow', sans-serif", DW = "'Archivo Wide', 'Archivo', sans-serif";
   try { await Promise.all([`700 40px ${D1}`, `500 30px ${D2}`, `800 44px ${DW}`].map(f => document.fonts.load(f))); } catch (e) {}
   // marca: la B de la barra 1-X-2
   x.save(); x.translate(62, 62); x.scale(1.25, 1.25);
