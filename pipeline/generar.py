@@ -193,16 +193,28 @@ def evs(x):
     return v if isinstance(v, list) else None
 
 
+# estadísticas que nunca suman 0 en un partido real: si ESPN trae 0 para los dos equipos, es que no las midió
+# (National League, Primera B de Argentina, Austria…) y se toman como dato faltante, no como cero
+SIN_CERO = {"wonCorners", "totalShots", "foulsCommitted", "totalPasses"}
+# la liga que se está procesando no trae tarjetas en los eventos de ESPN (más de la mitad de los partidos con 0)
+SIN_TARJETAS = [False]
+
+
 def stat(x, side, key):
     s = getattr(x, side + "stats", None)
     if isinstance(s, dict) and key in s:
-        return float(s[key])
+        v = float(s[key])
+        if v == 0 and key in SIN_CERO:
+            o = getattr(x, ("a" if side == "h" else "h") + "stats", None)
+            if isinstance(o, dict) and float(o.get(key) or 0) == 0:
+                return np.nan
+        return v
     return np.nan
 
 
 def cards(x, lado):
     e = evs(x._asdict() if hasattr(x, "_asdict") else x)
-    if e is None:
+    if e is None or SIN_TARJETAS[0]:
         return np.nan
     return float(sum(1 for v in e if v["lado"] == lado and v["t"] in ("Y", "R")))
 
@@ -563,6 +575,7 @@ def side_model(played, today, col):
         return None
     m = fit(d, today, alpha=0.0)
     m.rho = 0.0
+    m.pj = Counter(d.home) + Counter(d.away)   # partidos con dato de cada equipo: sin ellos el modelo solo repite el promedio
     return m
 
 
@@ -606,6 +619,59 @@ def pois_over(line, lam):
     return 1 - cdf
 
 
+def nb_over(line, mu, disp=1.0):
+    """P(X > line) con binomial negativa de media mu y varianza disp · mu (disp ≈ 1 es Poisson). Igual que nbOver en app.js."""
+    if not (disp == disp) or disp <= 1.02:
+        return pois_over(line, mu)
+    from scipy.stats import nbinom
+    n_ = mu / (disp - 1)
+    return float(1 - nbinom.cdf(int(math.floor(line)), n_, 1 / disp))
+
+
+def _limpiar_reales(reg):
+    """Córners o tarjetas en 0 que en realidad son datos que ESPN no midió (ver SIN_CERO y SIN_TARJETAS)."""
+    reg.loc[pd.to_numeric(reg["cR"], errors="coerce") == 0, "cR"] = np.nan   # un partido real nunca termina con 0 córners
+    t = pd.to_numeric(reg["tR"], errors="coerce")
+    cero = (t == 0).groupby(reg["liga"]).agg(["mean", "count"])
+    malas = cero[(cero["count"] >= 10) & (cero["mean"] > 0.5)].index
+    reg.loc[reg["liga"].isin(malas), "tR"] = np.nan
+    return reg
+
+
+def cal_corners():
+    """Recalibración de los córners con los partidos ya jugados del registro.
+
+    El modelo de ataque y defensa de córners exagera las diferencias entre partidos (los córners de un partido
+    dependen poco de quién juega) y los córners varían más que una Poisson. Con el registro se ajusta
+    real ≈ a + b · modelo y la dispersión (varianza / media) de lo que queda. Prueba con partidos posteriores a
+    cada ajuste (oct–dic 2026, 2.066 partidos): log-loss de más/menos 9,5 de 0,744 (Poisson sin ajuste) a 0,689;
+    siempre 50 %: 0,693. Necesita 400 partidos calificados; si no, se usa el modelo tal cual.
+    """
+    try:
+        reg = pd.read_csv(REGISTRO, dtype={"id": str})
+    except (OSError, ValueError):
+        return None
+    if "cR" not in reg or "cE" not in reg:
+        return None
+    reg = _limpiar_reales(reg)
+    e = pd.to_numeric(reg["cE0"], errors="coerce") if "cE0" in reg else pd.Series(np.nan, index=reg.index)
+    e = e.where(e.notna(), pd.to_numeric(reg["cE"], errors="coerce"))   # filas antiguas: cE era el modelo sin ajuste
+    y = pd.to_numeric(reg["cR"], errors="coerce")
+    ok = e.notna() & y.notna() & (e > 3)
+    if ok.sum() < 400:
+        return None
+    e, y = e[ok].values, y[ok].values
+    b, a = np.polyfit(e, y, 1)
+    b = float(min(max(b, 0.15), 1.2))
+    a = float(np.mean(y) - b * np.mean(e))
+    mu = a + b * e
+    disp = float(min(max(np.var(y - mu) / np.mean(mu), 1.0), 3.0))
+    return dict(a=round(a, 3), b=round(b, 3), disp=round(disp, 3), n=int(ok.sum()))
+
+
+CAL_C = None
+
+
 def binario(p, y):
     """Acierto, log-loss y log-loss ingenuo (siempre la frecuencia observada) de una probabilidad sí/no."""
     p, y = np.clip(np.asarray(p, float), 1e-6, 1 - 1e-6), np.asarray(y, bool)
@@ -643,9 +709,12 @@ def ledger_update(pred_rows, jugados, now_iso, votos=None):
             # CLV: cuota de ESPN (sin margen) la primera vez que aparece (e*) con el modelo propio de ese momento (o*), y la última antes del inicio (k*)
             "eH", "eD", "eA", "oH", "oD", "oA", "et", "kH", "kD", "kA", "kt",
             # tarjetas esperadas ajustadas por el árbitro designado (se mide antes de usarlo en el modelo)
-            "tA"]
+            "tA",
+            # córners: cE es lo que se publicó (recalibrado), cE0 el modelo sin ajuste y cD la dispersión usada
+            "cE0", "cD"]
     reg = pd.read_csv(REGISTRO, dtype={"id": str}) if os.path.exists(REGISTRO) else pd.DataFrame(columns=cols)
     reg = reg.reindex(columns=cols).set_index("id", drop=False)
+    reg = _limpiar_reales(reg)
     for c_ in ("et", "kt", "predicho", "top", "ftop"):   # columnas de texto (fechas y marcadores)
         reg[c_] = reg[c_].astype("object")
     for a, b in (("fH", "pH"), ("fD", "pD"), ("fA", "pA"), ("fO25", "pO25"), ("fBTTS", "pBTTS"), ("ftop", "top")):
@@ -671,6 +740,7 @@ def ledger_update(pred_rows, jugados, now_iso, votos=None):
             reg.loc[p["id"], ["kH", "kD", "kA", "kt"]] = [*qd.round(4), now_iso]
         reg.loc[p["id"], ["cE", "tE"]] = [r(p["ch"] + p["ca"], 2) if p.get("ch") is not None and p.get("ca") is not None else np.nan,
                                           r(p["th"] + p["ta"], 2) if p.get("th") is not None and p.get("ta") is not None else np.nan]
+        reg.loc[p["id"], ["cE0", "cD"]] = [p.get("cE0", np.nan), p.get("cd", np.nan)]
         ta = (p.get("arbitro") or {}).get("tarjetas_aj")
         reg.loc[p["id"], "tA"] = r(ta, 2) if isinstance(ta, (int, float)) else np.nan
         pj = REGJ.setdefault(str(p["id"]), {})
@@ -816,7 +886,8 @@ def ledger_summary(reg, base):
             gc = g.dropna(subset=[e_, r_])
             if len(gc):
                 lam = gc[e_].astype(float).values
-                mk[key] = dict(binario([pois_over(line, l) for l in lam], gc[r_].astype(float).values > line), linea=line,
+                dsp = gc["cD"].astype(float).values if key == "corners" else np.ones(len(gc))
+                mk[key] = dict(binario([nb_over(line, l, d_) for l, d_ in zip(lam, dsp)], gc[r_].astype(float).values > line), linea=line,
                                esperado=r(lam.mean(), 2), promedio_real=r(gc[r_].astype(float).mean(), 2))
         # ¿el árbitro mejora la predicción de tarjetas? mismos partidos, con y sin el ajuste
         ga = g.dropna(subset=["tE", "tA", "tR"])
@@ -839,7 +910,8 @@ def ledger_summary(reg, base):
         picks["Ambos marcan"] = (gb.fBTTS.astype(float).values > .5) == ((gb.hg > 0) & (gb.ag > 0)).values
         for nom, e_, r_, line in (("Córners", "cE", "cR", 9.5), ("Tarjetas", "tE", "tR", 4.5)):
             gc = g.dropna(subset=[e_, r_])
-            picks[nom] = np.array([pois_over(line, l) > .5 for l in gc[e_].astype(float)]) == (gc[r_].astype(float).values > line)
+            dsp = gc["cD"].astype(float).values if e_ == "cE" else np.ones(len(gc))
+            picks[nom] = np.array([nb_over(line, l, d_) > .5 for l, d_ in zip(gc[e_].astype(float), dsp)]) == (gc[r_].astype(float).values > line)
         picks = {k: v for k, v in picks.items() if len(v) >= 10}   # un mercado entra al resumen desde 10 partidos calificados
         tot = sum(len(v) for v in picks.values())
         if tot:
@@ -931,6 +1003,9 @@ def main():
         hist = {}
     stamp = now.strftime("%Y-%m-%dT%H:%MZ")
     bajas = lesiones.cargar()
+    global CAL_C
+    CAL_C = cal_corners()
+    print(f"  Córners: {'recalibrados con ' + str(CAL_C['n']) + ' partidos (real ≈ ' + str(CAL_C['a']) + ' + ' + str(CAL_C['b']) + ' × modelo; dispersión ' + str(CAL_C['disp']) + ')' if CAL_C else 'sin recalibrar (faltan partidos en el registro)'}")
     sus = lesiones.suscripcion()
     if sus and sus.get("vence"):
         quedan = (date.fromisoformat(sus["vence"]) - today).days
@@ -967,6 +1042,11 @@ def main():
         extra = [(datos_af.load if s in datos_af.FUENTE else datos.load)(s, start, today, today) for s in L.get("s2", [])]
         both = pd.concat([d1] + [e for e in extra if not e.empty], ignore_index=True)
         played = both[(both.estado == "jugado") & both.hg.notna() & (both.date <= hoy)].drop_duplicates(["date", "home", "away"])
+        SIN_TARJETAS[0] = False
+        tj = np.array([cards(x, "h") + cards(x, "a") for x in played.itertuples() if eventos_completos(x)])
+        SIN_TARJETAS[0] = bool(len(tj) >= 20 and np.mean(tj == 0) > 0.5)
+        if SIN_TARJETAS[0]:
+            print(f"  ESPN no trae tarjetas en esta liga ({np.mean(tj == 0):.0%} de los partidos con 0): sin modelo ni estadísticas de tarjetas")
         n_xg = 0
         slugs = [L["s1"]] + L.get("s2", [])
         if usar_xg and any(s in xg.LIGAS for s in slugs):
@@ -1052,9 +1132,14 @@ def main():
                              pO25=r(fm["O25"]), pBTTS=r(fm["BTTS"]), top=fm["top"], calib=1)
                     n_calib += 1
             if x.date <= limite:
-                if mc:
-                    p["ch"], p["ca"] = (r(v, 3) for v in mc.rates(x.home, x.away))
-                if mt:
+                if mc and min(mc.pj[x.home], mc.pj[x.away]) >= 5:
+                    c0 = [float(v) for v in mc.rates(x.home, x.away)]
+                    p["cE0"] = r(sum(c0), 2)
+                    if CAL_C:
+                        c0 = [CAL_C["a"] / 2 + CAL_C["b"] * v for v in c0]
+                        p["cd"] = CAL_C["disp"]
+                    p["ch"], p["ca"] = (r(v, 3) for v in c0)
+                if mt and min(mt.pj[x.home], mt.pj[x.away]) >= 5:
                     p["th"], p["ta"] = (r(v, 3) for v in mt.rates(x.home, x.away))
                 lh_, la_ = lam or (lh, la)
                 pr_ = props_partido(pliga, det_de.get(x.home), det_de.get(x.away), (lh_, la_, float(jug.hg.mean()), float(jug.ag.mean())) if len(jug) else None)
@@ -1099,7 +1184,7 @@ def main():
             if ch == ch and ca == ca:
                 rr["c"] = [int(ch), int(ca)]
             ex = dict(c=int(ch + ca) if ch == ch and ca == ca else None, t=None, g=None, y=None)
-            if eventos_completos(x):
+            if eventos_completos(x) and not SIN_TARJETAS[0]:
                 rr["t"] = [int(cards(x, "h")), int(cards(x, "a"))]
                 ex["t"] = rr["t"][0] + rr["t"][1]
                 if all(v.get("jid") for v in e if v["t"] in ("G", "Y")):   # sin el id del jugador no se puede calificar
@@ -1164,7 +1249,7 @@ def main():
         indice.append(dict(id=L["id"], slug=L["s1"], nombre=L["nombre"], pais=L["pais"], region=L["region"], logo=meta.get("logo"),
                            datos_hasta=out["datos_hasta"], proximos=len(partidos)))
         print(f"  {len(jug)} jugados · {len(partidos)} por jugar · datos hasta {out['datos_hasta']} · "
-              f"córners {'sí' if mc else 'no'} · tarjetas {'sí' if mt else 'no'} · {len(goleadores)} goleadores · "
+              f"córners en {sum(1 for p_ in partidos if p_.get('ch') is not None)} · tarjetas en {sum(1 for p_ in partidos if p_.get('th') is not None)} · {len(goleadores)} goleadores · "
               f"{n_calib} ajustados a la cuota" + (f" · {n_xg} con xG" if n_xg else ""), flush=True)
 
     if not indice:
