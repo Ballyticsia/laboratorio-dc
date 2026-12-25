@@ -28,9 +28,17 @@ const hhmm = iso => new Date(iso).toLocaleTimeString("es-CL", { hour: "2-digit",
 const fecha = iso => new Date(iso).toLocaleDateString("es-CL", { day: "2-digit", month: "2-digit" });
 const cuando = iso => `${dayLabel(dayKey(iso))} · ${hhmm(iso)}`;
 function weekStart(iso) { const d = new Date(iso); const w = (d.getDay() + 6) % 7; d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - w); return isoDay(d); }
-function hashColor(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `hsl(${h % 360} 45% 38%)`; }
+// fondo de las insignias sin logo: 31 % de luz para que el texto blanco tenga contraste AA
+function hashColor(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `hsl(${h % 360} 45% 31%)`; }
 /* texto blanco u oscuro, el que tenga más contraste sobre ese color (fórmula WCAG) */
 function inkOn(hex) { const n = parseInt(hex, 16), ch = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; const L = 0.2126 * ch((n >> 16) & 255) + 0.7152 * ch((n >> 8) & 255) + 0.0722 * ch(n & 255); return 1.05 / (L + 0.05) >= (L + 0.05) / 0.053 ? "#fff" : "#07090f"; }
+// color del club, apenas más oscuro si hace falta para que la sigla blanca llegue a contraste 4,5:1 (rojos y verdes vivos)
+function oscurecerAA(hex) {
+  const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  let r = parseInt(hex.slice(0, 2), 16), g = parseInt(hex.slice(2, 4), 16), b = parseInt(hex.slice(4, 6), 16);
+  for (let i = 0; i < 8 && 1.05 / (0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b) + 0.05) < 4.5; i++) { r *= .93; g *= .93; b *= .93; }
+  return [r, g, b].map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
+}
 function lum(hex) { const n = parseInt(hex, 16); return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; }
 const pts5 = f => (f || []).reduce((s, c) => s + ({ G: 3, E: 1, P: 0 }[c] || 0), 0);
 
@@ -64,7 +72,7 @@ window.imgErr = img => { const o = img && img.dataset && img.dataset.o; if (o) {
 const BADGE_PX = { xs: 32, sm: 24, lg: 56, xl: 72 };
 function badge(L, t, size = "") {
   const i = info(L, t), c = i.color && /^[0-9a-f]{6}$/i.test(i.color) ? i.color : null;
-  const bg = c ? "#" + c : hashColor(t), fg = c ? inkOn(c) : "#fff";
+  const fg = c ? inkOn(c) : "#fff", bg = c ? "#" + (fg === "#fff" ? oscurecerAA(c) : c) : hashColor(t);
   const ab = (i.abr || t.replace(/[^A-Za-zÀ-ÿ ]/g, "").split(" ").map(w => w[0]).join("").slice(0, 3)).toUpperCase();
   const logo = typeof i.logo === "string" && /^https:\/\//.test(i.logo) ? i.logo : null;
   const img = logo ? `<img class="crest"${isrc(logo, BADGE_PX[size] || 32)} alt="" loading="${LOK.has(logo) ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" onload="${LOK_JS}" onerror="if(!imgErr(this)){this.parentNode.classList.remove('logo');this.remove()}">` : "";
@@ -1342,7 +1350,7 @@ function lCorners(L) {
   return `<div class="panel flush scroll"><div class="ph"><h3>Próximos partidos</h3></div><table class="t"><thead><tr><th>Fecha</th><th>Partido</th><th class="n">Córners esp.</th><th class="n">+9,5 córners</th><th class="n">Tarjetas esp.</th><th class="n">+4,5 tarjetas</th></tr></thead><tbody>${rows || `<tr><td colspan="6" class="empty">Sin datos de córners o tarjetas para esta liga.</td></tr>`}</tbody></table></div>
     <div class="panel flush scroll"><div class="ph"><h3>Promedios por equipo</h3></div><table class="t"><thead><tr><th>Equipo</th><th class="n">Córners a favor</th><th class="n">Córners en contra</th><th class="n">Tarjetas</th><th class="n">Faltas</th></tr></thead><tbody>` +
     st.map(s => `<tr class="click" data-go="equipo" data-liga="${L.id}" data-team="${esc(s.equipo)}"><td class="team">${badge(L, s.equipo)}${esc(corto(L, s.equipo))}</td><td class="n">${dec(s.corners, 1)}</td><td class="n">${dec(s.corners_rival, 1)}</td><td class="n">${dec(s.tarjetas, 1)}</td><td class="n">${dec(s.faltas, 1)}</td></tr>`).join("") +
-    `</tbody></table></div><p class="note">Córners y tarjetas usan el mismo modelo de ataque y defensa que los goles. No consideran al árbitro, que influye mucho en las tarjetas.</p>`;
+    `</tbody></table></div><p class="note">Córners y tarjetas usan el mismo modelo de ataque y defensa que los goles; los córners se recalibran con el registro y su probabilidad usa una binomial negativa. No consideran al árbitro, que influye mucho en las tarjetas.</p>`;
 }
 function lProy(L) {
   const t = [...L.tabla].sort((a, b) => (b.pts_esp ?? 0) - (a.pts_esp ?? 0));
@@ -1708,9 +1716,9 @@ function vPicks() {
     ${pocos ? `<div class="panel note-panel"><b>${T.n ? `Muestra chica (${T.n} picks calificados).` : `Empezó el ${esc(fecha((P.reglas || {}).desde + "T12:00"))}.`}</b> Con menos de 100 picks una buena o mala racha es casi pura suerte: con cuotas cercanas a 1,30, perder 2 de 6 ya deja el día en negativo. Mira la curva cuando pasen algunas semanas.</div>` : ""}
     <div class="grid2 pp-kpis">${Object.keys(PP_EST).map(k => ppKpis(k, Rs[k])).join("")}</div>
     ${ppPausa(P)}
-    <div class="panel pp-ig"><div><h3>Imágenes para Instagram</h3><p class="note">Listas para publicar (1080 × 1350). En el teléfono se abre el menú de compartir; en el computador se descargan.</p></div>
+    <div class="panel pp-ig"><div><h2 class="h3s">Imágenes para Instagram</h2><p class="note">Listas para publicar (1080 × 1350). En el teléfono se abre el menú de compartir; en el computador se descargan.</p></div>
       <div class="row">${[["hoy", "Picks del día", igDias(P, "hoy")], ["ayer", "Últimos resultados", igDias(P, "ayer")], ["record", "Récord", S.n]].map(([k, l, ok]) => `<button class="chip-btn" data-igimg="${k}"${ok ? "" : " disabled title=\"Todavía no hay datos\""}>${l}</button>`).join("")}</div></div>
-    ${T.n ? `<div class="panel stack"><h3>Ganancia acumulada</h3><p class="note">1 unidad por pick. Si la línea sube, la regla ganó plata con las cuotas que había.</p>${ppCurva(Rs)}${Object.keys(PP_EST).some(k => (Rs[k] || {}).clv != null) ? `<p class="note">Cuota al fijar contra la de cierre: ${Object.keys(PP_EST).filter(k => (Rs[k] || {}).clv != null).map(k => `${PP_EST[k].n} <b class="num">${Math.abs(Rs[k].clv) < 0.0005 ? pct(0, 1) : `${Rs[k].clv > 0 ? "+" : ""}${pct(Rs[k].clv, 1)}`}</b>`).join(" · ")} ${help("Si la cuota de cierre (la última antes del partido) quedó más baja que la que se tomó al fijar la lista, el mercado se movió a favor del pick. Ganarle a la cuota de cierre de forma sostenida es la mejor señal de que hay valor real, más que el resultado de unos pocos partidos.")}</p>` : ""}</div>` : ""}
+    ${T.n ? `<div class="panel stack"><h2 class="h3s">Ganancia acumulada</h2><p class="note">1 unidad por pick. Si la línea sube, la regla ganó plata con las cuotas que había.</p>${ppCurva(Rs)}${Object.keys(PP_EST).some(k => (Rs[k] || {}).clv != null) ? `<p class="note">Cuota al fijar contra la de cierre: ${Object.keys(PP_EST).filter(k => (Rs[k] || {}).clv != null).map(k => `${PP_EST[k].n} <b class="num">${Math.abs(Rs[k].clv) < 0.0005 ? pct(0, 1) : `${Rs[k].clv > 0 ? "+" : ""}${pct(Rs[k].clv, 1)}`}</b>`).join(" · ")} ${help("Si la cuota de cierre (la última antes del partido) quedó más baja que la que se tomó al fijar la lista, el mercado se movió a favor del pick. Ganarle a la cuota de cierre de forma sostenida es la mejor señal de que hay valor real, más que el resultado de unos pocos partidos.")}</p>` : ""}</div>` : ""}
     <h2>Próximas listas</h2>
     ${prox.length ? prox.map(lista).join("") : ""}
     ${P.proxima && !prox.some(d => d.dia === P.proxima.dia) ? `<div class="panel note-panel">La lista de ${esc(dayLabel(P.proxima.dia).toLowerCase())} se fija ${esc(dayLabel(dayKey(P.proxima.hora)).toLowerCase())} a las ${esc(hhmm(P.proxima.hora))} (hora local).</div>` : ""}
@@ -1903,7 +1911,10 @@ function vMetodo() {
     <div class="panel stack" style="font-size:15px">
       <p><b>Goles.</b> Cada equipo tiene una fuerza de ataque y una de defensa. Con eso se calcula cuántos goles se espera que marque cada uno, y la probabilidad de cada marcador sale de una distribución de Poisson con la corrección de Dixon y Coles (1997) para los resultados bajos.</p>
       <p><b>Datos.</b> Resultados de las últimas tres temporadas, incluida la segunda división cuando existe, para medir bien a los recién ascendidos. Los partidos recientes pesan más (vida media de unos 231 días) y se mezcla un 30 % de tiros al arco con los goles, porque los tiros tienen menos ruido. Se reajusta cada 2 horas.</p>
-      <p><b>Córners y tarjetas.</b> El mismo modelo de ataque y defensa, ajustado sobre córners ganados y tarjetas recibidas. No conoce al árbitro.</p>
+      <p><b>Córners y tarjetas.</b> El mismo modelo de ataque y defensa, ajustado sobre córners ganados y tarjetas recibidas. No conoce al árbitro.
+        Los córners se recalibran cada día con los partidos ya jugados del registro: el modelo exageraba las diferencias entre partidos, así que la cifra
+        se acerca al promedio y la probabilidad usa una binomial negativa (los córners varían más que una Poisson). Aun así aciertan poco: los córners de un
+        partido dependen menos de quién juega que los goles. Cuando ESPN no registra córners o tarjetas de una liga, esa liga queda sin esos mercados en vez de mostrar ceros.</p>
       <p><b>Goleadores.</b> La probabilidad de que un jugador marque sale de su parte de los goles de su equipo en la temporada y de los goles esperados de su equipo en ese partido.</p>
       <p><b>Proyecciones.</b> El resto de la temporada se simula 10.000 veces para estimar puntos finales y opciones de título, copas o descenso.</p>
       <p><b>Probabilidad Ballytics.</b> Cuando hay cuotas (Pinnacle o el promedio de varias casas vía The Odds API; si no, DraftKings vía ESPN), se buscan los goles esperados que reproducen esa cuota sin margen (1X2 y más/menos) y con ellos se arma la tabla de marcadores. De ahí salen el marcador exacto, ambos marcan, los goleadores y la combinada. Cuando no hay cuota, se usa el modelo propio con las bajas informadas.</p>
