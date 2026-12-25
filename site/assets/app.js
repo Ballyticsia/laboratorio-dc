@@ -1588,12 +1588,14 @@ function vEquipo() {
   const zs = s.zonas ? Object.entries(s.zonas).map(([cls, v]) => { const z = (L.zonas || []).find(z => z.cls === cls); return z ? kpi(cls === "desc" ? "" : "", cls === "desc" ? "Descenso" : z.nombre.replace("(fase de grupos)", "(grupos)"), pct(v, 1), "") : ""; }).join("") : "";
   const sub = [s.pos ? `<b>${s.pos}º</b> en la tabla` : "", s.pts != null && s.pj ? `${s.pts} pts en ${s.pj} partido${s.pj === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ");
   return `<section class="view" aria-labelledby="h-e">
+    <div class="inf-h" aria-hidden="true"><svg class="bmark" viewBox="0 0 64 64"><path class="b1" d="M17 10.5H31a10 10 0 0 1 0 20H17a3 3 0 0 1-3-3v-14a3 3 0 0 1 3-3z"/><path class="bx" d="M17 33.5h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-8a3 3 0 0 1-3-3v-14a3 3 0 0 1 3-3z"/><path class="b2" d="M32 33.5h8a10 10 0 0 1 0 20h-8a2 2 0 0 1-2-2v-16a2 2 0 0 1 2-2z"/></svg>
+      <b>Ballytics</b><span>Informe de equipo · ${esc(L.nombre)} · ${esc(new Date().toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric" }))}</span></div>
     <button class="back" data-go="liga" data-liga="${L.id}" data-tab="resumen">← ${esc(L.nombre)}</button>
     <div class="lhead panel eqh">${badge(L, t, "xl")}
       <div class="eqh-main"><h1 id="h-e">${esc(corto(L, t))}</h1>
         <div class="eqh-sub">${leagueMark(L, "sm")}<span>${esc(L.nombre)}</span>${sub ? `<span class="eqh-dot">·</span><span>${sub}</span>` : ""}</div>
         ${s.forma ? `<div class="eqh-form"><span class="faint">Últimos 5</span>${formHtml(s.forma)}</div>` : ""}</div>
-      <div class="eqh-act">${starBtn("t", L.id + "|" + t, "Seguir este equipo")}<button class="btn ghost sm cmp-btn" data-go="comparar" data-liga="${L.id}" data-team="${esc(t)}">Comparar</button><button class="btn ghost sm" data-ics="team" data-liga="${L.id}" data-team="${esc(t)}">Partidos al calendario</button></div></div>
+      <div class="eqh-act">${starBtn("t", L.id + "|" + t, "Seguir este equipo")}<button class="btn ghost sm cmp-btn" data-go="comparar" data-liga="${L.id}" data-team="${esc(t)}">Comparar</button><button class="btn ghost sm" data-ics="team" data-liga="${L.id}" data-team="${esc(t)}">Partidos al calendario</button><button class="btn ghost sm" data-informe title="Versión para imprimir o guardar como PDF">Informe PDF</button></div></div>
     <div class="kpis">${s.ataque ? kpi("m", "Ataque", dec(s.ataque), "1,00 = promedio de la liga") + kpi("", "Defensa", dec(s.defensa), "goles que concede · menos es mejor") : ""}${s.pts_esp != null ? kpi("", "Puntos al final", dec(s.pts_esp, 1), "proyección del modelo") + kpi("k", "Campeón", pct(s.p_campeon, 1), "probabilidad") : ""}${zs}</div>
     ${eqStats(L, t, st)}
     <div class="grid2">
@@ -1609,8 +1611,13 @@ function vEquipo() {
         <div class="panel flush"><div class="ph"><h3>Últimos resultados</h3></div><div class="rlist">${res.map(x => resultRow(L, x) + (x.goles && x.goles.length ? `<div class="gl">${x.goles.map(g => `<span>${g.min ? g.min + "' " : ""}${esc(g.jug || "")}${g.pen ? " (p)" : ""}${g.og ? " (ag)" : ""}</span>`).join("")}</div>` : "")).join("") || `<div class="empty">Sin partidos jugados.</div>`}</div></div>
         ${rs.length ? `<div class="panel stack"><h3>Rachas activas</h3>${rachasList(L, rs)}</div>` : ""}
       </div>
-    </div></section>`;
+    </div>
+    <div class="inf-pie" aria-hidden="true"><b>Cómo leer este informe.</b> Ataque y defensa: fuerza estimada por un modelo Dixon-Coles con todos los partidos de la temporada
+      (1,00 = promedio de la liga; en defensa, menos es mejor). Las probabilidades de los próximos partidos combinan ese modelo con la cuota de mercado sin margen.
+      Estadísticas por partido según ESPN. Cada predicción queda en un registro público: ${esc(new URL(BASE_URL).host + BASE)}registro/</div></section>`;
 }
+// informe de equipo: la misma página con estilo de documento (ver @media print en app.css)
+document.addEventListener("click", e => { if (e.target.closest("[data-informe]")) window.print(); });
 
 /* ---------------- REGISTRO y MÉTODO ---------------- */
 function calChart(pts) {
