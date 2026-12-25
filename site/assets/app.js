@@ -1336,7 +1336,7 @@ function lCorners(L) {
   const rows = up.map(p => {
     const c = p.ch != null ? p.ch + p.ca : null, t = p.th != null ? p.th + p.ta : null;
     return `<tr class="click" data-go="partido" data-liga="${L.id}" data-id="${esc(p.id)}"><td class="num muted">${fecha(p.kickoff)}</td><td>${esc(corto(L, p.home))} – ${esc(corto(L, p.away))}</td>
-      <td class="n">${dec(c, 1)}</td><td class="n">${c != null ? pct(poisOver(9.5, c)) : "—"}</td><td class="n">${dec(t, 1)}</td><td class="n">${t != null ? pct(poisOver(4.5, t)) : "—"}</td></tr>`;
+      <td class="n">${dec(c, 1)}</td><td class="n">${c != null ? pct(nbOver(9.5, c, p.cd)) : "—"}</td><td class="n">${dec(t, 1)}</td><td class="n">${t != null ? pct(poisOver(4.5, t)) : "—"}</td></tr>`;
   }).join("");
   return `<div class="panel flush scroll"><div class="ph"><h3>Próximos partidos</h3></div><table class="t"><thead><tr><th>Fecha</th><th>Partido</th><th class="n">Córners esp.</th><th class="n">+9,5 córners</th><th class="n">Tarjetas esp.</th><th class="n">+4,5 tarjetas</th></tr></thead><tbody>${rows || `<tr><td colspan="6" class="empty">Sin datos de córners o tarjetas para esta liga.</td></tr>`}</tbody></table></div>
     <div class="panel flush scroll"><div class="ph"><h3>Promedios por equipo</h3></div><table class="t"><thead><tr><th>Equipo</th><th class="n">Córners a favor</th><th class="n">Córners en contra</th><th class="n">Tarjetas</th><th class="n">Faltas</th></tr></thead><tbody>` +
@@ -1396,7 +1396,7 @@ function vPartido() {
     ["Goles", [["O15", "Más de 1,5", k.O15], ["U15", "Menos de 1,5", 1 - k.O15], ["O25", "Más de 2,5", k.O25], ["U25", "Menos de 2,5", 1 - k.O25], ["O35", "Más de 3,5", k.O35], ["U35", "Menos de 3,5", 1 - k.O35]]],
     ["Ambos marcan", [["BY", "Sí", k.B], ["BN", "No", 1 - k.B]]],
   ];
-  if (ct != null) groups.push(["Córners (total)", [8.5, 9.5, 10.5].flatMap(l => [[`CO${l}`, `Más de ${String(l).replace(".", ",")}`, poisOver(l, ct)], [`CU${l}`, `Menos de ${String(l).replace(".", ",")}`, 1 - poisOver(l, ct)]])]);
+  if (ct != null) groups.push(["Córners (total)", [8.5, 9.5, 10.5].flatMap(l => [[`CO${l}`, `Más de ${String(l).replace(".", ",")}`, nbOver(l, ct, p.cd)], [`CU${l}`, `Menos de ${String(l).replace(".", ",")}`, 1 - nbOver(l, ct, p.cd)]])]);
   if (tt != null) groups.push(["Tarjetas (total)", [3.5, 4.5].flatMap(l => [[`TO${l}`, `Más de ${String(l).replace(".", ",")}`, poisOver(l, tt)], [`TU${l}`, `Menos de ${String(l).replace(".", ",")}`, 1 - poisOver(l, tt)]])]);
   (p.tarjetas_jug || []).filter(c => c.p).forEach((c, i) => { if (i === 0) groups.push(["Recibe amarilla", []]); groups[groups.length - 1][1].push([`Y${c.jid}`, `${c.jugador} (${c.lado === "h" ? H : A})`, c.p]); });
   (p.goleadores || []).filter(g => g.p).forEach((g, i) => { if (i === 0) groups.push(["Marca en cualquier momento", []]); groups[groups.length - 1][1].push([`G${g.jid}`, `${g.jugador} (${g.lado === "h" ? H : A})`, g.p]); });
@@ -1729,7 +1729,7 @@ function regPicks(f) {
   if (bt != null) out.push({ m: "Ambos marcan", pick: bt > .5 ? "Sí" : "No", p: Math.max(bt, 1 - bt), ok: done ? (bt > .5) === (f.hg > 0 && f.ag > 0) : null });
   const top = f.ftop || f.top;
   if (top) out.push({ m: "Marcador", pick: top.replace("-", "–"), p: null, ok: done ? top === `${f.hg}-${f.ag}` : null, largo: 1 });
-  if (f.cE != null) { const q = poisOverJ(9.5, f.cE); out.push({ m: "Córners", pick: `${q > .5 ? "Más" : "Menos"} de 9,5`, p: Math.max(q, 1 - q), sub: `${dec(f.cE, 1)} esperados${f.cR != null ? ` · hubo ${f.cR}` : ""}`, ok: f.cR != null ? (q > .5) === (f.cR > 9.5) : null }); }
+  if (f.cE != null) { const q = nbOver(9.5, f.cE, f.cD); out.push({ m: "Córners", pick: `${q > .5 ? "Más" : "Menos"} de 9,5`, p: Math.max(q, 1 - q), sub: `${dec(f.cE, 1)} esperados${f.cR != null ? ` · hubo ${f.cR}` : ""}`, ok: f.cR != null ? (q > .5) === (f.cR > 9.5) : null }); }
   if (f.tE != null) { const q = poisOverJ(4.5, f.tE); out.push({ m: "Tarjetas", pick: `${q > .5 ? "Más" : "Menos"} de 4,5`, p: Math.max(q, 1 - q), sub: `${dec(f.tE, 1)} esperadas${f.tR != null ? ` · hubo ${f.tR}` : ""}`, ok: f.tR != null ? (q > .5) === (f.tR > 4.5) : null }); }
   if (f.gol) out.push({ m: "Goleador", pick: f.gol[0].split(" ").slice(-1)[0] || f.gol[0], full: f.gol[0], p: f.gol[1], ok: f.gol[2], largo: 1 });
   if (f.ama) out.push({ m: "Amarilla", pick: f.ama[0].split(" ").slice(-1)[0] || f.ama[0], full: f.ama[0], p: f.ama[1], ok: f.ama[2], largo: 1 });
@@ -2625,7 +2625,7 @@ function nbOver(line, mu, disp = 1) {
 }
 const SPROP = [["ti", "Remates totales"], ["ar", "Remates al arco"], ["co", "Córners"], ["fa", "Faltas"], ["tj", "Tarjetas"], ["en", "Entradas (tackles)"]];
 function spMedias(L, p, k) {   // [local, visita, dispersión] de una estadística del partido
-  if (k === "co") return p.ch != null && p.ca != null ? [p.ch, p.ca, 1] : null;
+  if (k === "co") return p.ch != null && p.ca != null ? [p.ch, p.ca, p.cd || 1] : null;
   if (k === "tj") return p.th != null && p.ta != null ? [p.th, p.ta, 1] : null;   // modelo de tarjetas (amarillas y rojas)
   const v = p.props && p.props[k]; if (!v) return null;
   return [v[0], v[1], ((L.props_liga || {})[k] || {}).disp || 1];
@@ -2678,7 +2678,7 @@ function scorePred(key) {
 function otherProb(L, p, key) {
   const ct = p.ch != null ? p.ch + p.ca : null, tt = p.th != null ? p.th + p.ta : null;
   let m;
-  if ((m = key.match(/^C([OU])([\d.]+)$/)) && ct != null) return m[1] === "O" ? poisOver(+m[2], ct) : 1 - poisOver(+m[2], ct);
+  if ((m = key.match(/^C([OU])([\d.]+)$/)) && ct != null) return m[1] === "O" ? nbOver(+m[2], ct, p.cd) : 1 - nbOver(+m[2], ct, p.cd);
   if ((m = key.match(/^T([OU])([\d.]+)$/)) && tt != null) return m[1] === "O" ? poisOver(+m[2], tt) : 1 - poisOver(+m[2], tt);
   if ((m = key.match(/^S([a-z]{2})([hat])([OU])([\d.]+)$/))) return spProb(L, p, m[1], m[2], m[3], +m[4]);
   if (key[0] === "G") { const g = (p.goleadores || []).find(x => "G" + x.jid === key); return g ? g.p : null; }
