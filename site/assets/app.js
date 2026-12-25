@@ -1693,6 +1693,8 @@ function vPicks() {
     ${pocos ? `<div class="panel note-panel"><b>${T.n ? `Muestra chica (${T.n} picks calificados).` : `Empezó el ${esc(fecha((P.reglas || {}).desde + "T12:00"))}.`}</b> Con menos de 100 picks una buena o mala racha es casi pura suerte: con cuotas cercanas a 1,30, perder 2 de 6 ya deja el día en negativo. Mira la curva cuando pasen algunas semanas.</div>` : ""}
     <div class="grid2 pp-kpis">${Object.keys(PP_EST).map(k => ppKpis(k, Rs[k])).join("")}</div>
     ${ppPausa(P)}
+    <div class="panel pp-ig"><div><h3>Imágenes para Instagram</h3><p class="note">Listas para publicar (1080 × 1350). En el teléfono se abre el menú de compartir; en el computador se descargan.</p></div>
+      <div class="row">${[["hoy", "Picks del día", igDias(P, "hoy")], ["ayer", "Últimos resultados", igDias(P, "ayer")], ["record", "Récord", S.n]].map(([k, l, ok]) => `<button class="chip-btn" data-igimg="${k}"${ok ? "" : " disabled title=\"Todavía no hay datos\""}>${l}</button>`).join("")}</div></div>
     ${T.n ? `<div class="panel stack"><h3>Ganancia acumulada</h3><p class="note">1 unidad por pick. Si la línea sube, la regla ganó plata con las cuotas que había.</p>${ppCurva(Rs)}${Object.keys(PP_EST).some(k => (Rs[k] || {}).clv != null) ? `<p class="note">Cuota al fijar contra la de cierre: ${Object.keys(PP_EST).filter(k => (Rs[k] || {}).clv != null).map(k => `${PP_EST[k].n} <b class="num">${Math.abs(Rs[k].clv) < 0.0005 ? pct(0, 1) : `${Rs[k].clv > 0 ? "+" : ""}${pct(Rs[k].clv, 1)}`}</b>`).join(" · ")} ${help("Si la cuota de cierre (la última antes del partido) quedó más baja que la que se tomó al fijar la lista, el mercado se movió a favor del pick. Ganarle a la cuota de cierre de forma sostenida es la mejor señal de que hay valor real, más que el resultado de unos pocos partidos.")}</p>` : ""}</div>` : ""}
     <h2>Próximas listas</h2>
     ${prox.length ? prox.map(lista).join("") : ""}
@@ -2851,10 +2853,7 @@ async function shareImage(L, p, fmt) {
   const story = fmt === "story", W = 1080, H = story ? 1920 : 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d");
   try { await document.fonts.ready; } catch (e) {}
-  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#0f1a36"); g.addColorStop(.55, "#0a0f1e"); g.addColorStop(1, "#160f2e");
-  x.fillStyle = g; x.fillRect(0, 0, W, H);
-  const glow = (cx, cy, r, col) => { const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r); rg.addColorStop(0, col); rg.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = rg; x.fillRect(0, 0, W, H); };
-  glow(160, 120, 560, "rgba(61,139,255,.35)"); glow(960, 1250, 600, "rgba(255,138,76,.28)");
+  x.fillStyle = "#0b1019"; x.fillRect(0, 0, W, H);
   const D1 = "'Archivo Cond', 'Arial Narrow', sans-serif", D2 = "'Source Sans 3', system-ui, sans-serif", D3 = "'Archivo Cond', 'Arial Narrow', sans-serif", DW = "'Archivo Wide', 'Archivo', sans-serif";
   try { await Promise.all([`700 40px ${D1}`, `500 30px ${D2}`, `800 44px ${DW}`].map(f => document.fonts.load(f))); } catch (e) {}
   // marca: la B de la barra 1-X-2
@@ -2896,15 +2895,107 @@ async function shareImage(L, p, fmt) {
   x.fillStyle = "#5d677a"; x.font = `500 24px ${D2}`; x.textAlign = "center";
   x.fillText("Probabilidades de un modelo estadístico. No son consejos de apuesta. +18", W / 2, H - 95);
   x.fillStyle = "#8792a6"; x.font = `600 26px ${D3}`; x.fillText(new URL(BASE_URL).host + BASE.replace(/\/$/, ""), W / 2, H - 55);
+  await imgSalida(c, `ballytics-${corto(L, p.home)}-${corto(L, p.away)}${story ? "-historia" : ""}.png`, `${corto(L, p.home)} vs ${corto(L, p.away)}`, cleanUrl(R));
+}
+// comparte la imagen (teléfono: menú de compartir, con Instagram) o la descarga (computador)
+async function imgSalida(c, fname, title, url) {
   const blob = await new Promise(r => c.toBlob(r, "image/png"));
-  const fname = `ballytics-${corto(L, p.home)}-${corto(L, p.away)}${story ? "-historia" : ""}.png`.replace(/\s+/g, "_");
+  fname = fname.replace(/\s+/g, "_");
   const file = new File([blob], fname, { type: "image/png" });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: `${corto(L, p.home)} vs ${corto(L, p.away)}`, text: "Probabilidades en Ballytics", url: cleanUrl(R) }); return; } catch (e) { if (e.name === "AbortError") return; }
+    try { await navigator.share({ files: [file], title, text: "Ballytics", url }); return; } catch (e) { if (e.name === "AbortError") return; }
   }
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
+
+/* ---------------- IMÁGENES PARA INSTAGRAM (picks públicos) ----------------
+   1080 × 1350 (4:5, lo que Instagram muestra más grande en el feed). Se dibujan con los datos publicados:
+   lo mismo que ve cualquiera en la página, con el récord completo, gane o pierda. */
+const IG = { bg: "#0b1019", panel: "#121925", line: "rgba(148,163,184,.22)", ink: "#eef2f8", mut: "#8792a6", azul: "#3d8bff", ok: "#2ee6a6", ko: "#ff5c7a" };
+function igDias(P, kind) {
+  const hoyK = isoDay(new Date()), dias = (P.dias || []).filter(d => d.picks.some(f => f.est === "seguro"));
+  if (kind === "hoy") return dias.filter(d => d.dia >= hoyK).sort((a, b) => a.dia.localeCompare(b.dia))[0] || null;
+  return dias.filter(d => d.picks.some(f => f.est === "seguro" && f.res)).sort((a, b) => b.dia.localeCompare(a.dia))[0] || null;
+}
+async function igImage(kind) {
+  const P = D.picksPub; if (!P) return;
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"), S = (P.resumen || {}).seguro || {};
+  const FC = "'Archivo Cond', 'Arial Narrow', sans-serif", FS = "'Source Sans 3', system-ui, sans-serif", FH = "'Source Serif 4', Georgia, serif", FW = "'Archivo Wide', 'Archivo', sans-serif";
+  try { await document.fonts.ready; await Promise.all([`700 60px ${FC}`, `600 30px ${FS}`, `700 70px ${FH}`, `800 44px ${FW}`].map(f => document.fonts.load(f))); } catch (e) {}
+  const T = (t, px, y, o = {}) => { x.font = `${o.w || 600} ${px}px ${o.f || FS}`; x.fillStyle = o.c || IG.ink; x.textAlign = o.a || "left"; x.textBaseline = "alphabetic";
+    let s = String(t); if (o.max) while (x.measureText(s).width > o.max && s.length > 3) s = s.slice(0, -2).trimEnd() + "…"; x.fillText(s, o.x != null ? o.x : 80, y); return x.measureText(s).width; };
+  const caja = (y, h, col) => { x.fillStyle = IG.panel; x.strokeStyle = col || IG.line; x.lineWidth = 2; x.beginPath(); x.roundRect(80, y, W - 160, h, 24); x.fill(); x.stroke(); };
+  x.fillStyle = IG.bg; x.fillRect(0, 0, W, H);
+  // cabecera: marca
+  x.save(); x.translate(68, 58); x.scale(1.1, 1.1);
+  [["#3d8bff", "M17 10.5H31a10 10 0 0 1 0 20H17a3 3 0 0 1-3-3v-14a3 3 0 0 1 3-3z"], ["#5d6b85", "M17 33.5h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-8a3 3 0 0 1-3-3v-14a3 3 0 0 1 3-3z"], ["#ff8a4c", "M32 33.5h8a10 10 0 0 1 0 20h-8a2 2 0 0 1-2-2v-16a2 2 0 0 1 2-2z"]]
+    .forEach(([col, d]) => { x.fillStyle = col; x.fill(new Path2D(d)); });
+  x.restore();
+  T("Ballytics", 40, 118, { w: 800, f: FW, x: 150 }); T("PICKS PÚBLICOS", 28, 116, { w: 700, f: FC, c: IG.mut, a: "right", x: W - 80 });
+  const record = y => { if (!S.n) return;
+    caja(y, 150); T("RÉCORD DE FAVORITOS CLAROS", 24, y + 46, { w: 700, f: FC, c: IG.mut, x: 112 });
+    T(`${S.ganados} de ${S.n} acertados (${pct(S.acierto, 0)})`, 40, y + 100, { w: 700, x: 112 });
+    T(ppU(S.unidades), 52, y + 104, { w: 700, f: FC, a: "right", x: W - 112, c: Math.abs(S.roi || 0) < .01 ? IG.ink : S.roi > 0 ? IG.ok : IG.ko });
+    T(`desde el ${fecha(((P.reglas || {}).desde || "") + "T12:00")} · 1 unidad por pick · cuota real de la casa`, 24, y + 136, { c: IG.mut, x: 112 }); };
+  const fila = (f, y0, conRes, h = 170) => { const L = D.ligas[f.liga] || { equipos: {}, nombre: (D.meta && D.meta[f.liga] || {}).nombre || "" };
+    const y = y0 + (h - 170) / 2;   // contenido centrado en la caja
+    x.save(); x.translate(0, y0 - y); caja(y, h, conRes && f.res ? (f.res === "G" ? "rgba(46,230,166,.55)" : f.res === "P" ? "rgba(255,92,122,.55)" : IG.line) : IG.line); x.restore();
+    const r = conRes ? 230 : 250;
+    T(ppLado(L, f), 46, y + 72, { w: 700, f: FH, x: 112, max: W - 112 - 80 - r });
+    T(`${corto(L, f.home)} vs ${corto(L, f.away)}${conRes && f.hg != null ? ` · ${f.hg}–${f.ag}` : ""}`, 30, y + 116, { c: "#c8d3ea", x: 112, max: W - 112 - 80 - r });
+    T(`${L.nombre || ""}${conRes ? "" : ` · ${hhmm(f.kickoff)}`}`, 24, y + 150, { c: IG.mut, x: 112, max: W - 112 - 80 - r });
+    if (conRes) {
+      const ok = f.res === "G", nulo = f.res === "N" || !f.res, cx = W - 160, cy = y + 85;
+      x.fillStyle = nulo ? "#56627a" : ok ? IG.ok : IG.ko; x.beginPath(); x.arc(cx, cy, 44, 0, 7); x.fill();
+      x.strokeStyle = IG.bg; x.lineWidth = 9; x.lineCap = "round"; x.lineJoin = "round"; x.beginPath();
+      if (nulo) { x.moveTo(cx - 18, cy); x.lineTo(cx + 18, cy); } else if (ok) { x.moveTo(cx - 19, cy + 1); x.lineTo(cx - 5, cy + 15); x.lineTo(cx + 20, cy - 13); } else { x.moveTo(cx - 15, cy - 15); x.lineTo(cx + 15, cy + 15); x.moveTo(cx + 15, cy - 15); x.lineTo(cx - 15, cy + 15); }
+      x.stroke();
+      T(`cuota ${dec(f.cuota)}`, 26, y + 152, { c: IG.mut, a: "right", x: W - 112 + 4 });
+    } else {
+      T(pct(f.prob, 0), 72, y + 92, { w: 700, f: FC, c: IG.azul, a: "right", x: W - 112 });
+      T(`probabilidad · cuota ${dec(f.cuota)}`, 24, y + 136, { c: IG.mut, a: "right", x: W - 112 });
+    }
+  };
+  let titulo = "", sub = "", fname = "";
+  if (kind === "record") {
+    titulo = "El récord, completo"; sub = "Se publican antes del partido y se califican, ganen o pierdan."; fname = "ballytics-record.png";
+    T(titulo, 76, 280, { w: 700, f: FH }); T(sub, 30, 334, { c: "#c8d3ea", max: W - 160 });
+    if (S.n) {
+      T(pct(S.acierto, 0), 220, 590, { w: 700, f: FC, c: IG.azul });
+      T("de acierto", 34, 640, { c: IG.mut });
+      T(`${S.ganados} de ${S.n}`, 64, 520, { w: 700, f: FC, a: "right", x: W - 80 });
+      T("favoritos claros acertados", 28, 566, { c: IG.mut, a: "right", x: W - 80 });
+      // curva de unidades
+      const se = S.serie || [], gy = 720, gh = 260, gx = 80, gw = W - 160;
+      caja(gy - 20, gh + 120);
+      if (se.length > 1) { const us = se.map(p => p.u), y0 = Math.min(0, ...us), y1 = Math.max(0, ...us), sy = v => gy + 30 + (y1 - v) * (gh - 40) / ((y1 - y0) || 1), sx = i => gx + 40 + i * (gw - 80) / (se.length - 1);
+        x.strokeStyle = "rgba(148,163,184,.45)"; x.lineWidth = 2; x.setLineDash([8, 8]); x.beginPath(); x.moveTo(gx + 40, sy(0)); x.lineTo(gx + gw - 40, sy(0)); x.stroke(); x.setLineDash([]);
+        x.strokeStyle = IG.azul; x.lineWidth = 5; x.lineJoin = "round"; x.beginPath(); se.forEach((p, i) => i ? x.lineTo(sx(i), sy(p.u)) : x.moveTo(sx(i), sy(p.u))); x.stroke();
+        T("unidades acumuladas (1 por pick)", 24, gy + gh + 40, { c: IG.mut, x: gx + 40 }); T(`total ${ppU(S.unidades)}`, 28, gy + gh + 40, { w: 700, a: "right", x: gx + gw - 40 }); }
+      T(`Cuota media ${dec(S.cuota_media)}: hay que acertar ${pct(1 / S.cuota_media, 0)} solo para no perder.`, 30, 1150, { c: "#c8d3ea", max: W - 160 });
+    }
+  } else {
+    const d = igDias(P, kind);
+    if (!d) { toast(kind === "hoy" ? "Todavía no hay una lista fijada para hoy o mañana." : "Todavía no hay resultados para mostrar."); return; }
+    const fs = d.picks.filter(f => f.est === "seguro").slice(0, 4);
+    if (kind === "hoy") { titulo = `Favoritos claros · ${dayLabel(d.dia).toLowerCase()}`; sub = `Fijados el ${fecha(d.fijado)} a las ${hhmm(d.fijado)}, antes de los partidos.`; fname = `ballytics-picks-${d.dia}.png`; }
+    else { const g = fs.filter(f => f.res === "G").length, cal = fs.filter(f => f.res === "G" || f.res === "P"), u = fs.reduce((a, f) => a + (f.res === "G" ? f.cuota - 1 : f.res === "P" ? -1 : 0), 0);
+      titulo = `Resultados · ${fecha(d.dia + "T12:00")}`; sub = `${g} de ${cal.length} acertados · ${ppU(u)} en el día.`; fname = `ballytics-resultados-${d.dia}.png`; }
+    T(titulo.charAt(0).toUpperCase() + titulo.slice(1), 64, 270, { w: 700, f: FH, max: W - 160 }); T(sub, 30, 322, { c: "#c8d3ea", max: W - 160 });
+    const paso = Math.min(250, Math.floor(620 / fs.length));   // con pocos picks, cajas más altas
+    fs.forEach((f, i) => fila(f, 370 + i * paso, kind !== "hoy", paso - 20));
+    record(1010);
+  }
+  T("Probabilidades de un modelo estadístico. No es un consejo de apuesta. +18", 23, H - 82, { c: "#5d677a", a: "center", x: W / 2 });
+  T(new URL(BASE_URL).host + BASE.replace(/\/$/, ""), 26, H - 44, { w: 700, f: FC, c: IG.mut, a: "center", x: W / 2 });
+  await imgSalida(c, fname, "Picks públicos de Ballytics", BASE_URL + "picks/");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-igimg]"); if (!b) return;
+  b.disabled = true; igImage(b.dataset.igimg).finally(() => { b.disabled = false; });
+});
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-share]"); if (!b) return;
   const L = D.ligas[b.dataset.liga], p = L && findMatch(L.id, b.dataset.mid); if (!p) return;

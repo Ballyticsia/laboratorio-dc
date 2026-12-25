@@ -2290,3 +2290,7 @@ body,:root[data-theme="light"] body{background:var(--bg)}
 .pr-hero{background:radial-gradient(120% 140% at 100% 0%,rgba(255,194,74,.16),transparent 55%),#13254d}
 .pr-card-ic{background:#1c3b7a}
 .pp-hero{background:radial-gradient(120% 140% at 100% 0%,rgba(255,176,32,.16),transparent 55%),#12295a}
+/* imágenes para Instagram en la página de picks */
+.pp-ig{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.pp-ig h3{margin:0 0 4px}.pp-ig .note{margin:0}
+.pp-ig .row{gap:8px;flex-wrap:wrap}
