@@ -1318,6 +1318,10 @@ def main():
         json.dump(resumen_reg, f, ensure_ascii=False, separators=(",", ":"))
     try:   # picks públicos: nunca deben impedir publicar
         pp = picks_publicos.actualizar([(L["id"], p) for L, out, _ in pendientes for p in out["partidos"]], jug_df, now)
+        try:   # modo sombra: reglas candidatas que no se publican hasta pasar la prueba
+            picks_publicos.sombra([(L["id"], p) for L, out, _ in pendientes for p in out["partidos"]], jug_df, now)
+        except Exception as e_:
+            print("  (modo sombra falló:", e_, ")")
         with open(os.path.join(SALIDA, "picks_publicos.json"), "w", encoding="utf-8") as f:
             json.dump(clean(pp), f, ensure_ascii=False, separators=(",", ":"))
     except Exception as e:

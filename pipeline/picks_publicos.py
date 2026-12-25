@@ -240,3 +240,126 @@ def actualizar(partidos, jugados, ahora=None):
     return dict(reglas=reglas, actualizado=st["actualizado"], resumen=resumen(dias), valor_pausa=st.get("valor_pausa"),
                 proxima=dict(dia=sig.isoformat(), hora=prox.isoformat(timespec="minutes")),
                 dias=[dict(dia=k, **dias[k]) for k in sorted(dias, reverse=True)][:120])
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Modo sombra: reglas candidatas que se fijan y califican igual que las públicas (18:00 del día anterior,
+# cuota real, 1 unidad), pero NO se muestran en la página. Quedan en data/picks_sombra.json, con su historial
+# en el repositorio. Una regla solo puede pasar a ser pública si cumple PRUEBA: 300 picks calificados o más,
+# ganancia positiva y cuota de cierre a favor en promedio (la casa movió la cuota hacia el pick).
+SOMBRA = os.path.join(RAIZ, "data", "picks_sombra.json")
+PRUEBA = dict(n=300, unidades=0.0, clv=0.0)
+CANDIDATAS = {
+    "favorito_medio": "El resultado más probable cuando está entre 50 % y 60 % (los favoritos que no entran en la lista pública). Hasta 3 por día.",
+    "goles": "Más o menos de 2,5 goles cuando la probabilidad Ballytics de ese lado es de 62 % o más. Hasta 3 por día.",
+    "valor_ajustado": "1X2 con valor esperado de 4 % o más según la probabilidad Ballytics (ya ajustada a la cuota), cuota entre 1,50 y 5,00. Hasta 3 por día.",
+}
+
+
+def _precio_ou(p, lado):
+    c = p.get("cuotas") or {}
+    if c.get("linea") not in (2.5, "2.5"):
+        return None
+    try:
+        v = float(c.get("over" if lado == "O" else "under"))
+    except (TypeError, ValueError):
+        return None
+    return v if v > 1.0 else None
+
+
+def elegir_sombra(cands):
+    out = {k: [] for k in CANDIDATAS}
+    for liga, p in cands:
+        P = [p["pH"], p["pD"], p["pA"]]
+        k = int(np.argmax(P))
+        if 0.50 <= P[k] < SEG_MIN:
+            out["favorito_medio"].append((P[k], _fila(liga, p, "favorito_medio", LADOS[k], P[k], _precio(p, LADOS[k]))))
+        po = p.get("pO25")
+        if po is not None:
+            for lado, q in (("O", po), ("U", 1 - po)):
+                c = _precio_ou(p, lado)
+                if c and q >= 0.62:
+                    out["goles"].append((q, _fila(liga, p, "goles", lado, q, c)))
+        mejor = None
+        for i, lado in enumerate(LADOS):
+            c = _precio(p, lado)
+            ev = P[i] * c - 1
+            if 1.5 <= c <= 5.0 and ev >= 0.04 and (mejor is None or ev > mejor[0]):
+                mejor = (ev, _fila(liga, p, "valor_ajustado", lado, P[i], c, dict(ev=round(ev, 4))))
+        if mejor:
+            out["valor_ajustado"].append(mejor)
+    return [f for k in out for _, f in sorted(out[k], key=lambda x: (-x[0], x[1]["kickoff"]))[:MAX_DIA]]
+
+
+def _calificar_sombra(f, res, ahora):
+    if f["lado"] not in ("O", "U"):
+        return _calificar(f, res, ahora)
+    if f["res"] is not None:
+        return
+    if f["id"] in res:
+        hg, ag = res[f["id"]]
+        f.update(hg=int(hg), ag=int(ag), res="G" if (hg + ag > 2.5) == (f["lado"] == "O") else "P")
+    elif ahora > _ts(f["kickoff"]) + timedelta(days=NULO_DIAS):
+        f["res"] = "N"
+
+
+def resumen_sombra(dias):
+    filas = [f for d in sorted(dias) for f in dias[d]["picks"]]
+    out = {}
+    for est in CANDIDATAS:
+        cal = [f for f in filas if f["est"] == est and f["res"] in ("G", "P")]
+        g = sum(f["res"] == "G" for f in cal)
+        u = sum(_ganancia(f) for f in cal)
+        clv = [f["cuota"] / f["cierre"] - 1 for f in cal if f.get("cierre")]
+        r = dict(n=len(cal), ganados=int(g), unidades=round(u, 3), roi=round(u / len(cal), 4) if cal else None,
+                 acierto=round(g / len(cal), 4) if cal else None,
+                 esperado=round(sum(f["prob"] for f in cal) / len(cal), 4) if cal else None,
+                 clv=round(sum(clv) / len(clv), 4) if clv else None,
+                 pendientes=sum(f["est"] == est and f["res"] is None for f in filas))
+        r["pasa"] = bool(r["n"] >= PRUEBA["n"] and u > PRUEBA["unidades"] and (r["clv"] or 0) > PRUEBA["clv"])
+        out[est] = r
+    return out
+
+
+def sombra(partidos, jugados, ahora=None):
+    """Igual que actualizar(), con las reglas candidatas y en un archivo aparte que la página no muestra."""
+    ahora = _ts(ahora or pd.Timestamp.now(tz="UTC"))
+    loc = ahora.tz_convert(TZ)
+    try:
+        with open(SOMBRA, encoding="utf-8") as fh:
+            st = json.load(fh)
+    except (OSError, ValueError):
+        st = dict(desde=loc.date().isoformat(), dias={})
+    dias = st["dias"]
+    for d in (loc.date(), loc.date() + timedelta(days=1)):
+        key = d.isoformat()
+        if key in dias or key < st["desde"]:
+            continue
+        hora = datetime(d.year, d.month, d.day, tzinfo=TZ) - timedelta(days=1) + timedelta(hours=HORA_FIJA)
+        if loc < hora:
+            continue
+        dias[key] = dict(fijado=ahora.isoformat(timespec="minutes").replace("+00:00", "Z"), tarde=bool(loc.date() == d),
+                         picks=elegir_sombra(_candidatos(partidos, key, ahora)))
+    vivos = {str(p["id"]): p for _, p in partidos}
+    res = {}
+    if jugados is not None and len(jugados):
+        for x in jugados.dropna(subset=["hg", "ag"]).itertuples():
+            res[str(x.id)] = (x.hg, x.ag)
+    for d in dias.values():
+        for f in d["picks"]:
+            p = vivos.get(f["id"])
+            if p is not None and f["res"] is None and ahora < _ts(f["kickoff"]):
+                c = _precio_ou(p, f["lado"]) if f["lado"] in ("O", "U") else _precio(p, f["lado"])
+                if c:
+                    f["cierre"] = round(c, 3)
+            _calificar_sombra(f, res, ahora)
+    st.update(reglas=CANDIDATAS, prueba=PRUEBA, resumen=resumen_sombra(dias),
+              actualizado=ahora.isoformat(timespec="minutes").replace("+00:00", "Z"))
+    with open(SOMBRA, "w", encoding="utf-8") as fh:
+        json.dump(st, fh, ensure_ascii=False, indent=1)
+    for k, r in st["resumen"].items():
+        if r["n"] or r["pendientes"]:
+            print(f"  Sombra {k}: {r['ganados']}/{r['n']} · {r['unidades']:+.2f} u · CLV {r['clv'] if r['clv'] is not None else '—'}"
+                  + (" · PASA LA PRUEBA" if r["pasa"] else ""))
+    return st["resumen"]
+
