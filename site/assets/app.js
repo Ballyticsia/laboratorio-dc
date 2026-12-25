@@ -4314,23 +4314,32 @@ function saveProde(code, nombre) { const l = myProdes().filter(x => x.code !== c
 const prIni = n => { const w = String(n || "?").trim().split(/\s+/).filter(Boolean); return ((w[0] || "?")[0] + (w.length > 1 ? w[w.length - 1][0] : (w[0] || "").slice(1, 2))).toUpperCase(); };
 const prNom = r => r && r.bot ? "Ballytics" : (r && r.alias) || "";
 const prAvatar = (r, cls = "") => r && r.bot ? `<span class="pav bot ${cls}" aria-hidden="true">${IAI}</span>` : `<span class="pav ${cls}" style="--c:${hashColor(String((r && r.alias) || "?"))}" aria-hidden="true">${esc(prIni(r && r.alias))}</span>`;
-const PR_TROFEO = `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="prg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#f29a1f"/></linearGradient></defs><path d="M38 18h44v22c0 14-9 26-22 26S38 54 38 40z" fill="url(#prg)"/><path d="M38 26H24c0 14 6 22 16 24M82 26h14c0 14-6 22-16 24" fill="none" stroke="#ffc24a" stroke-width="6" stroke-linecap="round"/><rect x="54" y="64" width="12" height="18" rx="3" fill="#f2a52b"/><rect x="40" y="82" width="40" height="12" rx="4" fill="#ffc24a"/><rect x="34" y="94" width="52" height="10" rx="4" fill="#d9871a"/><path d="M60 28l3.6 7.3 8 1.2-5.8 5.7 1.4 8L60 46.4l-7.2 3.8 1.4-8-5.8-5.7 8-1.2z" fill="#fff8e6"/></svg>`;
 function vProde() {
   const code = (R.id || "").toUpperCase();
   setTimeout(() => code ? vFillProde(code) : null, 0);
   if (code) return `<section class="view prode"><button class="back" data-go="prode">← Mis prodes</button><div id="pr-box">${skelRows(3)}</div></section>`;
   const L = myProdes(), alias = lsGet("bt_alias", "");
-  const pasos = [["1", "Crea tu prode", "Ponle nombre y elige tu apodo."], ["2", "Invita a tus amigos", "Comparte el código o el enlace por WhatsApp."], ["3", "Pronostica y compite", "Marcadores de los partidos de la semana; el ranking se actualiza solo."]];
   return `<section class="view prode" aria-labelledby="h-prode"><h1 id="h-prode">Prode</h1>${vHub("prode")}
-    <div class="pr-hero"><div class="pr-hero-txt"><span class="pr-kick">Prode Ballytics</span><h2>Pronostica con tus amigos y desafía al modelo</h2>
-      <p>Marcador exacto: <b>3 puntos</b>. Ganador o empate: <b>1 punto</b>. Los pronósticos de los demás se ven cuando empieza cada partido.</p>
-      <div class="pr-pts"><span><b class="num">3</b>exacto</span><span><b class="num">1</b>resultado</span><span class="ia">${IAI}Ballytics juega contigo</span></div></div>
-      <div class="pr-trofeo">${PR_TROFEO}</div></div>
-    ${L.length ? `<h2 class="pr-h">Mis prodes</h2><div class="pr-mine">${L.map(p => `<button class="pr-card" data-go="prode" data-id="${esc(p.code)}"><span class="pr-card-ic">${PR_TROFEO}</span><span class="pr-card-t"><b>${esc(p.nombre)}</b><small>Código <span class="num">${esc(p.code)}</span></small></span><span class="pr-card-go" aria-hidden="true">→</span></button>`).join("")}</div>` : ""}
-    <div class="pr-steps">${pasos.map(([n, t, d]) => `<div class="pr-step"><span class="num">${n}</span><b>${t}</b><small>${d}</small></div>`).join("")}</div>
-    <div class="grid2"><form class="panel stack pr-form" id="pr-new" novalidate><h3>Crear un prode</h3><label class="f"><span class="lbl">Nombre del prode</span><input name="nombre" maxlength="40" placeholder="Los del curso" required></label><label class="f"><span class="lbl">Tu apodo</span><input name="alias" maxlength="24" value="${esc(alias)}" placeholder="Benja" required></label><button class="btn">Crear prode</button></form>
-      <form class="panel stack pr-form" id="pr-join" novalidate><h3>Unirme con un código</h3><label class="f"><span class="lbl">Código</span><input name="code" maxlength="6" placeholder="ABC234" style="text-transform:uppercase" required></label><label class="f"><span class="lbl">Tu apodo</span><input name="alias" maxlength="24" value="${esc(alias)}" required></label><button class="btn">Unirme</button></form></div></section>`;
+    <p class="pr-lead">Arma una liga privada con tus amigos y pronostiquen los marcadores de la semana. Ballytics juega en todas las ligas con el marcador más probable del modelo: también le pueden ganar a la máquina.</p>
+    ${L.length ? `<h2 class="pr-h">Mis prodes</h2><div class="pr-mine">${L.map(p => `<button class="pr-card" data-go="prode" data-id="${esc(p.code)}"><span class="pr-card-ic num">${esc(prIni(p.nombre))}</span><span class="pr-card-t"><b>${esc(p.nombre)}</b><small>Código <span class="num">${esc(p.code)}</span></small></span><span class="pr-card-go" aria-hidden="true">→</span></button>`).join("")}</div>` : ""}
+    <div class="pr-land">
+      <div class="panel pr-acc"><div class="pr-tabs" role="tablist" aria-label="Crear o unirse">
+        <button type="button" role="tab" data-prtab="pr-new" aria-selected="true">Crear un prode</button><button type="button" role="tab" data-prtab="pr-join" aria-selected="false">Tengo un código</button></div>
+        <form class="stack pr-form" id="pr-new" novalidate><label class="f"><span class="lbl">Nombre del prode</span><input name="nombre" maxlength="40" placeholder="Los del curso" required></label><label class="f"><span class="lbl">Tu apodo</span><input name="alias" maxlength="24" value="${esc(alias)}" placeholder="Benja" required></label><button class="btn">Crear prode</button></form>
+        <form class="stack pr-form" id="pr-join" hidden novalidate><label class="f"><span class="lbl">Código</span><input name="code" maxlength="6" placeholder="ABC234" style="text-transform:uppercase" required></label><label class="f"><span class="lbl">Tu apodo</span><input name="alias" maxlength="24" value="${esc(alias)}" required></label><button class="btn">Unirme</button></form>
+        <p class="note">Gratis y sin cuenta: tu apodo y tus prodes quedan guardados en este dispositivo.</p></div>
+      <div class="pr-reglas"><h2 class="h3s">Cómo se juega</h2>
+        <table class="pr-ptab"><tbody><tr><td>Marcador exacto</td><td class="n"><b>3</b> pts</td></tr><tr><td>Ganador o empate</td><td class="n"><b>1</b> pt</td></tr><tr><td>Fallo</td><td class="n"><b>0</b></td></tr></tbody></table>
+        <ol class="pr-ol"><li>Creas el prode y compartes el código o el enlace por WhatsApp.</li><li>Cada uno pone sus marcadores antes de que empiece cada partido.</li>
+          <li>Los pronósticos de los demás se ven recién cuando empieza el partido.</li><li>La tabla se actualiza sola con los resultados.</li></ol></div>
+    </div></section>`;
 }
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-prtab]"); if (!b) return;
+  const box = b.closest(".pr-acc");
+  box.querySelectorAll("[data-prtab]").forEach(x => { const on = x === b; x.setAttribute("aria-selected", String(on)); box.querySelector("#" + x.dataset.prtab).hidden = !on; });
+  const inp = box.querySelector("#" + b.dataset.prtab + " input"); if (inp) inp.focus();
+});
 document.addEventListener("submit", async e => {
   const f = e.target; if (!["pr-new", "pr-join", "pr-join2"].includes(f.id)) return;
   e.preventDefault();
@@ -4371,7 +4380,7 @@ async function vFillProde(code) {
   if (!g.ok) { box.innerHTML = `<div class="panel empty">${esc(g.error || "No existe ese prode.")}</div>`; return; }
   saveProde(code, g.nombre);
   const link = `${BASE_URL}#/prode/${code}`;
-  if (!g.miembro) { box.innerHTML = `<div class="pr-hero"><div class="pr-hero-txt"><span class="pr-kick">Te invitaron a</span><h2>${esc(g.nombre)}</h2><div class="pr-avs">${g.tabla.slice(0, 6).map(r => prAvatar(r)).join("")}<small>${g.tabla.length} participantes</small></div></div><div class="pr-trofeo">${PR_TROFEO}</div></div>
+  if (!g.miembro) { box.innerHTML = `<div class="pr-hero"><div class="pr-hero-txt"><span class="pr-kick">Te invitaron a</span><h2>${esc(g.nombre)}</h2><div class="pr-avs">${g.tabla.slice(0, 6).map(r => prAvatar(r)).join("")}<small>${g.tabla.length} participantes</small></div></div></div>
     <form class="panel stack pr-form" id="pr-join2" data-code="${esc(code)}" data-nombre="${esc(g.nombre)}"><h3>Unirme</h3><label class="f"><span class="lbl">Tu apodo</span><input name="alias" maxlength="24" value="${esc(lsGet("bt_alias", ""))}" required></label><button class="btn">Unirme al prode</button></form>`; return; }
   const tab = ["pronosticar", "ranking", "resultados"].includes(R.tab) ? R.tab : "pronosticar";
   const yoI = g.tabla.findIndex(r => r.yo), me = g.tabla[yoI] || { pts: 0, exactos: 0, aciertos: 0 }, bot = g.tabla.find(r => r.bot);

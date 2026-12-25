@@ -1032,8 +1032,8 @@ button.vpl:hover b,button.vsq:hover b,button.vsb:hover span{text-decoration:unde
 .prode-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:radial-gradient(130% 160% at 100% 0%,rgba(255,176,32,.18),var(--panel) 60%);border-color:rgba(255,176,32,.25)}
 .prode-hero h2{margin:4px 0 8px}
 .pcode{font:700 15px var(--f-mono);letter-spacing:.12em;padding:4px 10px;border-radius:8px;background:rgba(255,176,32,.14);color:var(--card)}
-form.panel .f{display:flex;flex-direction:column;gap:6px}
-form.panel input{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 12px;font:500 15px var(--f-body)}
+form.panel .f,.pr-acc .f{display:flex;flex-direction:column;gap:6px}
+form.panel input,.pr-acc input{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 12px;font:500 15px var(--f-body)}
 .prow{display:grid;grid-template-columns:52px minmax(0,1fr) 44px auto 44px minmax(0,1fr) 22px;gap:8px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
 .prow .pcomp{grid-column:2/7;color:var(--faint);font-size:11px;margin-top:-6px}
 .ptime{color:var(--muted);font-size:12.5px}
@@ -2330,3 +2330,54 @@ table.mk tr.grp .grp-p.flojo{color:var(--card)}
 .pp-ig h2.h3s{margin:0 0 4px}
 /* contraste: la sigla de liga sin logo */
 .lmark{color:#8ab8ff}:root[data-theme="light"] .lmark{color:#1d4ed8}
+
+/* v95 — Prode sin plantilla de "landing": intro corta, un formulario con pestañas y las reglas en una tabla.
+   Cabeceras del prode planas (sin degradado, líneas de cancha ni trofeo). */
+.pr-lead{margin:4px 0 18px;max-width:68ch;color:var(--muted);font-size:15.5px;line-height:1.55}
+.pr-land{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.pr-acc{padding:0 20px 18px}
+.pr-tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin:0 0 16px}
+.pr-tabs button{background:none;border:0;padding:14px 0 11px;margin-bottom:-1px;border-bottom:2px solid transparent;color:var(--muted);font:600 14.5px var(--f-body);cursor:pointer}
+.pr-tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--pitch)}
+.pr-acc .pr-form{gap:12px}
+.pr-acc .pr-form .btn{align-self:flex-start;padding:10px 22px;box-shadow:none}
+.pr-acc .note{margin:14px 0 0}
+.pr-reglas{padding-top:6px}
+.pr-reglas h2.h3s{margin:0 0 10px;font-family:var(--f-body);font-size:16px}
+.pr-ptab{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:14px}
+.pr-ptab td{padding:8px 0;border-bottom:1px solid var(--line)}
+.pr-ptab td.n{text-align:right;color:var(--muted)}.pr-ptab b{color:var(--ink);font-size:15px}
+.pr-ol{margin:0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.55}
+.pr-ol li{margin:0 0 6px}
+.pr-card-ic{display:grid;place-items:center;padding:0;background:var(--pitch-soft)!important;color:var(--pitch);font-weight:700;font-size:14px}
+.pr-card:hover{border-color:var(--pitch);transform:none}
+.pr-hero{background:var(--panel)!important;border:1px solid var(--line);color:var(--ink);box-shadow:none;padding:20px 22px;border-radius:14px}
+.pr-hero::before,.pr-hero::after{display:none}
+.pr-hero h2{color:var(--ink);font-size:clamp(22px,3vw,28px)}
+.pr-hero p{color:var(--muted)}
+.pr-hero .pr-kick{color:var(--muted)}
+.pr-avs small{color:var(--muted)}
+.pr-avs .pav{border-color:var(--panel)}
+.pr-inv{border-color:var(--line);background:transparent;color:var(--ink)}
+.pr-inv:hover{background:var(--pitch-soft)}
+.pr-code{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.pr-stats>div{background:transparent;border:1px solid var(--line)}
+.pr-stats small{color:var(--muted)}
+.pr-stats b{color:var(--ink)}.pr-stats b i{color:var(--muted)}
+@media (max-width:760px){.pr-land{grid-template-columns:1fr;gap:20px}.pr-acc{padding:0 16px 16px}}
+.pr-acc input{max-width:420px;width:100%}
+.pr-acc input:focus{outline:2px solid color-mix(in srgb,var(--pitch) 55%,transparent);outline-offset:1px;border-color:var(--pitch)}
+:root[data-theme="light"] .pr-acc input{background:#fff}
+/* picks: cabecera plana como la del prode (sin caja azul oscura ni círculos decorativos) */
+.pp-hero{background:transparent!important;color:var(--ink);padding:4px 0 18px;border-radius:0;border-bottom:1px solid var(--line);box-shadow:none}
+.pp-hero::after{display:none}
+.pp-hero h1{color:var(--ink)}
+.pp-hero p{color:var(--muted)}
+.pp-hero .pr-kick{color:var(--muted)}
+.pp-hero-l{color:var(--muted)}
+.pp-hero-s>div{background:var(--panel);border:1px solid var(--line)}
+.pp-hero-s small{color:var(--muted)}
+.pp-hero-s b{color:var(--ink)}.pp-hero-s b.good{color:var(--good)}.pp-hero-s b.bad{color:var(--bad)}
+@media (max-width:760px){.pp-hero{padding:0 0 16px}}
+.pp-k::before{display:none}
+.pp-k{border-top-width:2px}
