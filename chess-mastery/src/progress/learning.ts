@@ -3,7 +3,7 @@ import { update, today, type ConceptStat, type ErrorEntry, type Progress, type S
 
 export function newSrs(): Srs { return { reps: 0, interval: 0, ease: 2.5, due: today() }; }
 
-function addDays(d: string, n: number): string {
+export function addDays(d: string, n: number): string {
   const x = new Date(d + 'T12:00:00Z');
   x.setUTCDate(x.getUTCDate() + n);
   return x.toISOString().slice(0, 10);
@@ -71,10 +71,13 @@ export function recordAttempt(a: AttemptInput) {
   });
 }
 
-function touchDaily(p: Progress, correct: boolean, xp: number) {
+/**
+ * Marca el día de hoy como día de entrenamiento: sube la racha (si ayer también entrenaste) y suma la
+ * experiencia al historial. Cuenta cualquier actividad: ejercicios, lecciones, problemas, contrarreloj y partidas.
+ */
+export function markActive(p: Progress, xp = 0) {
   const t = today();
   if (p.daily.date !== t) p.daily = { ...p.daily, date: t, done: 0, puzzle: undefined };
-  p.daily.done += 1;
   if (p.daily.lastActive !== t) {
     const yest = addDays(t, -1);
     p.daily.streak = p.daily.lastActive === yest ? p.daily.streak + 1 : 1;
@@ -82,12 +85,24 @@ function touchDaily(p: Progress, correct: boolean, xp: number) {
   }
   let h = p.history.find((x) => x.date === t);
   if (!h) { h = { date: t, xp: 0, solved: 0, correct: 0 }; p.history.push(h); }
-  h.xp += xp; h.solved += 1; if (correct) h.correct += 1;
+  h.xp += xp;
   if (p.history.length > 400) p.history = p.history.slice(-400);
+  return h;
+}
+
+/** La racha que vale hoy: si no entrenaste ni hoy ni ayer, ya se cortó (aunque el número guardado sea otro). */
+export function currentStreak(p: Progress, on = today()): number {
+  return p.daily.lastActive === on || p.daily.lastActive === addDays(on, -1) ? p.daily.streak : 0;
+}
+
+function touchDaily(p: Progress, correct: boolean, xp: number) {
+  const h = markActive(p, xp);
+  p.daily.done += 1;
+  h.solved += 1; if (correct) h.correct += 1;
 }
 
 export function addXp(n: number) {
-  update((p) => { p.xp += n; checkAchievements(p); });
+  update((p) => { p.xp += n; markActive(p, n); checkAchievements(p); });
 }
 
 /** Nivel del jugador a partir de la experiencia: cada nivel cuesta un poco más. */

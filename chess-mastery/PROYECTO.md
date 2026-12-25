@@ -38,6 +38,7 @@
 | Motor dentro de claude.ai | Stockfish 10 (asm.js) cargado desde jsDelivr dentro de un worker, con tiempo máximo por jugada; si no carga, el motor interno | Visor con el archivo servido localmente: carga y juega; sin red: cae al motor interno sin errores visibles |
 | Diseño | Identidad de sitio de ajedrez: fondo blanco, cabecera negra con cinco secciones (Inicio, Aprender, Jugar, Entrenar, Mis partidas) y sus páginas en pestañas, tablero de madera y un rojo de torneo como acento (se puede cambiar). Botones en tinta, superficies planas con líneas finas en vez de tarjetas sobre fondo gris. Schibsted Grotesk para títulos e interfaz y Literata para el texto de las lecciones, incluidas en la app. Iconos Lucide. En el celular: menú a pantalla completa y barra inferior. Tema «Automático» que sigue a claude.ai o al dispositivo. Los valores por defecto antiguos se cambiaron una sola vez; lo que elijas después se respeta | `tests/ui.test.tsx` (tema), `tests/mobile.test.ts` (cambio único de valores por defecto); visor a 390, 700 y 1280 px, claro y oscuro: 19 pantallas sin desbordes |
 | Academia con diagramas | Cada lección se muestra con el diagrama de su posición clave (con sus flechas y marcas), un resumen, cuántos pasos y ejercicios tiene y en qué estado vas. Arriba, el método explicado en tres etapas: entender (pasos 1–4), practicar (5–7) y comprobar (8–9) | `tests/diagram.test.ts`: las 30 lecciones tienen un diagrama con una posición válida; visor a 390, 700 y 1280 px |
+| Inicio con racha y progreso visual | Arriba, un saludo con tu nivel (anillo de experiencia) y la racha con los siete días de la semana (hechos, hoy y los que faltan) y qué hacer para no perderla. La racha cuenta cualquier actividad (ejercicios, lecciones, problemas, contrarreloj y partidas) y se muestra cortada si pasó un día entero sin entrenar. La siguiente lección trae su diagrama y su módulo; «Hoy» muestra cuántas tareas llevas. «Tu progreso» en tarjetas: puntuación en partidas y en problemas con su minigráfica, lecciones dominadas y aciertos a la primera. Tu última partida con resultado, precisión y botón para revisarla; calendario de las últimas 12 semanas; conceptos para reforzar con su barra de dominio; las 15 medallas con icono y color (en gris y con candado las que faltan). Ideas tomadas de cómo Chess.com cuenta las rachas, según sus artículos públicos; diseño propio | `tests/home.test.tsx` (racha: sube, no se duplica, se corta; problemas y contrarreloj cuentan; tarjetas, última partida, calendario y medallas); visor: 390 y 1280 px, claro y oscuro, con progreso de prueba y sin progreso |
 | Ejercicio del día | En el inicio, un ejercicio real de tus lecciones empezadas (o de los fundamentos), elegido por la fecha local: el mismo todo el día. Se resuelve en el tablero, cuenta como práctica y queda marcado como hecho al recargar o en otro dispositivo | `tests/daily.test.ts`; visor: resuelto con Ab5 y «Resuelto» tras recargar |
 | Protección ante fallos | Si una pantalla falla aparece un aviso con «Reintentar», «Ir al inicio» y, en una partida, «Descartar la partida a medias», en vez de una página en blanco | `tests/boundary.test.tsx` |
 
@@ -96,6 +97,14 @@
 4. División del paquete JS por rutas.
 
 ## Registro de verificación de esta fase
+
+Inicio con racha y progreso visual (25-12-2026):
+
+- `npx tsc -b`: sin errores. `npm test`: 165 pruebas pasan (1 omitida a propósito).
+- Inicio a 1280 y 390 px, en claro y oscuro, con un progreso de prueba (racha de 4 días, 8 partidas,
+  24 problemas, 6 medallas) y sin progreso; 26 pantallas sin desbordes a 390 y 1280 px.
+- La página de inicio de Chess.com no se pudo abrir desde aquí (la red no la permite y exige iniciar
+  sesión): la comparación se hizo con sus artículos públicos sobre rachas y la página de inicio.
 
 Ideas de Carlsen como fichas con posiciones reales (25-12-2026):
 

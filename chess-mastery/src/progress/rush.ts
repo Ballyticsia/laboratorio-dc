@@ -7,6 +7,7 @@
 import { LESSONS } from '../curriculum';
 import type { Exercise, Lesson } from '../curriculum/types';
 import type { Progress, RushRun } from './store';
+import { markActive } from './learning';
 
 export interface RushItem { ex: Exercise; lesson: Lesson; concept: string; key: string }
 
@@ -57,5 +58,6 @@ export function saveRush(p: Progress, mode: string, score: number, tried: number
   if (record) p.rush.best[mode] = score;
   const run: RushRun = { date: new Date().toISOString(), mode, score, tried };
   p.rush.runs = [run, ...p.rush.runs].slice(0, 50);
+  if (tried > 0) markActive(p);
   return record && score > 0;
 }

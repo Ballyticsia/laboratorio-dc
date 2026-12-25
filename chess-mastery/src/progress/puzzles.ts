@@ -7,6 +7,7 @@
 import type { ModuleId } from '../curriculum/types';
 import { rushPool, type RushItem } from './rush';
 import type { Progress, PuzzleLog } from './store';
+import { markActive } from './learning';
 
 export const PUZZLE_START = 800;
 
@@ -60,6 +61,7 @@ export function applyPuzzle(p: Progress, it: RushItem, ok: boolean): number {
   p.puzzles.n += 1;
   const entry: PuzzleLog = { key: it.key, concept: it.concept, ok, date: new Date().toISOString(), rating: p.puzzles.rating };
   p.puzzles.log = [entry, ...p.puzzles.log].slice(0, 300);
+  markActive(p);
   return delta;
 }
 
