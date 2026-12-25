@@ -1,0 +1,61 @@
+{
+ "desde": "2026-12-24",
+ "dias": {
+  "2026-12-24": {
+   "fijado": "2026-12-25T00:54Z",
+   "tarde": true,
+   "picks": []
+  },
+  "2026-12-25": {
+   "fijado": "2026-12-25T00:54Z",
+   "tarde": false,
+   "picks": []
+  }
+ },
+ "reglas": {
+  "favorito_medio": "El resultado más probable cuando está entre 50 % y 60 % (los favoritos que no entran en la lista pública). Hasta 3 por día.",
+  "goles": "Más o menos de 2,5 goles cuando la probabilidad Ballytics de ese lado es de 62 % o más. Hasta 3 por día.",
+  "valor_ajustado": "1X2 con valor esperado de 4 % o más según la probabilidad Ballytics (ya ajustada a la cuota), cuota entre 1,50 y 5,00. Hasta 3 por día."
+ },
+ "prueba": {
+  "n": 300,
+  "unidades": 0.0,
+  "clv": 0.0
+ },
+ "resumen": {
+  "favorito_medio": {
+   "n": 0,
+   "ganados": 0,
+   "unidades": 0,
+   "roi": null,
+   "acierto": null,
+   "esperado": null,
+   "clv": null,
+   "pendientes": 0,
+   "pasa": false
+  },
+  "goles": {
+   "n": 0,
+   "ganados": 0,
+   "unidades": 0,
+   "roi": null,
+   "acierto": null,
+   "esperado": null,
+   "clv": null,
+   "pendientes": 0,
+   "pasa": false
+  },
+  "valor_ajustado": {
+   "n": 0,
+   "ganados": 0,
+   "unidades": 0,
+   "roi": null,
+   "acierto": null,
+   "esperado": null,
+   "clv": null,
+   "pendientes": 0,
+   "pasa": false
+  }
+ },
+ "actualizado": "2026-12-25T00:54Z"
+}
