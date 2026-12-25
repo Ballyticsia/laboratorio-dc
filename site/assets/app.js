@@ -45,6 +45,7 @@ const ICO = {
   trophy: `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 21h7M10 17h4v4h-4z"/></svg>`,
   glove: `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21v-6L4.5 11a1.6 1.6 0 0 1 2.6-1.8L9 11V5a1.5 1.5 0 0 1 3 0v5-6a1.5 1.5 0 0 1 3 0v6-4.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6z"/></svg>`,
 };
+const IAI = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8.5 9.5h7M8.5 12.5h4.5"/></svg>`;   // ícono del asistente (globo de conversación)
 const YC = `<i class="ycard" role="img" aria-label="amarilla"></i>`, RC = `<i class="rcard" role="img" aria-label="roja"></i>`;
 /* imágenes en el tamaño justo: ESPN tiene su propio redimensionador y las de API-Football pasan por wsrv.nl (WebP, caché de 1 año).
    Un escudo de 500 px pesa 30–300 KB; a 80 px pesa 1–7 KB. Si el redimensionado falla, se pide la imagen original (data-o). */
@@ -959,12 +960,12 @@ function iaChat(scope, mode) {
   const sug = IA_SUG[scope.startsWith("p:") ? "p" : "dia"], half = Math.ceil(sug.length / 2);
   const chip = mp ? `<div class="ia-scope">${badge(mp.L, mp.p.home)}<span>Sobre <b>${esc(corto(mp.L, mp.p.home))} vs ${esc(corto(mp.L, mp.p.away))}</b></span><button class="link" data-iascope="dia">Preguntar por todos los partidos</button></div>`
     : (iaScopeAuto() !== "dia" ? `<div class="ia-scope"><span>Sobre todos los partidos</span><button class="link" data-iascope="${iaScopeAuto()}">Volver a este partido</button></div>` : "");
-  const welcome = `<div class="ia-hello"><span class="ia-orb" aria-hidden="true">✦</span><h2>Bienvenido a <span class="ia-grad">Ballytics IA</span> <span class="ia-beta">Beta</span></h2>
+  const welcome = `<div class="ia-hello"><span class="ia-orb" aria-hidden="true">${IAI}</span><h2>Bienvenido a <span class="ia-grad">Ballytics IA</span> <span class="ia-beta">Beta</span></h2>
     <p>${mp ? `Pregúntame lo que quieras de <b>${esc(corto(mp.L, mp.p.home))} vs ${esc(corto(mp.L, mp.p.away))}</b>: favoritos, goles, bajas, cuotas.` : "Soy tu analista de fútbol. Pregúntame por los partidos de hoy, de mañana o del finde, por un equipo, por lo que está en vivo o por cómo le va al modelo."}</p></div>
-    <div class="ia-pop"><span class="lbl">Preguntas populares</span><div class="ia-grid">${sug.map(x => `<button data-iaq="${esc(x)}"><span class="ia-q-ic" aria-hidden="true">✦</span><span>${esc(x)}</span></button>`).join("")}</div></div>`;
+    <div class="ia-pop"><span class="lbl">Preguntas populares</span><div class="ia-grid">${sug.map(x => `<button data-iaq="${esc(x)}"><span class="ia-q-ic" aria-hidden="true">${IAI}</span><span>${esc(x)}</span></button>`).join("")}</div></div>`;
   const last = h.length - 1;
   const fb = (m, i) => m.rid ? `<div class="ia-fb" role="group" aria-label="¿Te sirvió esta respuesta?">${m.v ? `<span class="faint">${m.v > 0 ? "Gracias 👍" : "Gracias, lo revisaremos 👎"}</span>` : `<span class="faint">¿Te sirvió?</span><button data-iavote="1" data-iai="${i}" aria-label="Sí, me sirvió">👍</button><button data-iavote="-1" data-iai="${i}" aria-label="No me sirvió">👎</button>`}</div>` : "";
-  const log = h.map((m, i) => m.r === "ia" ? `<div class="ia-m ia"><span class="ia-av" aria-hidden="true">✦</span><div class="ia-bub">${iaMd(m.t)}${m.cards || ""}${fb(m, i)}${i === last && (m.sug || []).length ? `<div class="ia-next">${m.sug.map(x => `<button data-iaq="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : ""}</div></div>` : `<div class="ia-m yo"><div class="ia-bub">${esc(m.t)}</div></div>`).join("");
+  const log = h.map((m, i) => m.r === "ia" ? `<div class="ia-m ia"><span class="ia-av" aria-hidden="true">${IAI}</span><div class="ia-bub">${iaMd(m.t)}${m.cards || ""}${fb(m, i)}${i === last && (m.sug || []).length ? `<div class="ia-next">${m.sug.map(x => `<button data-iaq="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : ""}</div></div>` : `<div class="ia-m yo"><div class="ia-bub">${esc(m.t)}</div></div>`).join("");
   return `<div class="iachat ${mode}" data-ia="${esc(scope)}">${chip}<div class="ia-scroll">${h.length ? `<div class="ia-log" aria-live="polite">${log}</div>` : welcome}</div>
     <form class="ia-f" data-iaf="${esc(scope)}"><input name="q" maxlength="400" autocomplete="off" placeholder="Pregúntame lo que quieras" aria-label="Tu pregunta"><button class="ia-send" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6 16-3-7z"/></svg></button></form>
     <p class="ia-legal">Respuestas generadas por IA con los datos del modelo; puede equivocarse. No es un consejo de apuesta. +18.</p></div>`;
@@ -977,7 +978,7 @@ function iaRepaint() {
 function iaOpen(scope) {
   let d = document.getElementById("iad");
   if (!d) { d = document.createElement("aside"); d.id = "iad"; d.className = "iad"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Ballytics IA"); d.hidden = true;
-    d.innerHTML = `<div class="iad-in"><header class="iad-h"><span class="ia-ic sm" aria-hidden="true">✦</span><b>Ballytics IA</b><span class="ia-beta">Beta</span><button class="iad-new" data-iareset hidden>Nueva conversación</button><button class="iad-x" data-iaclose aria-label="Cerrar">×</button></header><div class="iad-body"></div></div>`;
+    d.innerHTML = `<div class="iad-in"><header class="iad-h"><span class="ia-ic sm" aria-hidden="true">${IAI}</span><b>Ballytics IA</b><span class="ia-beta">Beta</span><button class="iad-new" data-iareset hidden>Nueva conversación</button><button class="iad-x" data-iaclose aria-label="Cerrar">×</button></header><div class="iad-body"></div></div>`;
     document.body.appendChild(d); }
   IASCOPE = scope || iaScopeAuto(); d.hidden = false; document.body.classList.add("ia-open"); iaRepaint();
   setTimeout(() => { const i = d.querySelector(".ia-f input"); if (i && window.innerWidth > 760) i.focus(); }, 50);
@@ -989,7 +990,7 @@ async function iaAsk(scope, q) {
   const h = IAH[scope] || (IAH[scope] = []);
   h.push({ r: "yo", t: q }); iaRepaint();
   const box = document.querySelector(`.iachat[data-ia="${CSS.escape(scope)}"]`);
-  if (box) { box.querySelector(".ia-log").insertAdjacentHTML("beforeend", `<div class="ia-m ia wait"><span class="ia-av spin" aria-hidden="true">✦</span><div class="ia-bub"><span class="muted">Revisando los partidos</span> <span class="dots"><i></i><i></i><i></i></span></div></div>`);
+  if (box) { box.querySelector(".ia-log").insertAdjacentHTML("beforeend", `<div class="ia-m ia wait"><span class="ia-av spin" aria-hidden="true">${IAI}</span><div class="ia-bub"><span class="muted">Revisando los partidos</span> <span class="dots"><i></i><i></i><i></i></span></div></div>`);
     box.querySelector(".ia-f button").disabled = true; const sc = box.querySelector(".ia-scroll"); sc.scrollTop = sc.scrollHeight; }
   try {
     let ctx, tipo, idmap = {}; const mp = iaMatchOf(scope);
@@ -1018,10 +1019,10 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("ia-open")) iaClose(); });
 // botón flotante en todas las pantallas
-(function () { const f = document.createElement("button"); f.id = "iafab"; f.setAttribute("data-iaopen", ""); f.setAttribute("aria-label", "Abrir Ballytics IA"); f.innerHTML = `<span aria-hidden="true">✦</span><b>IA</b>`; document.body.appendChild(f); })();
+(function () { const f = document.createElement("button"); f.id = "iafab"; f.setAttribute("data-iaopen", ""); f.setAttribute("aria-label", "Abrir Ballytics IA"); f.innerHTML = `<span aria-hidden="true">${IAI}</span><b>IA</b>`; document.body.appendChild(f); })();
 // en el partido: tarjeta corta que abre la IA con ese partido
 function iaTeaser(p) {
-  return `<div class="panel iateaser"><div class="ia-h"><span class="ia-ic" aria-hidden="true">✦</span><div><h3>Pregúntale a la IA</h3><small class="muted">Te explica este partido con las probabilidades y cuotas de Ballytics</small></div><button class="btn sm" data-iaopen="p:${esc(p.id)}">Abrir chat</button></div>
+  return `<div class="panel iateaser"><div class="ia-h"><span class="ia-ic" aria-hidden="true">${IAI}</span><div><h3>Pregúntale a la IA</h3><small class="muted">Te explica este partido con las probabilidades y cuotas de Ballytics</small></div><button class="btn sm" data-iaopen="p:${esc(p.id)}">Abrir chat</button></div>
     <div class="ia-row">${IA_SUG.p.slice(0, 4).map(x => `<button data-iaq="${esc(x)}" data-iascopeq="p:${esc(p.id)}">${esc(x)}</button>`).join("")}</div></div>`;
 }
 function vIA() {
@@ -1164,7 +1165,7 @@ function vInicio() {
 
   return `<section class="view home" aria-labelledby="h-inicio">
     <h1 id="h-inicio" class="sr">Ballytics: probabilidades de fútbol</h1>
-    <p class="promise">Probabilidades de fútbol con un <button class="link" data-go="registro">registro público</button> de cada predicción. <button class="ia-cta" data-iaopen><span aria-hidden="true">✦</span> Pregúntale a la IA</button></p>
+    <p class="promise">Probabilidades de fútbol con un <button class="link" data-go="registro">registro público</button> de cada predicción. <button class="ia-cta" data-iaopen><span aria-hidden="true">${IAI}</span> Pregúntale a la IA</button></p>
     <div class="home-grid">
       ${side}
       <div class="hmain">
@@ -2853,12 +2854,12 @@ async function shareImage(L, p, fmt) {
   const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#0f1a36"); g.addColorStop(.55, "#0a0f1e"); g.addColorStop(1, "#160f2e");
   x.fillStyle = g; x.fillRect(0, 0, W, H);
   const glow = (cx, cy, r, col) => { const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r); rg.addColorStop(0, col); rg.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = rg; x.fillRect(0, 0, W, H); };
-  glow(160, 120, 560, "rgba(61,139,255,.35)"); glow(960, 1250, 600, "rgba(177,140,255,.28)");
+  glow(160, 120, 560, "rgba(61,139,255,.35)"); glow(960, 1250, 600, "rgba(255,138,76,.28)");
   const D1 = "'Archivo Cond', 'Arial Narrow', sans-serif", D2 = "'Source Sans 3', system-ui, sans-serif", D3 = "'Archivo Cond', 'Arial Narrow', sans-serif", DW = "'Archivo Wide', 'Archivo', sans-serif";
   try { await Promise.all([`700 40px ${D1}`, `500 30px ${D2}`, `800 44px ${DW}`].map(f => document.fonts.load(f))); } catch (e) {}
   // marca: la B de la barra 1-X-2
   x.save(); x.translate(62, 62); x.scale(1.25, 1.25);
-  [["#3d8bff", "M17 10.5H31a10 10 0 0 1 0 20H17a3 3 0 0 1-3-3v-14a3 3 0 0 1 3-3z"], ["#5d6b85", "M17 33.5h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-8a3 3 0 0 1-3-3v-14a3 3 0 0 1 3-3z"], ["#b18cff", "M32 33.5h8a10 10 0 0 1 0 20h-8a2 2 0 0 1-2-2v-16a2 2 0 0 1 2-2z"]]
+  [["#3d8bff", "M17 10.5H31a10 10 0 0 1 0 20H17a3 3 0 0 1-3-3v-14a3 3 0 0 1 3-3z"], ["#5d6b85", "M17 33.5h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-8a3 3 0 0 1-3-3v-14a3 3 0 0 1 3-3z"], ["#ff8a4c", "M32 33.5h8a10 10 0 0 1 0 20h-8a2 2 0 0 1-2-2v-16a2 2 0 0 1 2-2z"]]
     .forEach(([c, d]) => { x.fillStyle = c; x.fill(new Path2D(d)); });
   x.restore();
   x.fillStyle = "#f1f4f9"; x.font = `800 44px ${DW}`; x.textBaseline = "middle"; x.fillText("Ballytics", 150, 104);
@@ -2873,10 +2874,10 @@ async function shareImage(L, p, fmt) {
     x.fillStyle = "#e8edf7"; x.font = `700 46px ${D1}`; const n = corto(L, t).toUpperCase(); x.fillText(n.length > 16 ? n.slice(0, 15) + "…" : n, cx, 545); };
   crest(270, p.home); crest(810, p.away);
   x.fillStyle = "#8792a6"; x.font = `600 34px ${D1}`; x.fillText("VS", W / 2, 397);
-  x.font = `700 120px ${D1}`; x.fillStyle = "#3d8bff"; x.fillText(dec(p.lh, 1), 270, 670); x.fillStyle = "#b18cff"; x.fillText(dec(p.la, 1), 810, 670);
+  x.font = `700 120px ${D1}`; x.fillStyle = "#3d8bff"; x.fillText(dec(p.lh, 1), 270, 670); x.fillStyle = "#ff8a4c"; x.fillText(dec(p.la, 1), 810, 670);
   x.fillStyle = "#8792a6"; x.font = `600 26px ${D1}`; x.fillText("GOLES ESPERADOS", W / 2, 670);
   const bx = 90, bw = W - 180, by = 790, bh = 34; let off = bx;
-  [[p.pH, "#3d8bff"], [p.pD, "#56627a"], [p.pA, "#b18cff"]].forEach(([v, col]) => { x.fillStyle = col; x.beginPath(); x.roundRect(off, by, bw * v - 6, bh, 10); x.fill(); off += bw * v; });
+  [[p.pH, "#3d8bff"], [p.pD, "#56627a"], [p.pA, "#ff8a4c"]].forEach(([v, col]) => { x.fillStyle = col; x.beginPath(); x.roundRect(off, by, bw * v - 6, bh, 10); x.fill(); off += bw * v; });
   x.font = `600 40px ${D3}`; x.fillStyle = "#fff";
   x.textAlign = "left"; x.fillText(pct(p.pH), bx, by + 90); x.textAlign = "center"; x.fillText(pct(p.pD), W / 2, by + 90); x.textAlign = "right"; x.fillText(pct(p.pA), W - bx, by + 90);
   x.font = `500 28px ${D2}`; x.fillStyle = "#8792a6";
@@ -4195,7 +4196,7 @@ function saveProde(code, nombre) { const l = myProdes().filter(x => x.code !== c
 /* iniciales y color fijo por apodo, para los avatares del prode */
 const prIni = n => { const w = String(n || "?").trim().split(/\s+/).filter(Boolean); return ((w[0] || "?")[0] + (w.length > 1 ? w[w.length - 1][0] : (w[0] || "").slice(1, 2))).toUpperCase(); };
 const prNom = r => r && r.bot ? "Ballytics" : (r && r.alias) || "";
-const prAvatar = (r, cls = "") => r && r.bot ? `<span class="pav bot ${cls}" aria-hidden="true">✦</span>` : `<span class="pav ${cls}" style="--c:${hashColor(String((r && r.alias) || "?"))}" aria-hidden="true">${esc(prIni(r && r.alias))}</span>`;
+const prAvatar = (r, cls = "") => r && r.bot ? `<span class="pav bot ${cls}" aria-hidden="true">${IAI}</span>` : `<span class="pav ${cls}" style="--c:${hashColor(String((r && r.alias) || "?"))}" aria-hidden="true">${esc(prIni(r && r.alias))}</span>`;
 const PR_TROFEO = `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="prg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#f29a1f"/></linearGradient></defs><path d="M38 18h44v22c0 14-9 26-22 26S38 54 38 40z" fill="url(#prg)"/><path d="M38 26H24c0 14 6 22 16 24M82 26h14c0 14-6 22-16 24" fill="none" stroke="#ffc24a" stroke-width="6" stroke-linecap="round"/><rect x="54" y="64" width="12" height="18" rx="3" fill="#f2a52b"/><rect x="40" y="82" width="40" height="12" rx="4" fill="#ffc24a"/><rect x="34" y="94" width="52" height="10" rx="4" fill="#d9871a"/><path d="M60 28l3.6 7.3 8 1.2-5.8 5.7 1.4 8L60 46.4l-7.2 3.8 1.4-8-5.8-5.7 8-1.2z" fill="#fff8e6"/></svg>`;
 function vProde() {
   const code = (R.id || "").toUpperCase();
@@ -4206,7 +4207,7 @@ function vProde() {
   return `<section class="view prode" aria-labelledby="h-prode"><h1 id="h-prode">Prode</h1>${vHub("prode")}
     <div class="pr-hero"><div class="pr-hero-txt"><span class="pr-kick">Prode Ballytics</span><h2>Pronostica con tus amigos y desafía al modelo</h2>
       <p>Marcador exacto: <b>3 puntos</b>. Ganador o empate: <b>1 punto</b>. Los pronósticos de los demás se ven cuando empieza cada partido.</p>
-      <div class="pr-pts"><span><b class="num">3</b>exacto</span><span><b class="num">1</b>resultado</span><span class="ia"><b>✦</b>Ballytics juega contigo</span></div></div>
+      <div class="pr-pts"><span><b class="num">3</b>exacto</span><span><b class="num">1</b>resultado</span><span class="ia">${IAI}Ballytics juega contigo</span></div></div>
       <div class="pr-trofeo">${PR_TROFEO}</div></div>
     ${L.length ? `<h2 class="pr-h">Mis prodes</h2><div class="pr-mine">${L.map(p => `<button class="pr-card" data-go="prode" data-id="${esc(p.code)}"><span class="pr-card-ic">${PR_TROFEO}</span><span class="pr-card-t"><b>${esc(p.nombre)}</b><small>Código <span class="num">${esc(p.code)}</span></small></span><span class="pr-card-go" aria-hidden="true">→</span></button>`).join("")}</div>` : ""}
     <div class="pr-steps">${pasos.map(([n, t, d]) => `<div class="pr-step"><span class="num">${n}</span><b>${t}</b><small>${d}</small></div>`).join("")}</div>
@@ -4295,7 +4296,7 @@ async function vFillProde(code) {
         <div class="pr-mtop"><small>${esc(e.comp)}</small><small class="num">${hhmm(e.date)}</small></div>
         <div class="pr-team">${logo(e.h)}<b>${esc(e.h.name)}</b>${step(a || "", e.h.name)}</div>
         <div class="pr-team">${logo(e.a)}<b>${esc(e.a.name)}</b>${step(b || "", e.a.name)}</div>
-        <div class="pr-mbot"><span class="pok">${mine[e.id] ? "Guardado" : "Sin pronóstico"}</span>${top ? `<button type="button" class="pr-sug" data-sug="${esc(top)}" title="El marcador más probable según el modelo">✦ Ballytics ve ${esc(top)}</button>` : ""}</div></div>`; }).join("")}</div></div>`; }).join("")
+        <div class="pr-mbot"><span class="pok">${mine[e.id] ? "Guardado" : "Sin pronóstico"}</span>${top ? `<button type="button" class="pr-sug" data-sug="${esc(top)}" title="El marcador más probable según el modelo">Ballytics ve ${esc(top)}</button>` : ""}</div></div>`; }).join("")}</div></div>`; }).join("")
     : `<div class="panel empty">No hay partidos de las competiciones principales en los próximos 7 días. Marca competiciones con ⭐ en En vivo para incluirlas.</div>`;
 }
 /* botones − y + del marcador, y "usar el marcador de Ballytics" */
