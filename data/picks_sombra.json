@@ -10,6 +10,72 @@
    "fijado": "2026-12-25T00:54Z",
    "tarde": false,
    "picks": []
+  },
+  "2026-12-26": {
+   "fijado": "2026-12-25T23:59Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401880069",
+     "liga": "championship",
+     "kickoff": "2026-12-26T15:00Z",
+     "home": "Queens Park Rangers",
+     "away": "Bristol City",
+     "est": "favorito_medio",
+     "lado": "H",
+     "prob": 0.5918,
+     "cuota": 1.667,
+     "cierre": 1.667,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401879196",
+     "liga": "premier",
+     "kickoff": "2026-12-26T15:00Z",
+     "home": "Ipswich Town",
+     "away": "Brentford",
+     "est": "favorito_medio",
+     "lado": "A",
+     "prob": 0.5845,
+     "cuota": 1.667,
+     "cierre": 1.667,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401878499",
+     "liga": "escocia2",
+     "kickoff": "2026-12-26T15:00Z",
+     "home": "Dunfermline Athletic",
+     "away": "Raith Rovers",
+     "est": "favorito_medio",
+     "lado": "H",
+     "prob": 0.5828,
+     "cuota": 1.667,
+     "cierre": 1.667,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401879680",
+     "liga": "championship",
+     "kickoff": "2026-12-26T15:00Z",
+     "home": "Stoke City",
+     "away": "Wrexham",
+     "est": "goles",
+     "lado": "U",
+     "prob": 0.6278,
+     "cuota": 1.541,
+     "cierre": 1.541,
+     "res": null,
+     "hg": null,
+     "ag": null
+    }
+   ]
   }
  },
  "reglas": {
@@ -31,7 +97,7 @@
    "acierto": null,
    "esperado": null,
    "clv": null,
-   "pendientes": 0,
+   "pendientes": 3,
    "pasa": false
   },
   "goles": {
@@ -42,7 +108,7 @@
    "acierto": null,
    "esperado": null,
    "clv": null,
-   "pendientes": 0,
+   "pendientes": 1,
    "pasa": false
   },
   "valor_ajustado": {
@@ -57,5 +123,5 @@
    "pasa": false
   }
  },
- "actualizado": "2026-12-25T19:50Z"
+ "actualizado": "2026-12-25T23:59Z"
 }

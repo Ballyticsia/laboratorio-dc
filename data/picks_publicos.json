@@ -4986,6 +4986,57 @@
    "fijado": "2026-12-24T22:55Z",
    "tarde": false,
    "picks": []
+  },
+  "2026-12-26": {
+   "fijado": "2026-12-25T23:59Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401878302",
+     "liga": "escocia",
+     "kickoff": "2026-12-26T15:00Z",
+     "home": "Celtic",
+     "away": "Motherwell",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.8216,
+     "cuota": 1.2,
+     "cierre": 1.2,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401880044",
+     "liga": "leagueone",
+     "kickoff": "2026-12-26T15:00Z",
+     "home": "Luton Town",
+     "away": "Bromley",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.7821,
+     "cuota": 1.25,
+     "cierre": 1.25,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401878497",
+     "liga": "escocia2",
+     "kickoff": "2026-12-26T15:00Z",
+     "home": "Partick Thistle",
+     "away": "Queen's Park",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.773,
+     "cuota": 1.263,
+     "cierre": 1.263,
+     "res": null,
+     "hg": null,
+     "ag": null
+    }
+   ]
   }
  },
  "reglas": {
@@ -5001,7 +5052,7 @@
    }
   ]
  },
- "actualizado": "2026-12-25T19:50Z",
+ "actualizado": "2026-12-25T23:59Z",
  "valor_pausa": {
   "dia": "2026-12-25",
   "n": 149,
