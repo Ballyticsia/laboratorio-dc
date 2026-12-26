@@ -9,8 +9,8 @@
 | Núcleo de reglas | chess.js para legalidad, FEN, SAN; análisis propio (piezas colgadas, intercambio estático, zona del rey, horquillas, clavadas, enfiladas, descubiertos, jaque doble) | `tests/rules.test.ts` |
 | Motor | Stockfish 19 lite (WASM) en un Web Worker; motor JS de respaldo si el WASM no carga | Navegador: Configuración muestra «Stockfish (WebAssembly)»; laboratorio muestra las 3 mejores jugadas |
 | Clasificación de jugadas | excelente / buena / razonable / imprecisión / error / error grave por pérdida en centipeones; las jugadas razonables no se marcan como error | `tests/rules.test.ts`, partida guiada en navegador |
-| Currículo | 30 lecciones, niveles 0–7, cada una con los 9 pasos (intuitiva, técnica, demostración, ejemplo, guiado, independiente, corrección razonada, transferencia, evaluación) | `tests/curriculum.test.ts` (estructura, legalidad de todas las jugadas) |
-| Calidad de los ejercicios | 95 ejercicios de jugada revisados con Stockfish; posiciones legales | `npm run validate:engine` → «Sin problemas»; test de posiciones legales |
+| Currículo | 48 lecciones, niveles 0–7, cada una con los 9 pasos (intuitiva, técnica, demostración, ejemplo, guiado, independiente, corrección razonada, transferencia, evaluación) | `tests/curriculum.test.ts` (estructura, legalidad de todas las jugadas) |
+| Calidad de los ejercicios | 160 ejercicios de jugada revisados con Stockfish; posiciones legales y con el material igualado antes de la táctica (que no se gane «porque sí»). Las 18 lecciones nuevas se revisaron además con Stockfish 16 completo: solución, línea del rival, demostraciones y alternativas casi iguales | `npm run validate:engine` → «Sin problemas»; `scripts/lessons/check_lessons.py` (ver `scripts/lessons/README.md`); test de posiciones legales |
 | Progreso | dominio por concepto, repaso espaciado (SM-2), historial de errores convertido en ejercicios, XP, logros, meta diaria; exportar/importar | `tests/progress.test.ts` |
 | Páginas | Inicio, Academia, Profesor, Pensar, Tácticas, Estrategia, Medio juego, Finales, Mate, Visualización, Laboratorio, Aperturas, Jugar (guiado, semiguiado o independiente; blancas o negras; dificultad ajustable), Mis partidas, Errores, Problemas, Contrarreloj, Desafíos y exámenes, Diagnóstico, Configuración | `tests/ui.test.tsx`; Playwright en 1366 px y iPhone 13: sin errores ni desbordes |
 | Aperturas | Italiana, Española, Escocesa, Londres, Gambito de dama (blancas); Siciliana, Francesa, Caro-Kann (negras): ideas por jugada, plan de peones, trampas, práctica con desvíos juzgados por el motor | `tests/content.test.ts` (líneas legales); navegador |
@@ -22,10 +22,10 @@
 | Relojes | 3+2, 5+3, 10+5, 15+10, 30 min o sin reloj; incremento por jugada, aviso de poco tiempo, derrota por tiempo; se pausa al cambiar de app | `tests/mobile.test.ts` (formato y lectura); visor: tiempos e incrementos correctos |
 | Partida a medias | La partida en curso se guarda en cada jugada y al cerrar o recargar (con el tiempo que lleva pensando el bando que mueve). Inicio y Jugar ofrecen «Continuar»; una jugada guardada imposible no rompe la pantalla, se recupera la parte válida | Visor: recargar y continuar con los relojes exactos; `tests/ui.test.tsx` |
 | Práctica rápida | Sesiones de 3, 5 o 10 minutos: primero tus errores de partida con repaso pendiente, luego conceptos que tocan o que fallas, luego ejercicios de tus lecciones (sin desafíos largos ni repetidos); resumen y XP al final | `tests/mobile.test.ts`, `tests/ui.test.tsx`; visor |
-| Contrarreloj | Problemas uno tras otro, de menos a más difíciles (tandas de tres por nivel, del 0 al 7), en 3 minutos, 5 minutos o sin reloj; con tres errores termina. Sin pistas y un solo intento. Récord por modalidad y últimas sesiones, sincronizados. Los fallados pasan al historial de errores. Usa los 128 problemas de tablero de las lecciones | `tests/rush.test.ts`; visor: tres fallos terminan la sesión y queda guardada |
+| Contrarreloj | Problemas uno tras otro, de menos a más difíciles (tandas de tres por nivel, del 0 al 7), en 3 minutos, 5 minutos o sin reloj; con tres errores termina. Sin pistas y un solo intento. Récord por modalidad y últimas sesiones, sincronizados. Los fallados pasan al historial de errores. Usa los 199 problemas de tablero de las lecciones | `tests/rush.test.ts`; visor: tres fallos terminan la sesión y queda guardada |
 | Puntuación estimada | Al estilo Elo, empieza en 800 y se calcula con tus partidas «contra la computadora» (sin ayuda, desde la posición inicial) frente a la fuerza aproximada de cada nivel. Gráfica partida a partida en Mis partidas, cambio tras cada partida y cifra en el inicio. Es propia de la app: no es un Elo FIDE | `tests/rating.test.ts`; visor con partidas de ejemplo |
 | Diseño más didáctico | Cada módulo tiene color e icono propios (Academia, camino de niveles con anillos de progreso, páginas de módulo, problemas). Lección: «La idea» destacada, pasos agrupados en Entender, Practicar y Comprobar con un icono por paso, un profesor dibujado que explica en globos, vocabulario y leyenda de lo que significan las marcas del tablero. Ejercicios: ✓ o ✕ sobre la casilla jugada y aviso grande con la experiencia ganada (la misma que se suma). Revisión: icono de la categoría sobre la casilla, flecha verde con la mejor jugada y tarjeta con «Reintentar». Inicio con accesos grandes y un rival sugerido según tu puntuación | `tests/visual.test.tsx`; visor en claro y oscuro, 390/700/1280 px |
-| Problemas por tema | Los 128 problemas de tablero de las lecciones, agrupados por tema (horquilla, clavada, mate en uno…). Puntuación propia de problemas (empieza en 800): cada uno tiene una dificultad según su nivel; se elige el más cercano a tu puntuación y no repite los 30 últimos. Solo cuenta como acierto sin pistas. Muestra los temas que más te cuestan. Sincronizado | `tests/puzzles.test.ts`; visor: un problema fallado baja la puntuación y «Siguiente» carga otro |
+| Problemas por tema | Los 199 problemas de tablero de las lecciones, agrupados por tema (horquilla, clavada, mate en uno…). Puntuación propia de problemas (empieza en 800): cada uno tiene una dificultad según su nivel; se elige el más cercano a tu puntuación y no repite los 30 últimos. Solo cuenta como acierto sin pistas. Muestra los temas que más te cuestan. Sincronizado | `tests/puzzles.test.ts`; visor: un problema fallado baja la puntuación y «Siguiente» carga otro |
 | Rivales con personalidad | Cada nivel de la computadora es un personaje inventado con nombre, avatar, historia y estilo (impulsivo, agresivo, sólido, atacante, posicional, táctico, clásico, preciso; el 10 es Stockfish). El estilo solo desempata entre jugadas de valor parecido (nunca más de 1,2 peones peores) y pesa menos en los niveles fuertes. Dicen frases al empezar, al capturar, al dar jaque y al terminar | `tests/personas.test.ts`; visor: Lucía saluda y responde a 1.e4 |
 | Nombre de la apertura | Unas 100 líneas en español (abiertas, semiabiertas, cerradas, indias y de flanco), reconocidas por la posición para que valgan las transposiciones. Se ve encima de las jugadas mientras juegas y en el informe, con enlace al repertorio si la apertura está en Aperturas. En Mis partidas, tabla de puntos por apertura | `tests/openings-names.test.ts`; visor con partidas de ejemplo |
 | Revisión de partida | Precisión, jugadas por categoría con icono (la mejor, excelente, buena, razonable, imprecisión, error, error grave, golpe que se escapó), gráfica de ventaja que se toca para ir a la jugada, con los errores marcados | Visor: partida analizada de principio a fin |
@@ -37,7 +37,7 @@
 | Vega personalizable | Nombre propio y 5 personalidades (cercana, tranquila, entusiasta, exigente, divertida) que cambian sus frases y su estilo con Claude; los hechos siguen saliendo del motor | `tests/mobile.test.ts` |
 | Motor dentro de claude.ai | Stockfish 10 (asm.js) cargado desde jsDelivr dentro de un worker, con tiempo máximo por jugada; si no carga, el motor interno | Visor con el archivo servido localmente: carga y juega; sin red: cae al motor interno sin errores visibles |
 | Diseño | Identidad de sitio de ajedrez: fondo blanco, cabecera negra con cinco secciones (Inicio, Aprender, Jugar, Entrenar, Mis partidas) y sus páginas en pestañas, tablero de madera y un rojo de torneo como acento (se puede cambiar). Botones en tinta, superficies planas con líneas finas en vez de tarjetas sobre fondo gris. Schibsted Grotesk para títulos e interfaz y Literata para el texto de las lecciones, incluidas en la app. Iconos Lucide. En el celular: menú a pantalla completa y barra inferior. Tema «Automático» que sigue a claude.ai o al dispositivo. Los valores por defecto antiguos se cambiaron una sola vez; lo que elijas después se respeta | `tests/ui.test.tsx` (tema), `tests/mobile.test.ts` (cambio único de valores por defecto); visor a 390, 700 y 1280 px, claro y oscuro: 19 pantallas sin desbordes |
-| Academia con diagramas | Cada lección se muestra con el diagrama de su posición clave (con sus flechas y marcas), un resumen, cuántos pasos y ejercicios tiene y en qué estado vas. Arriba, el método explicado en tres etapas: entender (pasos 1–4), practicar (5–7) y comprobar (8–9) | `tests/diagram.test.ts`: las 30 lecciones tienen un diagrama con una posición válida; visor a 390, 700 y 1280 px |
+| Academia con diagramas | Cada lección se muestra con el diagrama de su posición clave (con sus flechas y marcas), un resumen, cuántos pasos y ejercicios tiene y en qué estado vas. Arriba, el método explicado en tres etapas: entender (pasos 1–4), practicar (5–7) y comprobar (8–9) | `tests/diagram.test.ts`: las 48 lecciones tienen un diagrama con una posición válida; visor a 390, 700 y 1280 px |
 | Inicio con racha y progreso visual | Arriba, un saludo con tu nivel (anillo de experiencia) y la racha con los siete días de la semana (hechos, hoy y los que faltan) y qué hacer para no perderla. La racha cuenta cualquier actividad (ejercicios, lecciones, problemas, contrarreloj y partidas) y se muestra cortada si pasó un día entero sin entrenar. La siguiente lección trae su diagrama y su módulo; «Hoy» muestra cuántas tareas llevas. «Tu progreso» en tarjetas: puntuación en partidas y en problemas con su minigráfica, lecciones dominadas y aciertos a la primera. Tu última partida con resultado, precisión y botón para revisarla; calendario de las últimas 12 semanas; conceptos para reforzar con su barra de dominio; las 15 medallas con icono y color (en gris y con candado las que faltan). Ideas tomadas de cómo Chess.com cuenta las rachas, según sus artículos públicos; diseño propio | `tests/home.test.tsx` (racha: sube, no se duplica, se corta; problemas y contrarreloj cuentan; tarjetas, última partida, calendario y medallas); visor: 390 y 1280 px, claro y oscuro, con progreso de prueba y sin progreso |
 | Ejercicio del día | En el inicio, un ejercicio real de tus lecciones empezadas (o de los fundamentos), elegido por la fecha local: el mismo todo el día. Se resuelve en el tablero, cuenta como práctica y queda marcado como hecho al recargar o en otro dispositivo | `tests/daily.test.ts`; visor: resuelto con Ab5 y «Resuelto» tras recargar |
 | Protección ante fallos | Si una pantalla falla aparece un aviso con «Reintentar», «Ir al inicio» y, en una partida, «Descartar la partida a medias», en vez de una página en blanco | `tests/boundary.test.tsx` |
@@ -58,12 +58,13 @@
 - **Vega con Claude**: la respuesta real de Claude y la voz real solo se pueden oír abriendo la página en claude.ai (aquí se comprobó hasta el permiso de uso). Fuera de claude.ai usa la voz y el micrófono del navegador si existen.
 - **Profesor con IA (servidor propio)**: no se probó con una llamada real a la API porque este entorno no tiene
   credenciales. El servidor, el saneado y el modo sin credenciales sí están probados.
-- **Temas sin lección propia todavía** (la app los muestra como «en preparación», no como
-  terminados): desviación, atracción, eliminación del defensor, sobrecarga, interferencia,
-  jugadas intermedias, piezas atrapadas; casillas fuertes, estructuras de peones, alfil
-  bueno y malo, cuándo cambiar, espacio; todo el módulo de medio juego (ataque al rey,
-  coordinación, minorías, rupturas, transición); peones pasados, zugzwang y triangulación,
-  piezas menores en finales; mates árabe, Anastasia, Boden y asfixiado.
+- **Temas cubiertos dentro de otra lección**: cada tema de las páginas de módulo enlaza con la
+  lección que lo enseña (`tests/topics.test.ts` comprueba que ninguno queda sin lección). Algunos
+  no tienen lección propia sino una parte de otra: «Ventaja de espacio» y «Transición al final»
+  están en «Cuándo cambiar piezas»; «Coordinación de piezas», en «Ataque al rey enrocado».
+- **Triangulación**: se explica con texto y una pregunta en la lección de zugzwang, pero no tiene
+  ejercicio de tablero. Se buscaron posiciones con Stockfish y ninguna era lo bastante limpia
+  (una sola jugada correcta y fácil de explicar); no quise poner una dudosa.
 - **Validación por motor**: cubre los ejercicios de «jugada». Los ejercicios de objetivo
   (dar mate en N, coronar) se juegan contra Stockfish en la app; las posiciones son legales
   y las ganadoras se comprobaron a mano con el motor, pero no hay prueba automática de que
@@ -71,7 +72,7 @@
 - **Revisión en el visor**: el visor no carga Stockfish, así que las categorías se comprobaron con
   el motor interno, que es más débil (por ejemplo, llama «error grave» a 5.Cxe5 del mate de Legal).
   En claude.ai la revisión usa Stockfish.
-- **Problemas por tema**: son los 128 problemas de las lecciones, no una base grande como la
+- **Problemas por tema**: son los 199 problemas de las lecciones, no una base grande como la
   de Lichess (este entorno no tiene acceso a ella). La dificultad de cada uno sale de su nivel,
   no de cuánta gente lo resolvió.
 - **Rivales**: los personajes son inventados. El estilo cambia preferencias entre jugadas
@@ -91,12 +92,33 @@
 
 ## Pendiente (siguientes fases)
 
-1. Lecciones para los temas «en preparación» de la lista anterior.
+1. Un ejercicio de tablero de triangulación y lecciones propias para espacio y transición al final.
 2. Prueba automática de los ejercicios de objetivo contra el motor.
 3. Probar el profesor IA con credenciales reales.
 4. División del paquete JS por rutas.
 
 ## Registro de verificación de esta fase
+
+Lecciones que faltaban (26-12-2026):
+
+- 18 lecciones nuevas (de 30 a 48): siete de táctica (desviación, atracción, eliminación del
+  defensor, sobrecarga, interferencia, jugadas intermedias, piezas atrapadas), cuatro de
+  estrategia (puestos avanzados, estructuras de peones, alfil bueno y malo, cuándo cambiar), dos
+  de medio juego (ataque al rey enrocado, rupturas y juego de minorías), dos de finales (zugzwang,
+  piezas menores) y tres de mate (árabe y Anastasia, Boden y asfixiado, escalera).
+- Cada posición se comprobó con Stockfish 16 (`scripts/lessons/check_lessons.py`, de 500.000 a
+  3.000.000 de nodos): la solución es la mejor jugada o está a menos de 40 centipeones, cada
+  respuesta de la línea es la mejor defensa y ninguna jugada de las demostraciones pierde más de
+  150 centipeones (salvo las que enseñan a propósito qué pasa si se juega mal). Las posiciones que
+  fallaron se rehicieron (por ejemplo, un alfil que quedaba colgado o un mate en la última fila
+  que estropeaba la idea).
+- También se corrigieron ejercicios antiguos que el motor señaló: la posición de la séptima fila
+  (Td8 ya era mate), varias de horquilla, clavada y ataque descubierto, y las dos enfiladas de dama
+  contra torre, que ahora tienen el material igualado (en una se acepta también …Dh8, que clava la
+  torre y la gana igual).
+- Las páginas de módulo ya no adivinan qué temas faltan por la primera palabra del título: cada
+  tema dice qué lección lo enseña y enlaza con ella.
+- `npx tsc --noEmit`: sin errores. `npm test`: 185 pruebas pasan (1 omitida a propósito).
 
 Inicio con racha y progreso visual (25-12-2026):
 

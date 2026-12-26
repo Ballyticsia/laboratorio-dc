@@ -231,9 +231,9 @@ export const LEVEL3 = [
         { san: 'Rxh4', text: 'Y la torre negra cae.' },
       ],
     },
-    guided: { type: 'move', fen: '8/8/2k5/8/8/8/6r1/Q3K3 w - - 0 1', prompt: 'Gana la torre con una enfilada.', solutions: ['Qa8+'], verify: 'skewer', hints: ['El rey negro y la torre están en la misma diagonal.', 'Da jaque desde el extremo de esa diagonal.'], explanation: 'Da8+ y, cuando el rey se aparte, Dxg2.' },
+    guided: { type: 'move', fen: '8/4bp1p/2k5/8/8/8/6r1/Q3K3 w - - 0 1', prompt: 'Gana la torre con una enfilada.', solutions: ['Qa8+'], verify: 'skewer', hints: ['El rey negro y la torre están en la misma diagonal.', 'Da jaque desde el extremo de esa diagonal.'], wrong: { 'Qa6+': 'Es jaque, pero todavía no gana la torre. Busca el jaque desde el extremo de la diagonal donde están el rey y la torre.' }, explanation: 'Da8+ y, cuando el rey se aparte, Dxg2.' },
     independent: { type: 'move', fen: '7R/8/8/4k3/8/8/K7/4r3 w - - 0 1', prompt: 'Gana la torre negra.', solutions: ['Re8+'], verify: 'skewer', hints: ['Rey y torre negros comparten columna.'], explanation: 'Te8+ y tras mover el rey, Txe1.' },
-    transfer: { type: 'move', fen: 'q7/6R1/8/8/8/2K5/8/7k b - - 0 1', orientation: 'b', prompt: 'Juegas con negras. Gana la torre blanca.', solutions: ['Qa1+'], verify: 'skewer', hints: ['El rey blanco y la torre comparten diagonal.'], explanation: '…Da1+ y tras mover el rey, …Dxg7.' },
+    transfer: { type: 'move', fen: 'q7/6R1/7p/8/8/2K3P1/4BP2/7k b - - 0 1', orientation: 'b', prompt: 'Juegas con negras. Gana la torre blanca.', solutions: ['Qa1+', 'Qh8'], verify: 'skewer', hints: ['El rey blanco y la torre comparten diagonal.'], explanation: '…Da1+ es la enfilada: el rey tiene que apartarse y cae la torre de g7. …Dh8 también gana: clava la torre contra su rey en la misma diagonal.' },
     assessment: [
       { type: 'move', fen: '8/B7/3k4/8/8/6q1/8/K7 w - - 0 1', prompt: 'Gana la dama.', solutions: ['Bb8+'], verify: 'skewer', hints: [], explanation: 'Ab8+ y tras apartarse el rey, Axg3.' },
       { type: 'move', fen: '8/8/8/8/8/2k3q1/8/R6K w - - 0 1', prompt: 'Gana la dama.', solutions: ['Ra3+'], verify: 'skewer', hints: [], explanation: 'Ta3+ por la tercera fila; tras mover el rey, Txg3.' },

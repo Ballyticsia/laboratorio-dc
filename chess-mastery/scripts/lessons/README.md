@@ -15,3 +15,5 @@ node /tmp/dump.cjs | python3 scripts/lessons/check_lessons.py 1500000   # nodos 
 
 Cada línea dice `OK`, `MAL` (el ejercicio tiene un problema) o `AVISO` (una demostración muestra
 una jugada que no es la mejor; a veces es a propósito, para enseñar qué pasa si el rival se equivoca).
+Una jugada ilegal en una solución, una línea o una demostración aparece como `MAL … jugada ilegal`
+y la revisión sigue con los demás ejercicios.

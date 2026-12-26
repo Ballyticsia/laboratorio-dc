@@ -195,6 +195,8 @@ p { margin: 0 0 .8em; }
 .chip.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 9%, var(--card)); }
 .chip.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 11%, var(--card)); }
 .chip.accent { color: var(--accent); background: var(--accent-soft); }
+.topic-chips a.chip { color: var(--text); text-decoration: none; border-color: var(--line); background: var(--card); }
+.topic-chips a.chip:hover, .topic-chips a.chip:focus-visible { border-color: var(--accent); color: var(--accent); }
 button.chip { cursor: pointer; border-color: var(--line); background: var(--card); }
 button.chip:hover { border-color: var(--line-2); color: var(--text); }
 .toggle { display: inline-flex; background: var(--bg-2); border-radius: 7px; padding: 3px; gap: 2px; flex-wrap: wrap; }

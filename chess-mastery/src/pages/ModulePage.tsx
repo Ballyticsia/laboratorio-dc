@@ -1,6 +1,6 @@
 import { ArrowLeft, Puzzle, Shuffle } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { LESSONS, conceptName } from '../curriculum';
+import { LESSONS, conceptName, lessonsById } from '../curriculum';
 import type { Exercise, Lesson, ModuleId } from '../curriculum/types';
 import ExerciseRunner, { type ExerciseResult } from '../exercises/ExerciseRunner';
 import { useProgress } from '../progress/store';
@@ -10,49 +10,52 @@ import { MODULE_LOOK, ModuleIcon, ProgressRing, modStyle } from '../components/V
 
 type PageModule = 'tacticas' | 'estrategia' | 'medio' | 'finales' | 'mate' | 'pensar';
 
-const META: Record<PageModule, { title: string; intro: string; modules: ModuleId[]; topics: string[] }> = {
+/** Cada tema del módulo con las lecciones que lo enseñan (un tema sin lecciones aparece como «próximamente»). */
+type Topic = [name: string, lessons: string[]];
+
+export const MODULE_META: Record<PageModule, { title: string; intro: string; modules: ModuleId[]; topics: Topic[] }> = {
   pensar: {
     title: 'Pensar antes de mover', modules: ['pensar'],
     intro: 'La rutina mental que ordena cada decisión: qué cambió, qué amenaza el rival, qué piezas están sueltas, qué jugadas candidatas tengo y si mi jugada es segura.',
-    topics: ['Observar la jugada del rival', 'Piezas desprotegidas', 'Control de casillas', 'Jugada segura', 'Jugadas candidatas', 'Intenciones del rival'],
+    topics: [['Observar la jugada del rival', ['n1-observar']], ['Piezas desprotegidas', ['n1-desprotegidas']], ['Control de casillas', ['n1-control']], ['Jugada segura', ['n1-segura']], ['Jugadas candidatas', ['n1-candidatas']], ['Intenciones del rival', ['n1-intenciones']]],
   },
   tacticas: {
     title: 'Entrenamiento táctico', modules: ['tacticas'],
     intro: 'Golpes tácticos que ganan material o dan mate. Primero aprendes a reconocer el patrón; después lo encuentras solo en posiciones nuevas.',
-    topics: ['Ataque doble', 'Horquilla', 'Clavada', 'Enfilada', 'Ataque y jaque descubierto', 'Jaque doble', 'Desviación', 'Atracción', 'Eliminación del defensor', 'Sobrecarga', 'Interferencia', 'Jugadas intermedias', 'Piezas atrapadas'],
+    topics: [['Ataque doble', ['n3-horquilla']], ['Horquilla', ['n3-horquilla']], ['Clavada', ['n3-clavada']], ['Enfilada', ['n3-enfilada']], ['Ataque y jaque descubierto', ['n3-descubierto']], ['Jaque doble', ['n3-descubierto']], ['Desviación', ['n3-desviacion']], ['Atracción', ['n3-atraccion']], ['Eliminación del defensor', ['n3-eliminacion']], ['Sobrecarga', ['n3-sobrecarga']], ['Interferencia', ['n3-interferencia']], ['Jugadas intermedias', ['n3-intermedia']], ['Piezas atrapadas', ['n3-atrapadas']]],
   },
   estrategia: {
     title: 'Entrenamiento estratégico', modules: ['estrategia'],
     intro: 'Cuando no hay táctica, hay que hacer un plan: mejorar la peor pieza, ocupar columnas abiertas, crear debilidades y decidir cuándo cambiar piezas.',
-    topics: ['Actividad de las piezas', 'Columnas abiertas', 'Casillas fuertes y puestos avanzados', 'Estructuras de peones', 'Alfil bueno y malo', 'Cuándo cambiar piezas', 'Ventaja de espacio'],
+    topics: [['Actividad de las piezas', ['n4-peor-pieza']], ['Columnas abiertas', ['n4-columnas']], ['Casillas fuertes y puestos avanzados', ['n4-puestos']], ['Estructuras de peones', ['n4-estructuras']], ['Alfil bueno y malo', ['n4-alfiles']], ['Cuándo cambiar piezas', ['n4-cambios']], ['Ventaja de espacio', ['n4-cambios']]],
   },
   medio: {
     title: 'Medio juego', modules: ['estrategia', 'avanzado'],
     intro: 'El medio juego combina plan y cálculo: ataque al rey, juego en el flanco, coordinación de piezas y transición al final.',
-    topics: ['Ataque al rey enrocado', 'Coordinación de piezas', 'Juego de minorías', 'Rupturas de peones', 'Transición al final'],
+    topics: [['Ataque al rey enrocado', ['n7-ataque-rey']], ['Coordinación de piezas', ['n7-ataque-rey']], ['Juego de minorías', ['n7-rupturas']], ['Rupturas de peones', ['n7-rupturas']], ['Transición al final', ['n4-cambios']]],
   },
   finales: {
     title: 'Finales', modules: ['finales'],
     intro: 'Con poco material cada tiempo cuenta. Aprende la oposición, la regla del cuadrado, los finales de torre esenciales y a convertir la ventaja.',
-    topics: ['Oposición', 'Regla del cuadrado', 'Peones pasados', 'Zugzwang y triangulación', 'Lucena', 'Philidor', 'Finales de torres', 'Piezas menores'],
+    topics: [['Oposición', ['n6-oposicion']], ['Regla del cuadrado', ['n6-cuadrado']], ['Peones pasados', ['n6-cuadrado']], ['Zugzwang y triangulación', ['n6-zugzwang']], ['Lucena', ['n6-torres']], ['Philidor', ['n6-torres']], ['Finales de torres', ['n6-torres']], ['Piezas menores', ['n6-piezas-menores']]],
   },
   mate: {
     title: 'Academia de jaque mate', modules: ['mate'],
     intro: 'Dar mate es quitarle al rey todas las casillas. Aquí aprendes a ver las casillas de escape, a construir redes de mate y los mates básicos con dama y con torre.',
-    topics: ['Casillas de escape', 'Mate del pasillo', 'Mate de la escalera', 'Dama y rey contra rey', 'Torre y rey contra rey', 'Mate del pastor y su defensa', 'Mate árabe', 'Mate de Anastasia', 'Mate de Boden', 'Mate asfixiado', 'Mate en 1, 2 y 3'],
+    topics: [['Casillas de escape', ['n5-escape']], ['Mate del pasillo', ['n5-escape']], ['Mate de la escalera', ['n5-escalera']], ['Dama y rey contra rey', ['n5-basicos']], ['Torre y rey contra rey', ['n5-basicos']], ['Mate del pastor y su defensa', ['n2-pastor']], ['Mate árabe', ['n5-arabe-anastasia']], ['Mate de Anastasia', ['n5-arabe-anastasia']], ['Mate de Boden', ['n5-boden-asfixiado']], ['Mate asfixiado', ['n5-boden-asfixiado']], ['Mate en 1, 2 y 3', ['n5-patrones', 'n5-boden-asfixiado', 'n5-arabe-anastasia']]],
   },
 };
 
 
 export default function ModulePage({ module }: { module: PageModule }) {
-  const meta = META[module];
+  const meta = MODULE_META[module];
   const p = useProgress();
   const lessons = LESSONS.filter((l) => meta.modules.includes(l.module));
   const [practice, setPractice] = useState(false);
 
-  // Temas que aún no tienen lección propia (se muestran como "en preparación").
-  const covered = new Set(lessons.map((l) => l.title.toLowerCase()));
-  const pending = meta.topics.filter((t) => ![...covered].some((c) => c.includes(t.toLowerCase().split(' ')[0])));
+  // Cada tema enlaza con la lección que lo enseña; los que aún no tienen lección se muestran como «próximamente».
+  const topics = meta.topics.map(([name, ids]) => ({ name, lesson: ids.map((id) => lessonsById[id]).find(Boolean) }));
+  const pending = topics.filter((t) => !t.lesson).map((t) => t.name);
 
   const main = meta.modules[0];
   const dom = lessons.filter((l) => p.lessons[l.id]?.status === 'dominada').length;
@@ -84,6 +87,16 @@ export default function ModulePage({ module }: { module: PageModule }) {
                 <span><b>Problemas por tema</b><span className="muted small">Elige un tema y resuelve problemas a tu nivel, con su propia puntuación.</span></span>
               </Link>
             </div>
+            {topics.some((t) => t.lesson) && (
+              <section className="home-sec" aria-labelledby="mod-topics">
+                <h2 id="mod-topics">Temas</h2>
+                <div className="row topic-chips" style={{ gap: 6 }}>
+                  {topics.filter((t) => t.lesson).map((t) => (
+                    <Link key={t.name} to={`/leccion/${t.lesson!.id}`} className="chip" title={t.lesson!.title}>{t.name}</Link>
+                  ))}
+                </div>
+              </section>
+            )}
             <section className="home-sec" aria-labelledby="mod-lessons">
               <h2 id="mod-lessons">Lecciones</h2>
               {lessons.length === 0

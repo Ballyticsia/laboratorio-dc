@@ -63,11 +63,16 @@ npm test                   # pruebas unitarias, de integración y de interfaz (v
 npm run validate:engine    # revisa con Stockfish las soluciones de los ejercicios
 ```
 
+Para una revisión más a fondo de las lecciones con Stockfish 16 (solución, defensa del rival,
+demostraciones y alternativas), ver `scripts/lessons/README.md`.
+
 - `tests/rules.test.ts`: enroque, captura al paso, promoción, ahogado, mate, clavadas,
   FEN ilegales, notación y detección de tácticas.
 - `tests/curriculum.test.ts` y `tests/content.test.ts`: cada lección tiene los 9 pasos,
   todas las jugadas de demostraciones, aperturas y soluciones son legales, y ninguna
   posición deja en jaque al bando que no mueve.
+- `tests/topics.test.ts`: cada tema de las páginas de módulo enlaza con una lección que existe
+  y ninguno queda sin lección.
 - `tests/progress.test.ts`: repaso espaciado, dominio, errores, exportar/importar.
 - `tests/server.test.ts`: saneado de jugadas de la IA y endpoints del servidor.
 - `tests/ui.test.tsx`: todas las rutas se renderizan; un ejercicio registra el intento;

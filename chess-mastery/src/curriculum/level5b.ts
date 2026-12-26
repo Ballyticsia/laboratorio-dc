@@ -120,4 +120,70 @@ export const LEVEL5B = [
       { type: 'choice', prompt: '¿Por qué contra un mate asfixiado no hay defensa posible una vez que llega el jaque?', options: [{ text: 'Porque el jaque de caballo no se puede tapar y el rey no tiene casillas libres', correct: true, why: 'Solo quedaría capturar al caballo, y en el patrón nadie puede.' }, { text: 'Porque el caballo está defendido', correct: false, why: 'En el mate asfixiado el caballo suele estar suelto: lo importante es que nadie puede capturarlo.' }, { text: 'Porque siempre es jaque doble', correct: false, why: 'El jaque doble aparece en la preparación (Ch6+), no en el mate final.' }] },
     ],
   }),
+
+  lesson({
+    id: 'n5-escalera', level: 5, module: 'mate', concept: 'mate-escalera', requires: ['n5-escape'],
+    title: 'Mate de la escalera: dos piezas pesadas',
+    summary: 'Dos torres (o dama y torre) se turnan: una corta una fila y la otra da jaque en la siguiente, hasta el borde.',
+    intuitive: {
+      text: 'Con dos torres, el mate es como subir una **escalera**: una torre **corta** una fila y la otra da **jaque** en la siguiente. El rey retrocede una fila cada vez.\n\nAquí la torre de a7 corta la séptima fila. Falta el último escalón: el jaque en la octava.',
+      fen: '4k3/R7/8/8/8/8/8/1R4K1 w - - 0 1',
+      marks: [m('e8', 'target')], arrows: [a('a7', 'h7', 'alt'), a('b1', 'b8', 'threat')],
+    },
+    technical: {
+      text: '- Las dos piezas se turnan: **la que está detrás salta por delante** dando jaque.\n- La torre que corta impide que el rey vuelva atrás; la que da jaque lo empuja una fila más.\n- Si el rey se acerca a tus torres, **llévalas al otro lado del tablero** (lejos del rey) y sigue.\n- Con dama y torre funciona igual, y aún más rápido.',
+      terms: { 'Mate de la escalera': 'mate con dos piezas pesadas que se turnan para dar jaque fila por fila.' },
+    },
+    demo: {
+      fen: '8/8/8/8/4k3/R7/8/1R4K1 w - - 0 1', intro: 'La torre de a3 corta la tercera fila. La escalera empieza.',
+      moves: [
+        { san: 'Rb4+', text: 'Jaque en la cuarta fila: el rey no puede bajar (a3 corta la tercera).', arrows: [a('a3', 'h3', 'alt')] },
+        { san: 'Ke5', text: '' },
+        { san: 'Ra5+', text: 'La torre de atrás salta por delante: jaque en la quinta.' },
+        { san: 'Ke6', text: '' },
+        { san: 'Rb6+', text: 'Otro escalón.' },
+        { san: 'Ke7', text: '' },
+        { san: 'Ra7+', text: 'El rey llega a la última fila…' },
+        { san: 'Ke8', text: '' },
+        { san: 'Rb8#', text: '…y el último jaque es mate.', marks: [m('e8', 'attack')] },
+      ],
+    },
+    example: {
+      fen: '8/8/8/8/4k3/R7/8/2Q3K1 w - - 0 1', intro: 'Con dama y torre, la misma escalera.',
+      moves: [
+        { san: 'Qc4+', text: 'La dama da el primer jaque; la torre de a3 corta.' },
+        { san: 'Ke5', text: '' },
+        { san: 'Ra5+', text: '' },
+        { san: 'Kf6', text: 'e6 la controla la dama.' },
+        { san: 'Qc6+', text: '' },
+        { san: 'Kf7', text: '' },
+        { san: 'Ra7+', text: '' },
+        { san: 'Kf8', text: '' },
+        { san: 'Qc8#', text: 'Mate: la dama controla la octava y la torre, la séptima.' },
+      ],
+    },
+    guided: {
+      type: 'move', fen: '4k3/R7/8/8/8/8/8/1R4K1 w - - 0 1', prompt: 'Último escalón: da mate.',
+      solutions: ['Rb8#'], verify: 'mate',
+      hints: ['La torre de a7 ya corta la séptima fila.', 'La otra torre da jaque en la octava.'],
+      explanation: 'Tb8#: la torre de a7 impide que el rey baje a la séptima.',
+    },
+    independent: {
+      type: 'move', fen: '8/8/6k1/R7/1R6/8/8/6K1 w - - 0 1', prompt: 'Mate en tres jugadas.',
+      solutions: ['Rb6+'], line: ['Kg7', 'Ra7+', 'Kg8', 'Rb8#'], verify: 'mate',
+      hints: ['La torre de a5 ya corta la quinta fila.', 'Turna las torres: jaque en la sexta, después en la séptima…'],
+      explanation: 'Tb6+, Ta7+ y Tb8#: la escalera.',
+    },
+    transfer: {
+      type: 'move', fen: '6k1/8/8/1r6/r7/6K1/8/8 b - - 0 1', orientation: 'b', prompt: 'Juegas con negras. Mate en tres.',
+      solutions: ['Rb3+'], line: ['Kf2', 'Ra2+', 'Ke1', 'Rb1#'], verify: 'mate',
+      hints: ['Tu torre de a4 corta la cuarta fila.'],
+      explanation: '…Tb3+, …Ta2+ y …Tb1#: la escalera hacia abajo.',
+    },
+    assessment: [
+      { type: 'move', fen: '7k/1R6/8/8/8/8/8/R5K1 w - - 0 1', prompt: 'Da mate en una.', solutions: ['Ra8#'], verify: 'mate', hints: [], explanation: 'Ta8#: la torre de b7 corta la séptima.' },
+      { type: 'move', fen: '6k1/8/8/8/8/1r6/r7/7K b - - 0 1', orientation: 'b', prompt: 'Juegas con negras. Mate en una.', solutions: ['Rb1#'], verify: 'mate', hints: [], explanation: '…Tb1#: la torre de a2 corta la segunda fila.' },
+      { type: 'choice', prompt: 'En el mate de la escalera, el rey rival se acerca a tus torres. ¿Qué haces?', options: [{ text: 'Llevo las torres al otro lado del tablero y sigo la escalera', correct: true, why: 'Lejos del rey, las torres no pueden ser atacadas.' }, { text: 'Doy jaques sin pensar', correct: false, why: 'Si el rey ataca una torre sin defensa, la pierdes.' }, { text: 'Cambio una torre', correct: false, why: 'Con una torre también se gana, pero la escalera es mucho más rápida.' }] },
+    ],
+  }),
 ];
