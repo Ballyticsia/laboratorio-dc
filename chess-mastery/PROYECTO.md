@@ -119,6 +119,12 @@ Lecciones que faltaban (26-12-2026):
 - Las páginas de módulo ya no adivinan qué temas faltan por la primera palabra del título: cada
   tema dice qué lección lo enseña y enlaza con ella.
 - `npx tsc --noEmit`: sin errores. `npm test`: 185 pruebas pasan (1 omitida a propósito).
+- `npm run validate:engine`: 160 ejercicios, sin problemas. Ahora, si a profundidad 14 un ejercicio
+  parece dudoso, el script lo vuelve a mirar a profundidad 20 antes de avisar: a profundidad 14 no
+  veía un mate en 8 de la lección de interferencia y valoraba mal un puesto avanzado (Stockfish 16
+  completo confirmó que las dos soluciones son la mejor jugada).
+- Visor de claude.ai a 390 y 1280 px: las seis páginas de módulo y las 14 lecciones nuevas o
+  cambiadas, sin desbordes ni errores; los temas se ven como enlaces a su lección.
 
 Inicio con racha y progreso visual (25-12-2026):
 

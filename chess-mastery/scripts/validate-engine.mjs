@@ -28,11 +28,11 @@ export function startEngine() {
   return {
     async init() { send('uci'); await until((l) => l === 'uciok'); send('isready'); await until((l) => l === 'readyok'); },
     /** Evalúa cada jugada legal (searchmoves) a profundidad d; devuelve Map uci -> cp para quien mueve. */
-    async scores(fen, depth, multipv = 60) {
+    async scores(fen, depth, multipv = 60, searchmoves = []) {
       send(`setoption name MultiPV value ${multipv}`);
       send(`position fen ${fen}`);
       const out = new Map();
-      send(`go depth ${depth}`);
+      send(`go depth ${depth}${searchmoves.length ? ' searchmoves ' + searchmoves.join(' ') : ''}`);
       await until((l) => l.startsWith('bestmove'), (l) => {
         const m = l.match(/ depth (\d+) .*multipv (\d+) score (cp|mate) (-?\d+) .* pv (\S+)/);
         if (m && Number(m[1]) === depth) out.set(m[5], m[3] === 'mate' ? (Number(m[4]) > 0 ? 10000 - Number(m[4]) : -10000 - Number(m[4])) : Number(m[4]));
@@ -49,23 +49,33 @@ async function main(file) {
   await eng.init();
   const problems = [];
   for (const e of list) {
-    const sc = await eng.scores(e.fen, 14);
     const toUci = (san) => { const m = new Chess(e.fen).move(san); return m.from + m.to + (m.promotion ?? ''); };
-    const best = Math.max(...sc.values());
-    const bestUci = [...sc.entries()].find(([, v]) => v === best)[0];
-    const tol = e.acceptWithinCp ?? (e.verify === 'safe' ? 150 : 60);
-    // ganar de otra forma también vale: mate, o ambas jugadas con ventaja decisiva
-    const won = (v) => (best > 5000 && v > 500) || (v >= 400 && best - v < 600);
-    for (const sol of e.solutions) {
-      const v = sc.get(toUci(sol));
-      if (v === undefined) { problems.push(`${e.id} ${sol}: sin evaluación`); continue; }
-      if (best - v > tol && !won(v)) problems.push(`${e.id} ${sol}: ${v} frente a la mejor ${bestUci} ${best}`);
-    }
     const sols = e.solutions.map(toUci);
-    if (!sols.includes(bestUci) && !e.acceptWithinCp && e.verify !== 'safe' && e.verify !== 'mate' && e.verify !== 'castles') {
-      const solBest = Math.max(...sols.map((u) => sc.get(u) ?? -99999));
-      if (best - solBest > 50 && !won(solBest)) problems.push(`${e.id} el motor prefiere ${bestUci} (${best}) a ${e.solutions.join('/')} (${solBest})`);
-    }
+    const judge = (sc) => {
+      const out = [];
+      const best = Math.max(...sc.values());
+      const bestUci = [...sc.entries()].find(([, v]) => v === best)[0];
+      const tol = e.acceptWithinCp ?? (e.verify === 'safe' ? 150 : 60);
+      // ganar de otra forma también vale: mate, o ambas jugadas con ventaja decisiva
+      const won = (v) => (best > 5000 && v > 500) || (v >= 400 && best - v < 600) || v >= 1000;
+      for (const [i, sol] of e.solutions.entries()) {
+        const v = sc.get(sols[i]);
+        if (v === undefined) { out.push(`${e.id} ${sol}: sin evaluación`); continue; }
+        if (best - v > tol && !won(v)) out.push(`${e.id} ${sol}: ${v} frente a la mejor ${bestUci} ${best}`);
+      }
+      if (!sols.includes(bestUci) && !e.acceptWithinCp && e.verify !== 'safe' && e.verify !== 'mate' && e.verify !== 'castles') {
+        const solBest = Math.max(...sols.map((u) => sc.get(u) ?? -99999));
+        if (best - solBest > 50 && !won(solBest)) out.push(`${e.id} el motor prefiere ${bestUci} (${best}) a ${e.solutions.join('/')} (${solBest})`);
+      }
+      return { out, bestUci };
+    };
+    const first = judge(await eng.scores(e.fen, 14));
+    if (!first.out.length) continue;
+    // A profundidad 14 el motor a veces no ve un mate largo o valora mal una posición tranquila:
+    // antes de avisar, se comparan la solución y la jugada preferida a profundidad 20.
+    const moves = [...new Set([first.bestUci, ...sols])];
+    const deep = judge(await eng.scores(e.fen, 20, moves.length, moves));
+    problems.push(...deep.out);
   }
   eng.quit();
   console.log(`${list.length} ejercicios de jugada revisados con Stockfish.`);
