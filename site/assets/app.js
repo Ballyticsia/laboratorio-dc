@@ -616,7 +616,7 @@ function dayList(sel) {
   } else rows = items.map(it => fila(it, sel === "todas")).join("");
   const more = !D.allLoaded && !D.agenda ? `<div class="skel-row"><span class="skel" style="width:40%"></span></div>` : "";
   const sortBar = byDay[dia].fx.length > 1 ? `<div class="hsort" role="group" aria-label="Ordenar partidos"><span class="lbl">Ordenar</span>${HSORT.map(x => `<button data-hsort="${x[0]}" aria-pressed="${x === so}">${x[1]}</button>`).join("")}</div>` : "";
-  return `${strip}${sortBar}${so[0] === "mercado" ? `<p class="note hs-note">Diferencia entre el modelo propio y el mercado sin margen. Es una comparación, no un consejo: en el backtest el mercado fue más preciso.</p>` : ""}<div class="panel flush daypanel">${rows || `<div class="empty">No hay partidos ${sel === "todas" ? "de las ligas con probabilidades de Ballytics" : "en esta liga"} ${dayLabel(dia) === "Hoy" ? "hoy" : "este día"}.</div>`}${more}</div>${sel === "todas" ? `<div id="home-sel" data-dia="${dia}"></div>` : ""}`;
+  return `${strip}${sortBar}${so[0] === "mercado" ? `<p class="note hs-note">Diferencia entre el modelo propio y el mercado sin margen. En las pruebas con temporadas pasadas, el mercado acertó más que el modelo.</p>` : ""}<div class="panel flush daypanel">${rows || `<div class="empty">No hay partidos ${sel === "todas" ? "de las ligas con probabilidades de Ballytics" : "en esta liga"} ${dayLabel(dia) === "Hoy" ? "hoy" : "este día"}.</div>`}${more}</div>${sel === "todas" ? `<div id="home-sel" data-dia="${dia}"></div>` : ""}`;
 }
 // partidos de selecciones del día (Nations League, amistosos, eliminatorias): no tienen modelo propio, se abren con la estimación rápida
 async function homeSel() {
@@ -969,14 +969,14 @@ function iaChat(scope, mode) {
   const chip = mp ? `<div class="ia-scope">${badge(mp.L, mp.p.home)}<span>Sobre <b>${esc(corto(mp.L, mp.p.home))} vs ${esc(corto(mp.L, mp.p.away))}</b></span><button class="link" data-iascope="dia">Preguntar por todos los partidos</button></div>`
     : (iaScopeAuto() !== "dia" ? `<div class="ia-scope"><span>Sobre todos los partidos</span><button class="link" data-iascope="${iaScopeAuto()}">Volver a este partido</button></div>` : "");
   const welcome = `<div class="ia-hello"><span class="ia-orb" aria-hidden="true">${IAI}</span><h2>Bienvenido a <span class="ia-grad">Ballytics IA</span> <span class="ia-beta">Beta</span></h2>
-    <p>${mp ? `Pregúntame lo que quieras de <b>${esc(corto(mp.L, mp.p.home))} vs ${esc(corto(mp.L, mp.p.away))}</b>: favoritos, goles, bajas, cuotas.` : "Soy tu analista de fútbol. Pregúntame por los partidos de hoy, de mañana o del finde, por un equipo, por lo que está en vivo o por cómo le va al modelo."}</p></div>
+    <p>${mp ? `Pregunta por <b>${esc(corto(mp.L, mp.p.home))} vs ${esc(corto(mp.L, mp.p.away))}</b>: quién es favorito, goles, bajas o cuotas.` : "Pregunta por los partidos de hoy, mañana o el fin de semana, por un equipo, por lo que se está jugando o por cuánto acierta el modelo."}</p></div>
     <div class="ia-pop"><span class="lbl">Preguntas populares</span><div class="ia-grid">${sug.map(x => `<button data-iaq="${esc(x)}"><span class="ia-q-ic" aria-hidden="true">${IAI}</span><span>${esc(x)}</span></button>`).join("")}</div></div>`;
   const last = h.length - 1;
   const fb = (m, i) => m.rid ? `<div class="ia-fb" role="group" aria-label="¿Te sirvió esta respuesta?">${m.v ? `<span class="faint">${m.v > 0 ? "Gracias 👍" : "Gracias, lo revisaremos 👎"}</span>` : `<span class="faint">¿Te sirvió?</span><button data-iavote="1" data-iai="${i}" aria-label="Sí, me sirvió">👍</button><button data-iavote="-1" data-iai="${i}" aria-label="No me sirvió">👎</button>`}</div>` : "";
   const log = h.map((m, i) => m.r === "ia" ? `<div class="ia-m ia"><span class="ia-av" aria-hidden="true">${IAI}</span><div class="ia-bub">${iaMd(m.t)}${m.cards || ""}${fb(m, i)}${i === last && (m.sug || []).length ? `<div class="ia-next">${m.sug.map(x => `<button data-iaq="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : ""}</div></div>` : `<div class="ia-m yo"><div class="ia-bub">${esc(m.t)}</div></div>`).join("");
   return `<div class="iachat ${mode}" data-ia="${esc(scope)}">${chip}<div class="ia-scroll">${h.length ? `<div class="ia-log" aria-live="polite">${log}</div>` : welcome}</div>
-    <form class="ia-f" data-iaf="${esc(scope)}"><input name="q" maxlength="400" autocomplete="off" placeholder="Pregúntame lo que quieras" aria-label="Tu pregunta"><button class="ia-send" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6 16-3-7z"/></svg></button></form>
-    <p class="ia-legal">Respuestas generadas por IA con los datos del modelo; puede equivocarse. No es un consejo de apuesta. +18.</p></div>`;
+    <form class="ia-f" data-iaf="${esc(scope)}"><input name="q" maxlength="400" autocomplete="off" placeholder="Escribe tu pregunta" aria-label="Tu pregunta"><button class="ia-send" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6 16-3-7z"/></svg></button></form>
+    <p class="ia-legal">Las respuestas las escribe una IA con los datos del modelo y pueden tener errores. No es un consejo de apuesta. +18.</p></div>`;
 }
 function iaRepaint() {
   const d = document.getElementById("iad"); if (d && !d.hidden) { d.querySelector(".iad-body").innerHTML = iaChat(IASCOPE, "drawer"); const r = d.querySelector("[data-iareset]"); if (r) r.hidden = !(IAH[IASCOPE] || []).length; }
@@ -1429,7 +1429,7 @@ function vPartido() {
   const quick = [["H", `Gana ${H}`, k.H], ["D", "Empate", k.D], ["A", `Gana ${A}`, k.A], ["O25", "Más de 2,5 goles", k.O25], ["BY", "Ambos marcan", k.B]];
   const evCalc = `<div class="panel stack evcalc"><div class="row" style="justify-content:space-between;align-items:baseline"><h3>¿Tu cuota tiene valor? ${help(TIPS.ev)}</h3><button class="link" data-go="partido" data-liga="${L.id}" data-id="${esc(p.id)}" data-tab="mercados" data-keep>Todos los mercados →</button></div>
     <div class="evq">${quick.map(([key, n, pr]) => `<label class="evi"><span class="lbl">${esc(n)}</span><span class="evp num">${pct(pr, 0)} · justa ${dec(1 / pr)}</span><input class="odd" inputmode="decimal" aria-label="Tu cuota para ${esc(n)}" data-k="${key}" data-p="${pr}" value="${st[key] ? String(st[key]).replace(".", ",") : ""}" placeholder="Tu cuota"><span class="evr" data-ev="${key}"></span></label>`).join("")}</div>
-    <p class="note">Escribe la cuota que te ofrece tu casa. Si es mayor que la cuota justa, el valor esperado (EV) sale positivo según Ballytics. Ojo: en el backtest, apostar solo por valor del modelo perdió plata; es una referencia, no una recomendación.</p></div>`;
+    <p class="note">Escribe la cuota de tu casa de apuestas. Si es mayor que la cuota justa, el valor esperado (EV) sale positivo. En las pruebas con temporadas pasadas, apostar solo por este valor perdió dinero.</p></div>`;
   const side = (s, t, cls) => `<div class="mh-t ${cls}"><button class="mh-crest" data-go="equipo" data-liga="${L.id}" data-team="${esc(t)}" aria-label="${esc(corto(L, t))}">${badge(L, t, "xl")}</button><button class="tn" data-go="equipo" data-liga="${L.id}" data-team="${esc(t)}">${esc(corto(L, t))}</button>
       <span class="mh-st">${s.pos ? `<span class="muted num">${s.pos}º · ${s.pts} pts</span>` : ""}${formHtml(s.forma)}</span></div>`;
   const cmp = seasonCmp(L, p.home, p.away);
@@ -1679,7 +1679,7 @@ function ppKpis(k, x) {
   if (!x || !x.n) return `<div class="panel pp-k" style="--c:${e.c}"><span class="pp-kh">${e.n}</span><small class="muted">${e.d}</small><p class="note">${x && x.pendientes ? `${x.pendientes} picks esperando resultado.` : "Todavía sin picks calificados."}</p></div>`;
   return `<div class="panel pp-k" style="--c:${e.c}"><div class="pp-kt"><div><span class="pp-kh">${e.n}</span><small class="muted">${e.d}</small></div>
     <span class="pp-gauge" style="--a:${Math.round(100 * x.acierto)};--e:${Math.round(100 * x.esperado)}" title="Acertados ${pct(x.acierto, 0)} · esperado ${pct(x.esperado, 0)}"><b class="num">${pct(x.acierto, 0)}</b><small>acierto</small></span></div>
-    <b class="pp-big num ${ppTono(x)}">${ppU(x.unidades)}</b>${!ppTono(x) ? `<small class="muted">Prácticamente en cero: ni gana ni pierde</small>` : ""}
+    <b class="pp-big num ${ppTono(x)}">${ppU(x.unidades)}</b>${!ppTono(x) ? `<small class="muted">Casi en cero</small>` : ""}
     <span class="muted">ROI <b class="num">${x.roi > 0 ? "+" : ""}${pct(x.roi, 1)}</b> · ${x.ganados} de ${x.n} acertados (${pct(x.acierto, 0)}; se esperaba ${pct(x.esperado, 0)}) · cuota media ${dec(x.cuota_media)}</span>
     <span class="faint">Con $1.000 por pick: ${ppPlata(x.unidades)} en ${x.n} picks${x.pendientes ? ` · ${x.pendientes} por jugarse` : ""}</span>
     ${x.cuota_media > 1 ? `<p class="note pp-be">Fallan ${Math.max(0, Math.round(10 * (1 - x.acierto)))} de cada 10. Con cuota media ${dec(x.cuota_media)} hay que acertar <b class="num">${pct(1 / x.cuota_media, 0)}</b> solo para no perder ${help("Punto de equilibrio = 1 ÷ cuota. Con cuota 1,25, cada pick ganado deja 0,25 y cada perdido quita 1: hacen falta 4 aciertos para pagar un error. Por eso acertar mucho no es lo mismo que ganar plata.")}</p>` : ""}</div>`;
@@ -1695,14 +1695,14 @@ function ppPausa(P) {
 function vPicks() {
   const P = D.picksPub;
   if (!P) {
-    if (D.picksPubErr) return `<section class="view narrow"><h1>Picks públicos</h1><div class="panel empty stack"><b>La primera lista se publica con la próxima actualización.</b><span class="muted">Favoritos claros con regla fija, calificados ganen o pierdan. Vuelve en un rato.</span></div></section>`;
+    if (D.picksPubErr) return `<section class="view narrow"><h1>Picks públicos</h1><div class="panel empty stack"><b>La primera lista se publica con la próxima actualización.</b><span class="muted">Los favoritos claros del día, con la cuota que pagaba la casa.</span></div></section>`;
     getJSON("data/picks_publicos.json").then(x => { D.picksPub = x; }).catch(() => { D.picksPubErr = 1; }).then(() => { if (R.v === "picks") render(); });
     return `<section class="view">${skeleton()}</section>`; }
   const Rs = P.resumen || {}, T = Rs.todos || {}, S = Rs.seguro || {}, hoyK = isoDay(new Date()), dias = P.dias || [];
   if (P.valor_pausa) PP_EST.valor.d = `En pausa desde el ${fecha(P.valor_pausa.dia + "T12:00")}`;
   const prox = dias.filter(d => d.dia >= hoyK).sort((a, b) => a.dia.localeCompare(b.dia)), hist = dias.filter(d => d.dia < hoyK);
   const lista = d => `<div class="panel flush pp-dia"><div class="ph"><h3>${esc(dayLabel(d.dia))}</h3><span class="note">Fijada ${esc(fecha(d.fijado))} ${esc(hhmm(d.fijado))}${d.tarde ? " (el mismo día, con los partidos que faltaban)" : ""}</span></div>
-    ${d.picks.length ? Object.keys(PP_EST).map(k => { const fs = d.picks.filter(f => f.est === k); return fs.length ? `<div class="pp-g"><span class="lbl" style="color:${PP_EST[k].c}">${PP_EST[k].n}</span>${fs.map(f => ppFila(f, true)).join("")}</div>` : ""; }).join("") : `<p class="empty">Ningún partido cumplió la regla ese día. Eso también cuenta: no se fuerza un pick.</p>`}</div>`;
+    ${d.picks.length ? Object.keys(PP_EST).map(k => { const fs = d.picks.filter(f => f.est === k); return fs.length ? `<div class="pp-g"><span class="lbl" style="color:${PP_EST[k].c}">${PP_EST[k].n}</span>${fs.map(f => ppFila(f, true)).join("")}</div>` : ""; }).join("") : `<p class="empty">Ningún partido cumplió la regla ese día.</p>`}</div>`;
   // en el historial, los días seguidos sin picks van juntos en una línea (no ocupan una caja cada uno)
   const listaHist = ds => { const out = []; let vac = [];
     const cierra = () => { if (vac.length) out.push(`<p class="pp-vacio">Sin picks ${vac.length > 1 ? `del ${esc(fecha(vac[vac.length - 1] + "T12:00"))} al ${esc(fecha(vac[0] + "T12:00"))}` : `el ${esc(fecha(vac[0] + "T12:00"))}`}: ningún partido cumplió la regla. No se fuerza un pick.</p>`); vac = []; };
@@ -1710,15 +1710,15 @@ function vPicks() {
   const pocos = (T.n || 0) < 100;
   const lim = VV.ppLim || 10;
   return `<section class="view" aria-labelledby="h-pp">
-    <div class="pp-hero"><div class="pp-hero-t"><span class="pr-kick">Transparencia total</span><h1 id="h-pp">Picks públicos</h1>
-      <p>${P.valor_pausa ? "Una lista por día, los favoritos claros," : "Dos listas por día"} con una regla fija. Se publican antes de los partidos y se califican todas, ganen o pierdan, con la cuota real que pagaba la casa.</p></div>
+    <div class="pp-hero"><div class="pp-hero-t"><span class="pr-kick">Registro diario</span><h1 id="h-pp">Picks públicos</h1>
+      <p>${P.valor_pausa ? "Cada día, los partidos con un favorito de 60 % o más." : "Dos listas por día con una regla fija."} Se publican antes del inicio y se califican todos con la cuota que pagaba la casa.</p></div>
       <div class="pp-hero-r"><span class="pp-hero-l">${PP_EST.seguro.n}</span><div class="pp-hero-s">${[["Calificados", S.n || 0, ""], ["Acertados", S.n ? pct(S.acierto, 0) : "—", ""], ["Resultado", S.n ? ppU(S.unidades) : "—", ppTono(S)]].map(([l, v, c]) => `<div><small>${l}</small><b class="num ${c}">${v}</b></div>`).join("")}</div></div></div>
-    ${pocos ? `<div class="panel note-panel"><b>${T.n ? `Muestra chica (${T.n} picks calificados).` : `Empezó el ${esc(fecha((P.reglas || {}).desde + "T12:00"))}.`}</b> Con menos de 100 picks una buena o mala racha es casi pura suerte: con cuotas cercanas a 1,30, perder 2 de 6 ya deja el día en negativo. Mira la curva cuando pasen algunas semanas.</div>` : ""}
+    ${pocos ? `<div class="panel note-panel"><b>${T.n ? `Muestra chica (${T.n} picks calificados).` : `Empezó el ${esc(fecha((P.reglas || {}).desde + "T12:00"))}.`}</b> Con menos de 100 picks, una racha buena o mala es en gran parte suerte. Con cuotas cerca de 1,30, perder 2 de 6 ya deja el día en negativo.</div>` : ""}
     <div class="grid2 pp-kpis">${Object.keys(PP_EST).map(k => ppKpis(k, Rs[k])).join("")}</div>
     ${ppPausa(P)}
     <div class="panel pp-ig"><div><h2 class="h3s">Imágenes para Instagram</h2><p class="note">Listas para publicar (1080 × 1350). En el teléfono se abre el menú de compartir; en el computador se descargan.</p></div>
       <div class="row">${[["hoy", "Picks del día", igDias(P, "hoy")], ["ayer", "Últimos resultados", igDias(P, "ayer")], ["record", "Récord", S.n]].map(([k, l, ok]) => `<button class="chip-btn" data-igimg="${k}"${ok ? "" : " disabled title=\"Todavía no hay datos\""}>${l}</button>`).join("")}</div></div>
-    ${T.n ? `<div class="panel stack"><h2 class="h3s">Ganancia acumulada</h2><p class="note">1 unidad por pick. Si la línea sube, la regla ganó plata con las cuotas que había.</p>${ppCurva(Rs)}${Object.keys(PP_EST).some(k => (Rs[k] || {}).clv != null) ? `<p class="note">Cuota al fijar contra la de cierre: ${Object.keys(PP_EST).filter(k => (Rs[k] || {}).clv != null).map(k => `${PP_EST[k].n} <b class="num">${Math.abs(Rs[k].clv) < 0.0005 ? pct(0, 1) : `${Rs[k].clv > 0 ? "+" : ""}${pct(Rs[k].clv, 1)}`}</b>`).join(" · ")} ${help("Si la cuota de cierre (la última antes del partido) quedó más baja que la que se tomó al fijar la lista, el mercado se movió a favor del pick. Ganarle a la cuota de cierre de forma sostenida es la mejor señal de que hay valor real, más que el resultado de unos pocos partidos.")}</p>` : ""}</div>` : ""}
+    ${T.n ? `<div class="panel stack"><h2 class="h3s">Ganancia acumulada</h2><p class="note">1 unidad por pick. Si la línea sube, la regla ganó plata con las cuotas que había.</p>${ppCurva(Rs)}${Object.keys(PP_EST).some(k => (Rs[k] || {}).clv != null) ? `<p class="note">Cuota al fijar contra la de cierre: ${Object.keys(PP_EST).filter(k => (Rs[k] || {}).clv != null).map(k => `${PP_EST[k].n} <b class="num">${Math.abs(Rs[k].clv) < 0.0005 ? pct(0, 1) : `${Rs[k].clv > 0 ? "+" : ""}${pct(Rs[k].clv, 1)}`}</b>`).join(" · ")} ${help("Si la cuota de cierre (la última antes del partido) quedó más baja que la que se tomó al fijar la lista, el mercado se movió a favor del pick. Si eso pasa seguido, es mejor señal que el resultado de unos pocos partidos.")}</p>` : ""}</div>` : ""}
     <h2>Próximas listas</h2>
     ${prox.length ? prox.map(lista).join("") : ""}
     ${P.proxima && !prox.some(d => d.dia === P.proxima.dia) ? `<div class="panel note-panel">La lista de ${esc(dayLabel(P.proxima.dia).toLowerCase())} se fija ${esc(dayLabel(dayKey(P.proxima.hora)).toLowerCase())} a las ${esc(hhmm(P.proxima.hora))} (hora local).</div>` : ""}
@@ -1727,7 +1727,7 @@ function vPicks() {
       <li><b>Favoritos claros.</b> ${esc((P.reglas || {}).seguro || "")}</li><li><b>Valor${P.valor_pausa ? " (en pausa)" : ""}.</b> ${esc((P.reglas || {}).valor || "")}</li>
       ${((P.reglas || {}).cambios || []).map(c => `<li><b>Cambio del ${esc(fecha(c.dia + "T12:00"))}.</b> ${esc(c.texto)}</li>`).join("")}
       <li>${esc((P.reglas || {}).fijado || "")}</li><li>${esc((P.reglas || {}).monto || "")} Ganado suma la cuota menos 1; perdido resta 1; suspendido queda nulo.</li></ul>
-      <p class="note">Cada lista queda guardada en el <a class="link" href="https://github.com/Ballyticsia/laboratorio-dc/commits/main/data/picks_publicos.json" target="_blank" rel="noopener">historial público del repositorio</a> con su hora, antes de que empiecen los partidos: nadie puede borrar los que se pierden.</p></div>
+      <p class="note">Cada lista queda guardada en el <a class="link" href="https://github.com/Ballyticsia/laboratorio-dc/commits/main/data/picks_publicos.json" target="_blank" rel="noopener">historial público del repositorio</a> con su hora, antes de los partidos, y después no se pueden borrar.</p></div>
     <div class="panel note-panel"><b>No es un consejo de apuesta.</b> Las casas cobran un margen y la mayoría de las personas que apuestan pierden plata en el tiempo. Si apuestas, que sea poco, con un límite fijo y nunca para recuperar lo perdido. <button class="link" data-go="responsable">Juego responsable</button> · +18</div>
   </section>`;
 }
@@ -1738,7 +1738,7 @@ function ppHome() {
   if (!d && !T.n) return "";
   return `<div class="panel pp-home"><div class="ph"><h3><span class="tag">Picks públicos</span> ${d ? esc(dayLabel(d.dia)) : "Récord"}</h3><button class="link" data-go="picks">Ver todo →</button></div>
     ${d ? `<div class="pp-hl">${d.picks.filter(f => f.est === "seguro").concat(d.picks.filter(f => f.est === "valor")).slice(0, 4).map(f => ppFila(f, true)).join("")}</div>` : ""}
-    <p class="note">${T.n ? `${PP_EST.seguro.n}: ${T.ganados} de ${T.n} acertados (${pct(T.acierto, 0)}) · <b class="num ${ppTono(T)}">${ppU(T.unidades)}</b>.` : "Regla fija, cuota real y todos se califican, ganen o pierdan."} No es un consejo de apuesta.</p></div>`;
+    <p class="note">${T.n ? `${PP_EST.seguro.n}: ${T.ganados} de ${T.n} acertados (${pct(T.acierto, 0)}) · <b class="num ${ppTono(T)}">${ppU(T.unidades)}</b>.` : "Favoritos de 60 % o más, calificados con la cuota real."} No es un consejo de apuesta.</p></div>`;
 }
 
 /* ---------- registro público ---------- */
@@ -1787,8 +1787,8 @@ function vRegistro() {
   return `<section class="view" aria-labelledby="h-r">
     <h1 id="h-r">Resultados del modelo</h1>
     <p class="muted">Para cada partido se guarda la última predicción publicada antes del inicio (el robot actualiza cada 2 horas) y, al terminar, se califica con el resultado real: ganador, goles, ambos marcan, marcador, córners, tarjetas, goleador y amarilla. Las filas calificadas no se recalculan y el historial completo, con cada cambio, queda en el <a class="link" href="https://github.com/Ballyticsia/laboratorio-dc/commits/main/data/registro.csv" target="_blank" rel="noopener">repositorio público</a>.${g.desde ? ` Registro desde el ${fecha(g.desde + "T12:00")}.` : ""}</p>
-    <button class="panel pp-link" data-go="picks"><span><b>Picks públicos</b><small class="muted" style="display:block">Favoritos claros con regla fija y cuota real, calificados ganen o pierdan</small></span><span aria-hidden="true">→</span></button>
-    ${g.n && g.n < 100 ? `<div class="panel note-panel"><b>Muestra todavía pequeña (${g.n} partidos).</b> Con menos de 100 partidos el acierto cambia mucho por azar: el del ganador (${pct(g.acierto_1x2, 0)}) podría estar en realidad entre ${pct(wilson(g.acierto_1x2, g.n)[0], 0)} y ${pct(wilson(g.acierto_1x2, g.n)[1], 0)} (intervalo de 95 %). Sirve para revisar, no para sacar conclusiones.</div>` : ""}
+    <button class="panel pp-link" data-go="picks"><span><b>Picks públicos</b><small class="muted" style="display:block">Favoritos de 60 % o más, calificados con la cuota real</small></span><span aria-hidden="true">→</span></button>
+    ${g.n && g.n < 100 ? `<div class="panel note-panel"><b>Muestra todavía pequeña (${g.n} partidos).</b> Con menos de 100 partidos el acierto cambia mucho por azar: el del ganador (${pct(g.acierto_1x2, 0)}) podría estar en realidad entre ${pct(wilson(g.acierto_1x2, g.n)[0], 0)} y ${pct(wilson(g.acierto_1x2, g.n)[1], 0)} (intervalo de 95 %).</div>` : ""}
     ${hero}
     <div class="kpis">${kpi("m", "Partidos calificados", g.n || 0, `${(g.filas || []).filter(f => f.hg == null).length} por jugarse`)}${kpi("", "Acierto del ganador", pct(g.acierto_1x2, 1), g.n ? `entre ${pct(wilson(g.acierto_1x2, g.n)[0], 0)} y ${pct(wilson(g.acierto_1x2, g.n)[1], 0)} con 95 % de confianza` : "el resultado más probable")}${kpi("k", `Log-loss ${help(TIPS.logloss)}`, dec(g.logloss, 3), `ingenuo ${dec(g.logloss_ingenuo, 3)} · menos es mejor`)}${kpi("", "Marcador exacto", pct(g.marcador_exacto, 1), "el más probable")}</div>
     <div class="panel flush rlist"><div class="ph rl-h"><h3>Partido por partido</h3>
@@ -1832,7 +1832,7 @@ function clvPanel(c) {
   const pocos = c.n < 50;
   return `<div class="panel stack"><h3>¿El modelo se adelanta al mercado? (CLV) ${tip}</h3>
     <div class="kpis">${kpi("m", "Señales del modelo", c.n, `partidos donde veía ≥ 2 puntos más que la cuota`)}${kpi(c.a_favor >= .5 ? "k" : "", "El mercado fue hacia el modelo", pct(c.a_favor, 0), `en contra ${pct(c.en_contra, 0)}`)}${kpi("", "Movimiento medio", `${c.mov_pts > 0 ? "+" : ""}${dec(c.mov_pts, 1)} pts`, "de la probabilidad del mercado en ese lado")}${kpi("", "CLV de cuota", `${c.clv_cuota > 0 ? "+" : "−"}${pct(Math.abs(c.clv_cuota), 1)}`, "cuota temprana contra la de cierre")}</div>
-    ${pocos ? `<div class="note-panel"><b>Muestra chica (${c.n} señales).</b> Con menos de 50 señales el resultado cambia mucho por azar; sirve para seguirlo, no para concluir.</div>` : ""}
+    ${pocos ? `<div class="note-panel"><b>Muestra chica (${c.n} señales).</b> Con menos de 50 señales el resultado todavía depende mucho del azar.</div>` : ""}
     ${(c.por_liga || []).length ? `<div class="scroll"><table class="t"><thead><tr><th>Liga</th><th class="n">Señales</th><th class="n">A favor</th><th class="n">Movimiento</th></tr></thead><tbody>${c.por_liga.map(x => `<tr><td class="team">${D.ligas[x.liga] ? leagueMark(D.ligas[x.liga]) + esc(D.ligas[x.liga].nombre) : esc(x.liga)}</td><td class="n">${x.n}</td><td class="n ${x.a_favor >= .5 ? "good" : "bad"}">${pct(x.a_favor, 0)}</td><td class="n">${x.mov_pts > 0 ? "+" : ""}${dec(x.mov_pts, 1)}</td></tr>`).join("")}</tbody></table></div>` : ""}
     ${(c.ultimos || []).length ? `<div class="scroll"><table class="t"><thead><tr><th>Partido</th><th>Lado</th><th class="n">Modelo</th><th class="n">Cuota temprana</th><th class="n">Cierre</th></tr></thead><tbody>${c.ultimos.map(x => { const L = D.ligas[x.liga] || { equipos: {} };
       return `<tr><td><b>${esc(corto(L, x.home))} vs ${esc(corto(L, x.away))}</b><small class="faint" style="display:block">${esc(fecha(x.kickoff))}</small></td><td>${esc(x.lado)}</td><td class="n">${pct(x.modelo)}</td><td class="n">${pct(x.temprana)}</td><td class="n ${x.cierre > x.temprana ? "good" : x.cierre < x.temprana ? "bad" : ""}">${pct(x.cierre)}</td></tr>`; }).join("")}</tbody></table></div>` : ""}
@@ -2214,11 +2214,11 @@ function vsMercado(L, p, k) {
   }
   if (p.pb) {
     const dd = Math.round(100 * Math.max(...["pH", "pD", "pA"].map(c => Math.abs(own[c] - p.pb[c]))));
-    msg += dd >= 6 ? `<p class="vm-diff"><b>Los dos modelos no coinciden:</b> hay ${dd} puntos de diferencia entre el modelo propio y la segunda opinión. Conviene tomar este partido con más cuidado.</p>`
+    msg += dd >= 6 ? `<p class="vm-diff"><b>Los dos modelos no coinciden:</b> hay ${dd} puntos de diferencia entre el modelo propio y la segunda opinión. La predicción de este partido es menos segura.</p>`
       : `<p class="vm-diff ok">El modelo propio y la segunda opinión coinciden (diferencia máxima de ${dd} ${dd === 1 ? "punto" : "puntos"}).</p>`;
   }
   return `<div class="vm"><div class="scroll"><table class="t vm-t">${head}${body}</table></div>${msg}
-    <p class="note">${p.calib ? "La probabilidad Ballytics ajusta los goles esperados a la cuota, porque en el backtest la cuota fue más precisa que el modelo solo." : q ? "No se pudo ajustar a la cuota; se muestra el modelo propio." : "Sin cuota publicada para este partido: la probabilidad es la del modelo propio."} Una diferencia no es una recomendación de apuesta.</p></div>`;
+    <p class="note">${p.calib ? "La probabilidad Ballytics ajusta los goles esperados a la cuota, porque en el backtest la cuota fue más precisa que el modelo solo." : q ? "No se pudo ajustar a la cuota; se muestra el modelo propio." : "Sin cuota publicada para este partido: la probabilidad es la del modelo propio."}</p></div>`;
 }
 function bajasPanel(L, p) {
   const b = p.bajas;
@@ -2231,7 +2231,7 @@ function bajasPanel(L, p) {
     "Concussion": "Conmoción", "Inactive": "Inactivo", "Coach's decision": "Decisión técnica", "International duty": "Selección", "Knock": "Golpe" }[m] || m || "");
   const col = (lado, t) => `<div class="bj-col"><div class="lu-h">${badge(L, t)}<b>${esc(corto(L, t))}</b></div>${(b[lado] || []).length ? b[lado].map(x =>
       `<div class="bj-row">${tipo(x.tipo)}${face(L, t, x.jid, x.jug, "sm", x.foto)}<span class="bj-n"><b>${esc(x.jug)}</b><small>${esc(motivo(x.motivo))}${x.goles ? ` · ${x.goles} ${x.goles === 1 ? "gol" : "goles"} en la temporada` : ""}</small></span></div>`).join("")
-    : `<p class="note">Sin bajas informadas por la fuente (API-Football). Eso no garantiza que el equipo no tenga bajas.</p>`}</div>`;
+    : `<p class="note">API-Football no informa bajas para este partido, aunque puede que falte alguna.</p>`}</div>`;
   return `<div class="panel stack"><h3>Bajas ${help("Lesionados y suspendidos informados por API-Football. «Baja» = no juega; «Duda» = puede no jugar. Si falta un goleador, el modelo ajusta sus goles esperados.")}</h3>
     <div class="lineups">${col("h", p.home)}${col("a", p.away)}</div>
     ${p.ajuste ? `<p class="note">Por los goleadores ausentes, el modelo ajusta los goles esperados a <b>${dec(p.ajuste.lh, 2)} – ${dec(p.ajuste.la, 2)}</b>.</p>` : ""}</div>`;
@@ -2421,15 +2421,15 @@ function previa(L, p, k, ct, tt) {
   const out = [];
   const fav = k.H > k.A ? [H, k.H] : [A, k.A];
   out.push(Math.abs(k.H - k.A) < 0.08
-    ? `Partido muy parejo: el modelo da ${pct(k.H)} a ${H}, ${pct(k.D)} al empate y ${pct(k.A)} a ${A}.`
+    ? `Partido muy parejo. El modelo da ${pct(k.H)} a ${H}, ${pct(k.D)} al empate y ${pct(k.A)} a ${A}.`
     : `${fav[0]} llega como favorito, con ${pct(fav[1])} de probabilidad de ganar. El empate está en ${pct(k.D)}.`);
   const fs = (f, n) => { if (!f || !f.length) return ""; const w = f.filter(x => x === "G").length, l = f.filter(x => x === "P").length;
     return `${n} suma ${w} ${w === 1 ? "victoria" : "victorias"} y ${l} ${l === 1 ? "derrota" : "derrotas"} en sus últimos ${f.length} partidos`; };
   const f1 = fs(sh.forma, H), f2 = fs(sa.forma, A);
   if (f1 && f2) out.push(`${f1}; ${f2}.`);
   if (s1.gf != null && s2.gf != null) out.push(`En la temporada, ${H} marca ${dec(s1.gf, 1)} goles por partido y recibe ${dec(s1.gc, 1)}; ${A} marca ${dec(s2.gf, 1)} y recibe ${dec(s2.gc, 1)}.`);
-  out.push(k.O25 > 0.55 ? `Se esperan goles: ${pct(k.O25)} de que haya más de 2,5 y ${pct(k.B)} de que marquen ambos.`
-    : k.O25 < 0.45 ? `Apunta a un partido cerrado: solo ${pct(k.O25)} de que haya más de 2,5 goles.`
+  out.push(k.O25 > 0.55 ? `Se esperan goles. Más de 2,5 tiene ${pct(k.O25)} y que marquen ambos, ${pct(k.B)}.`
+    : k.O25 < 0.45 ? `Debería ser un partido cerrado, con ${pct(k.O25)} de probabilidad de más de 2,5 goles.`
     : `Más de 2,5 goles tiene ${pct(k.O25)} y que marquen ambos, ${pct(k.B)}.`);
   const g = [...(p.goleadores || [])].filter(x => x.p).sort((a, b) => b.p - a.p)[0];
   if (g) out.push(`El jugador con más opciones de marcar es ${g.jugador} (${pct(g.p)}), con ${g.goles} goles en la temporada.`);
@@ -2529,9 +2529,9 @@ function vSobre() {
     <h1 id="h-s">Sobre Ballytics</h1>
     <div class="panel stack prose">
       <p><b>Ballytics</b> es un proyecto personal de análisis de fútbol con modelos estadísticos. Calcula probabilidades para cada partido de ${D.indice ? D.indice.ligas.length : ""} competiciones y las publica junto con un registro de cómo le va a cada predicción.</p>
-      <p><b>Qué es.</b> Una herramienta para entender partidos: quién llega mejor, cuántos goles se esperan, qué tan probable es cada resultado y cuánto debería pagar una cuota para ser justa.</p>
+      <p><b>Qué es.</b> Muestra quién llega mejor a cada partido, cuántos goles se esperan, qué tan probable es cada resultado y cuánto debería pagar una cuota.</p>
       <p><b>Qué no es.</b> No es un servicio de pronósticos pagados ni una casa de apuestas, y no promete ganancias. En las pruebas con temporadas anteriores, las cuotas del mercado predijeron mejor que el modelo.</p>
-      <p><b>Cómo se mantiene honesto.</b> Cada predicción queda guardada antes del partido en el <button class="link" data-go="registro">registro público</button> y se califica sola cuando termina. Nada se borra.</p>
+      <p><b>Registro.</b> Cada predicción queda guardada antes del partido en el <button class="link" data-go="registro">registro público</button> y se califica sola cuando termina. No se borra ninguna.</p>
       <p><b>Datos.</b> Resultados, estadísticas y calendario de los marcadores públicos de ESPN. El modelo, los datos procesados y este sitio se actualizan automáticamente cada dos horas.</p>
       <p><b>Método.</b> El detalle está en <button class="link" data-go="metodo">Cómo funciona</button>.</p>
     </div></section>`;
@@ -2566,7 +2566,7 @@ function vTerminos() {
       <h3>Solo mayores de 18 años</h3><p>El contenido sobre cuotas y apuestas es para mayores de 18 años. Respeta las leyes de tu país sobre apuestas. Si sientes que el juego te está afectando, revisa la página de <button class="link" data-go="responsable">juego responsable</button>.</p>
       <h3>Sin garantías sobre los datos</h3><p>Los resultados, estadísticas, alineaciones, lesiones, árbitros y cuotas vienen de terceros y pueden tener errores, demoras o faltar. Los datos en vivo pueden llegar con retraso. El modelo no conoce todo lo que pasa en un equipo. El sitio se entrega "tal cual", sin garantía de que esté siempre disponible ni libre de errores, y Ballytics no responde por pérdidas que vengan de usar esta información.</p>
       <h3>Ballytics IA</h3><p>Las respuestas las genera un modelo de inteligencia artificial a partir de los datos de Ballytics. Pueden ser incompletas o incorrectas: revisa siempre el partido antes de decidir algo. Hay un límite de preguntas por día. No escribas datos personales en el chat.</p>
-      <h3>Picks públicos</h3><p>Son una prueba estadística con regla fija y un monto ficticio de 1 unidad por pick, para medir el modelo de forma honesta. No son una invitación a apostar ni un servicio de pronósticos.</p>
+      <h3>Picks públicos</h3><p>Son una prueba estadística con regla fija y un monto ficticio de 1 unidad por pick, para medir el modelo. No son una invitación a apostar ni un servicio de pronósticos.</p>
       <h3>Árbitros</h3><p>Las estadísticas de árbitros (tarjetas, penales y resultados de los partidos que dirigieron) son descriptivas. Una diferencia con el promedio puede deberse al tipo de partidos que le tocan y no implica ninguna acusación ni falta de imparcialidad.</p>
       <h3>Fuentes y marcas</h3><p>Datos de ESPN (marcadores, estadísticas y cuotas de DraftKings), API-Football (lesiones, árbitros, fotos y xG) y The Odds API (cuotas de Pinnacle y otras casas). Los nombres, escudos y fotos de ligas, clubes y jugadores pertenecen a sus dueños y se usan solo para identificarlos; su uso no implica relación ni patrocinio.</p>
       <h3>Uso correcto</h3><p>No uses el sitio para extraer datos de forma masiva, sobrecargar el servidor o abusar de la IA, los avisos o los prodes. Los apodos y nombres de grupos ofensivos se pueden borrar sin aviso.</p>
@@ -2762,7 +2762,7 @@ function vCombinada() {
       <p id="cb-ev" class="note">Escribe la cuota para ver el valor esperado.</p>
       <div class="row"><label class="f oddin"><span class="lbl">Monto (opcional)</span><input id="cb-amt" inputmode="numeric" placeholder="Ej: 1000"></label></div>
       <div class="row"><button class="btn" id="cb-save">Guardar en Mis pronósticos</button><button class="btn ghost" id="cb-clear">Vaciar</button></div>
-      <p class="note">Cuando eliges varios mercados del mismo partido, la probabilidad se calcula con el marcador exacto, así que no se infla. Un modelo no garantiza nada: úsalo para medir, no para apostar más.</p>
+      <p class="note">Cuando eliges varios mercados del mismo partido, la probabilidad se calcula con el marcador exacto, así que no se infla.</p>
     </div></section>`;
 }
 function bindCombinada() {
@@ -2817,7 +2817,7 @@ function vSeguimiento() {
     </div>`).join("");
   return `<section class="view narrow" aria-labelledby="h-sg">
     <h1 id="h-sg">Mis pronósticos</h1>
-    <p class="muted">Tus pronósticos guardados en este navegador. Se califican solos cuando terminan los partidos. Sirve para medirte con datos reales.</p>
+    <p class="muted">Tus pronósticos guardados en este navegador. Se califican solos cuando terminan los partidos.</p>
     <div class="kpis">${kpi("m", "Pronósticos", PICKS.length, `${done.length} terminados`)}${kpi("", "Acierto", done.length ? pct(wins / done.length, 1) : "—", done.length ? `el modelo esperaba ${pct(expect / done.length, 1)}` : "")}
       ${kpi("k", "Resultado", money.length ? `${ret - staked >= 0 ? "+" : "−"}${Math.round(Math.abs(ret - staked)).toLocaleString("es-CL")}` : "—", money.length ? `ROI ${pct((ret - staked) / staked, 1)} sobre ${Math.round(staked).toLocaleString("es-CL")}` : "anota cuota y monto para verlo")}</div>
     ${rows || `<div class="panel empty">Aún no guardas pronósticos. Arma una combinada (o una sola selección) desde la pestaña Mercados de un partido y toca <b>Guardar en Mis pronósticos</b>.</div>`}
@@ -2986,7 +2986,7 @@ async function igImage(kind) {
   };
   let titulo = "", sub = "", fname = "";
   if (kind === "record") {
-    titulo = "El récord, completo"; sub = "Se publican antes del partido y se califican, ganen o pierdan."; fname = "ballytics-record.png";
+    titulo = "Récord completo"; sub = "Publicados antes de cada partido y calificados después."; fname = "ballytics-record.png";
     T(titulo, 76, 280, { w: 700, f: FH }); T(sub, 30, 334, { c: "#c8d3ea", max: W - 160 });
     if (S.n) {
       T(pct(S.acierto, 0), 220, 590, { w: 700, f: FC, c: IG.azul });
@@ -3513,10 +3513,10 @@ async function vToggleFollow(id, btn) {
       if (remoto) { const g = followed(); if (g[id]) { g[id].r = true; lsSet("bt_vfollow", g); } }
     }
   } catch (e) {}
-  if (remoto) toast("Listo: te aviso de cada gol y del final, aunque cierres Ballytics.");
+  if (remoto) toast("Avisos activados: cada gol y el final, aunque cierres Ballytics.");
   else if (isIOS() && !isStandalone()) toast("Te aviso mientras tengas la página abierta. Para recibir avisos con Ballytics cerrado, instálala: Compartir → Agregar a inicio.");
   else if (!("Notification" in window) || Notification.permission !== "granted") toast("Te aviso aquí mientras tengas la página abierta. Para avisos del sistema, permite las notificaciones.");
-  else toast("Listo: te aviso cuando haya gol en este partido (con la página abierta).");
+  else toast("Avisos de gol activados para este partido, mientras tengas la página abierta.");
 }
 
 /* ---------- instalar la app ---------- */
@@ -4320,14 +4320,14 @@ function vProde() {
   if (code) return `<section class="view prode"><button class="back" data-go="prode">← Mis prodes</button><div id="pr-box">${skelRows(3)}</div></section>`;
   const L = myProdes(), alias = lsGet("bt_alias", "");
   return `<section class="view prode" aria-labelledby="h-prode"><h1 id="h-prode">Prode</h1>${vHub("prode")}
-    <p class="pr-lead">Arma una liga privada con tus amigos y pronostiquen los marcadores de la semana. Ballytics juega en todas las ligas con el marcador más probable del modelo: también le pueden ganar a la máquina.</p>
+    <p class="pr-lead">Arma una liga privada con tus amigos y pronostiquen los marcadores de la semana. Ballytics también participa, con el marcador más probable del modelo.</p>
     ${L.length ? `<h2 class="pr-h">Mis prodes</h2><div class="pr-mine">${L.map(p => `<button class="pr-card" data-go="prode" data-id="${esc(p.code)}"><span class="pr-card-ic num">${esc(prIni(p.nombre))}</span><span class="pr-card-t"><b>${esc(p.nombre)}</b><small>Código <span class="num">${esc(p.code)}</span></small></span><span class="pr-card-go" aria-hidden="true">→</span></button>`).join("")}</div>` : ""}
     <div class="pr-land">
       <div class="panel pr-acc"><div class="pr-tabs" role="tablist" aria-label="Crear o unirse">
         <button type="button" role="tab" data-prtab="pr-new" aria-selected="true">Crear un prode</button><button type="button" role="tab" data-prtab="pr-join" aria-selected="false">Tengo un código</button></div>
         <form class="stack pr-form" id="pr-new" novalidate><label class="f"><span class="lbl">Nombre del prode</span><input name="nombre" maxlength="40" placeholder="Los del curso" required></label><label class="f"><span class="lbl">Tu apodo</span><input name="alias" maxlength="24" value="${esc(alias)}" placeholder="Benja" required></label><button class="btn">Crear prode</button></form>
         <form class="stack pr-form" id="pr-join" hidden novalidate><label class="f"><span class="lbl">Código</span><input name="code" maxlength="6" placeholder="ABC234" style="text-transform:uppercase" required></label><label class="f"><span class="lbl">Tu apodo</span><input name="alias" maxlength="24" value="${esc(alias)}" required></label><button class="btn">Unirme</button></form>
-        <p class="note">Gratis y sin cuenta: tu apodo y tus prodes quedan guardados en este dispositivo.</p></div>
+        <p class="note">Es gratis y no necesitas cuenta. Tu apodo y tus prodes quedan guardados en este dispositivo.</p></div>
       <div class="pr-reglas"><h2 class="h3s">Cómo se juega</h2>
         <table class="pr-ptab"><tbody><tr><td>Marcador exacto</td><td class="n"><b>3</b> pts</td></tr><tr><td>Ganador o empate</td><td class="n"><b>1</b> pt</td></tr><tr><td>Fallo</td><td class="n"><b>0</b></td></tr></tbody></table>
         <ol class="pr-ol"><li>Creas el prode y compartes el código o el enlace por WhatsApp.</li><li>Cada uno pone sus marcadores antes de que empiece cada partido.</li>
