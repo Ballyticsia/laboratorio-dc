@@ -4,7 +4,8 @@ import { lesson, m, a } from './build';
 const QUIET = 'r1bq1rk1/pp2bppp/2n1pn2/3p4/3P4/N1PB1N2/PP3PPP/R1BQ1RK1 w - - 0 9';
 const FRENCH_ADV = 'r1b1kbnr/pp3ppp/1qn1p3/2ppP3/3P4/2P2N2/PP3PPP/RNBQKB1R w KQkq - 3 6';
 const OPENFILES = 'r4rk1/pp3ppp/2n1b3/8/8/2N1B3/PP3PPP/R4RK1 w - - 0 15';
-const SEVENTH = '6k1/pp3ppp/8/8/8/8/PP3PPP/3R2K1 w - - 0 25';
+// Con …h6 el rey negro tiene una casilla de escape: así Td8 no es mate y la lección trata de la séptima fila.
+const SEVENTH = '6k1/pp3pp1/7p/8/8/8/PP3PPP/3R2K1 w - - 0 25';
 const OPERA_16 = '4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16';
 const OPERA_13 = '3rkb1r/p2nqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR3R w k - 3 13';
 
