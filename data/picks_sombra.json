@@ -76,6 +76,57 @@
      "ag": 2
     }
    ]
+  },
+  "2026-12-27": {
+   "fijado": "2026-12-26T23:40Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401878736",
+     "liga": "premier",
+     "kickoff": "2026-12-27T14:00Z",
+     "home": "Coventry City",
+     "away": "Chelsea",
+     "est": "favorito_medio",
+     "lado": "A",
+     "prob": 0.5812,
+     "cuota": 1.645,
+     "cierre": 1.645,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401892114",
+     "liga": "australia",
+     "kickoff": "2026-12-27T09:00Z",
+     "home": "Adelaide United FC",
+     "away": "Central Coast Mariners FC",
+     "est": "favorito_medio",
+     "lado": "H",
+     "prob": 0.5417,
+     "cuota": 1.769,
+     "cierre": 1.769,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401899477",
+     "liga": "serieb",
+     "kickoff": "2026-12-27T14:00Z",
+     "home": "Catanzaro",
+     "away": "Empoli",
+     "est": "favorito_medio",
+     "lado": "H",
+     "prob": 0.5388,
+     "cuota": 1.8,
+     "cierre": 1.8,
+     "res": null,
+     "hg": null,
+     "ag": null
+    }
+   ]
   }
  },
  "reglas": {
@@ -97,7 +148,7 @@
    "acierto": 0.3333,
    "esperado": 0.5864,
    "clv": 0.0307,
-   "pendientes": 0,
+   "pendientes": 3,
    "pasa": false
   },
   "goles": {
@@ -123,5 +174,5 @@
    "pasa": false
   }
  },
- "actualizado": "2026-12-26T18:52Z"
+ "actualizado": "2026-12-26T23:40Z"
 }

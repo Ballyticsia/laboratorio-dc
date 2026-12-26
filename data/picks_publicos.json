@@ -5037,6 +5037,57 @@
      "ag": 1
     }
    ]
+  },
+  "2026-12-27": {
+   "fijado": "2026-12-26T23:40Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401878905",
+     "liga": "belgica",
+     "kickoff": "2026-12-27T15:00Z",
+     "home": "Racing Genk",
+     "away": "Lommel SK",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.7207,
+     "cuota": 1.37,
+     "cierre": 1.37,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401878735",
+     "liga": "premier",
+     "kickoff": "2026-12-27T19:00Z",
+     "home": "Crystal Palace",
+     "away": "Arsenal",
+     "est": "seguro",
+     "lado": "A",
+     "prob": 0.707,
+     "cuota": 1.385,
+     "cierre": 1.385,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401899474",
+     "liga": "serieb",
+     "kickoff": "2026-12-27T14:00Z",
+     "home": "Mantova",
+     "away": "Padova",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.6384,
+     "cuota": 1.526,
+     "cierre": 1.526,
+     "res": null,
+     "hg": null,
+     "ag": null
+    }
+   ]
   }
  },
  "reglas": {
@@ -5052,7 +5103,7 @@
    }
   ]
  },
- "actualizado": "2026-12-26T18:52Z",
+ "actualizado": "2026-12-26T23:40Z",
  "valor_pausa": {
   "dia": "2026-12-25",
   "n": 149,
