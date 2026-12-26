@@ -159,7 +159,7 @@ export const LEVEL3 = [
     transfer: { type: 'move', fen: '6k1/5ppp/8/4n3/8/8/3Q1P1P/6K1 b - - 0 1', orientation: 'b', prompt: 'Juegas con negras. Gana la dama.', solutions: ['Nf3+'], verify: 'fork', hints: ['El caballo puede dar jaque.', '¿Qué casilla toca a la vez g1 y d2?'], explanation: '…Cf3+ ataca rey y dama: tras mover el rey, …Cxd2.' },
     assessment: [
       { type: 'move', fen: '4k3/7r/8/8/4N3/8/P7/4K3 w - - 0 1', prompt: 'Gana material.', solutions: ['Nf6+'], verify: 'fork', hints: [], explanation: 'Cf6+ ataca al rey y a la torre de h7.' },
-      { type: 'move', fen: '3qk3/8/8/7N/8/8/8/4K3 b - - 0 1', orientation: 'b', prompt: 'Negras juegan y ganan una pieza.', solutions: ['Qa5+'], verify: 'fork', hints: [], explanation: '…Da5+ da jaque y ataca el caballo de h5 por la quinta fila.' },
+      { type: 'move', fen: '3qk3/8/8/7N/8/8/8/4K3 b - - 0 1', orientation: 'b', prompt: 'Negras juegan y ganan una pieza.', solutions: ['Qa5+', 'Qh4+'], verify: 'fork', hints: [], explanation: '…Da5+ da jaque y ataca el caballo de h5 por la quinta fila. …Dh4+ también vale: jaque por la diagonal y ataque al caballo, que está al lado.' },
       { type: 'move', fen: '4k3/8/8/2n1b3/8/3PK3/8/8 w - - 0 1', prompt: 'Una horquilla de peón.', solutions: ['d4'], verify: 'fork', hints: [], explanation: 'd4 ataca caballo y alfil; el peón está defendido por el rey.' },
       { type: 'choice', prompt: '¿Por qué una horquilla con jaque es más fuerte que una horquilla normal?', options: [{ text: 'Porque el rival está obligado a atender el jaque y no puede salvar la otra pieza', correct: true, why: 'El jaque quita al rival la libertad de elegir.' }, { text: 'Porque el jaque gana puntos extra', correct: false, why: 'El jaque no vale material por sí mismo.' }, { text: 'Porque el caballo no puede ser capturado', correct: false, why: 'Sí puede serlo si hay una pieza que lo ataque.' }] },
     ],
@@ -254,7 +254,7 @@ export const LEVEL3 = [
       terms: { 'Ataque descubierto': 'ataque que aparece al apartarse una pieza.', 'Jaque doble': 'jaque de dos piezas a la vez; obliga a mover el rey.' },
     },
     demo: {
-      fen: '3q2k1/ppp2ppp/8/8/8/3B4/PPP2PPP/3Q2K1 w - - 0 1', intro: 'El alfil se aparta con jaque y libera a la dama.',
+      fen: '3q2k1/ppp2ppp/n7/8/8/3B4/PPP2PPP/3Q2K1 w - - 0 1', intro: 'El alfil se aparta con jaque y libera a la dama.',
       moves: [
         { san: 'Bxh7+', text: 'Jaque del alfil… y la dama de d1 ahora ataca a la dama de d8.', arrows: [a('d1', 'd8', 'threat')] },
         { san: 'Kxh7', text: 'Las negras deben atender el jaque.' },
@@ -265,7 +265,7 @@ export const LEVEL3 = [
       fen: '4k3/3q4/8/8/4N3/8/8/4RK2 w - - 0 1', intro: 'Jaque descubierto con ataque a la dama.',
       moves: [
         { san: 'Nf6+', text: 'El caballo se aparta: la torre da jaque… y el caballo también. Es jaque doble, y además el caballo ataca a la dama.', arrows: [a('e1', 'e8', 'threat'), a('f6', 'e8', 'threat'), a('f6', 'd7', 'threat')] },
-        { san: 'Kf7', text: 'Contra un jaque doble solo sirve mover el rey: no se puede tapar.' },
+        { san: 'Kd8', text: 'Contra un jaque doble solo sirve mover el rey: no se puede tapar.' },
         { san: 'Nxd7', text: 'La dama cae. (Ojo: Cc5+ no bastaba; las negras taparían con …De7.)' },
       ],
     },
@@ -273,7 +273,7 @@ export const LEVEL3 = [
     independent: { type: 'move', fen: '8/4q3/8/k7/8/4B3/8/4R1K1 w - - 0 1', prompt: 'Gana la dama negra.', solutions: ['Bb6+', 'Bd2+'], verify: 'discovered', hints: ['El alfil tapa la columna de tu torre.', 'Apártalo con jaque.'], explanation: 'Ab6+ (o Ad2+) da jaque y a la vez descubre el ataque de la torre a la dama. Las negras deben atender el jaque y después Txe7.' },
     transfer: { type: 'move', fen: '4r1k1/8/8/4n3/8/8/1Q6/4K3 b - - 0 1', orientation: 'b', prompt: 'Juegas con negras. Gana la dama blanca.', solutions: ['Nd3+'], verify: 'discovered', hints: ['Tu torre está detrás del caballo, apuntando al rey blanco.'], explanation: '…Cd3+ descubre el jaque de la torre y ataca la dama de b2.' },
     assessment: [
-      { type: 'move', fen: '3q2k1/ppp2ppp/8/8/8/3B4/PPP2PPP/3Q2K1 w - - 0 1', prompt: 'Gana la dama.', solutions: ['Bxh7+'], verify: 'discovered', hints: [], explanation: 'Axh7+ y la dama de d1 queda atacando a la de d8.' },
+      { type: 'move', fen: '3q2k1/ppp2ppp/n7/8/8/3B4/PPP2PPP/3Q2K1 w - - 0 1', prompt: 'Gana la dama.', solutions: ['Bxh7+'], verify: 'discovered', hints: [], explanation: 'Axh7+ y la dama de d1 queda atacando a la de d8.' },
       { type: 'move', fen: '4k3/8/8/8/8/8/4B3/4RK2 w - - 0 1', prompt: 'Da un jaque doble.', solutions: ['Bb5+', 'Bh5+'], verify: 'double-check', hints: [], explanation: 'El alfil da jaque y descubre el de la torre: dos jaques a la vez.' },
       { type: 'choice', prompt: 'Te dan un jaque doble. ¿Qué puedes hacer?', options: [{ text: 'Solo mover el rey', correct: true, why: 'No se pueden tapar ni capturar dos atacantes con una jugada.' }, { text: 'Capturar una de las piezas que dan jaque', correct: false, why: 'La otra seguiría dando jaque.' }, { text: 'Interponer una pieza', correct: false, why: 'Solo taparías uno de los dos jaques.' }] },
     ],

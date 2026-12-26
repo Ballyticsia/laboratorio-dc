@@ -6,6 +6,7 @@ import { LEVEL2, LEVEL3 } from './level2';
 import { LEVEL3B } from './level3b';
 import { LEVEL4, LEVEL5, LEVEL6, LEVEL7 } from './level4';
 import { LEVEL5B } from './level5b';
+import { LEVEL6B } from './level6b';
 import { OPENINGS } from './openings';
 
 export interface LevelMeta { level: number; title: string; module: ModuleId; goal: string }
@@ -21,7 +22,7 @@ export const LEVELS: LevelMeta[] = [
   { level: 7, module: 'avanzado', title: 'Pensamiento avanzado', goal: 'Cálculo, evaluación y decisiones bajo presión.' },
 ];
 
-export const LESSONS: Lesson[] = [...LEVEL0, ...LEVEL0B, ...LEVEL1, ...LEVEL2, ...LEVEL3, ...LEVEL3B, ...LEVEL4, ...LEVEL5, ...LEVEL5B, ...LEVEL6, ...LEVEL7].sort((a, b) => a.level - b.level);
+export const LESSONS: Lesson[] = [...LEVEL0, ...LEVEL0B, ...LEVEL1, ...LEVEL2, ...LEVEL3, ...LEVEL3B, ...LEVEL4, ...LEVEL5, ...LEVEL5B, ...LEVEL6, ...LEVEL6B, ...LEVEL7].sort((a, b) => a.level - b.level);
 
 export const lessonsById: Record<string, Lesson> = Object.fromEntries(LESSONS.map((l) => [l.id, l]));
 
