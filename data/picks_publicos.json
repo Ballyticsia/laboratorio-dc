@@ -5053,9 +5053,9 @@
      "prob": 0.7207,
      "cuota": 1.37,
      "cierre": 1.357,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "P",
+     "hg": 0,
+     "ag": 1
     },
     {
      "id": "401878735",
@@ -5067,7 +5067,7 @@
      "lado": "A",
      "prob": 0.707,
      "cuota": 1.385,
-     "cierre": 1.392,
+     "cierre": 1.435,
      "res": null,
      "hg": null,
      "ag": null
@@ -5083,9 +5083,9 @@
      "prob": 0.6384,
      "cuota": 1.526,
      "cierre": 1.426,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 1,
+     "ag": 0
     }
    ]
   }
@@ -5103,7 +5103,7 @@
    }
   ]
  },
- "actualizado": "2026-12-27T13:18Z",
+ "actualizado": "2026-12-27T18:53Z",
  "valor_pausa": {
   "dia": "2026-12-25",
   "n": 149,

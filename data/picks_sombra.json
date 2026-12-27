@@ -92,9 +92,9 @@
      "prob": 0.5812,
      "cuota": 1.645,
      "cierre": 1.645,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 1,
+     "ag": 3
     },
     {
      "id": "401892114",
@@ -122,9 +122,9 @@
      "prob": 0.5388,
      "cuota": 1.8,
      "cierre": 1.769,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "P",
+     "hg": 0,
+     "ag": 0
     }
    ]
   }
@@ -141,14 +141,14 @@
  },
  "resumen": {
   "favorito_medio": {
-   "n": 4,
-   "ganados": 2,
-   "unidades": -0.564,
-   "roi": -0.141,
+   "n": 6,
+   "ganados": 3,
+   "unidades": -0.919,
+   "roi": -0.1532,
    "acierto": 0.5,
-   "esperado": 0.5752,
-   "clv": 0.0347,
-   "pendientes": 2,
+   "esperado": 0.5701,
+   "clv": 0.0261,
+   "pendientes": 0,
    "pasa": false
   },
   "goles": {
@@ -174,5 +174,5 @@
    "pasa": false
   }
  },
- "actualizado": "2026-12-27T13:18Z"
+ "actualizado": "2026-12-27T18:53Z"
 }
