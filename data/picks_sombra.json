@@ -91,7 +91,7 @@
      "lado": "A",
      "prob": 0.5812,
      "cuota": 1.645,
-     "cierre": 1.645,
+     "cierre": 1.69,
      "res": null,
      "hg": null,
      "ag": null
@@ -106,7 +106,7 @@
      "lado": "H",
      "prob": 0.5417,
      "cuota": 1.769,
-     "cierre": 1.769,
+     "cierre": 1.69,
      "res": null,
      "hg": null,
      "ag": null
@@ -174,5 +174,5 @@
    "pasa": false
   }
  },
- "actualizado": "2026-12-26T23:40Z"
+ "actualizado": "2026-12-27T05:45Z"
 }
