@@ -5068,9 +5068,9 @@
      "prob": 0.707,
      "cuota": 1.385,
      "cierre": 1.435,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "P",
+     "hg": 1,
+     "ag": 1
     },
     {
      "id": "401899474",
@@ -5088,6 +5088,57 @@
      "ag": 0
     }
    ]
+  },
+  "2026-12-28": {
+   "fijado": "2026-12-27T23:54Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401885352",
+     "liga": "portugal",
+     "kickoff": "2026-12-28T20:45Z",
+     "home": "FC Porto",
+     "away": "C.D. Nacional",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.8978,
+     "cuota": 1.1,
+     "cierre": 1.1,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401889124",
+     "liga": "nationalleague",
+     "kickoff": "2026-12-28T15:00Z",
+     "home": "AFC Fylde",
+     "away": "Gateshead",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.7197,
+     "cuota": 1.333,
+     "cierre": 1.333,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401889121",
+     "liga": "nationalleague",
+     "kickoff": "2026-12-28T15:00Z",
+     "home": "Carlisle United",
+     "away": "Hartlepool United",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.6999,
+     "cuota": 1.37,
+     "cierre": 1.37,
+     "res": null,
+     "hg": null,
+     "ag": null
+    }
+   ]
   }
  },
  "reglas": {
@@ -5103,7 +5154,7 @@
    }
   ]
  },
- "actualizado": "2026-12-27T18:53Z",
+ "actualizado": "2026-12-27T23:54Z",
  "valor_pausa": {
   "dia": "2026-12-25",
   "n": 149,

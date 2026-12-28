@@ -127,6 +127,57 @@
      "ag": 0
     }
    ]
+  },
+  "2026-12-28": {
+   "fijado": "2026-12-27T23:54Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401885354",
+     "liga": "portugal",
+     "kickoff": "2026-12-28T18:00Z",
+     "home": "Maritimo",
+     "away": "Braga",
+     "est": "favorito_medio",
+     "lado": "A",
+     "prob": 0.5776,
+     "cuota": 1.714,
+     "cierre": 1.714,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401892113",
+     "liga": "australia",
+     "kickoff": "2026-12-28T08:00Z",
+     "home": "Sydney FC",
+     "away": "Macarthur FC",
+     "est": "favorito_medio",
+     "lado": "H",
+     "prob": 0.5238,
+     "cuota": 1.833,
+     "cierre": 1.833,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401889118",
+     "liga": "nationalleague",
+     "kickoff": "2026-12-28T15:00Z",
+     "home": "Sutton United",
+     "away": "Southend United",
+     "est": "favorito_medio",
+     "lado": "A",
+     "prob": 0.5157,
+     "cuota": 1.833,
+     "cierre": 1.833,
+     "res": null,
+     "hg": null,
+     "ag": null
+    }
+   ]
   }
  },
  "reglas": {
@@ -148,7 +199,7 @@
    "acierto": 0.5,
    "esperado": 0.5701,
    "clv": 0.0261,
-   "pendientes": 0,
+   "pendientes": 3,
    "pasa": false
   },
   "goles": {
@@ -174,5 +225,5 @@
    "pasa": false
   }
  },
- "actualizado": "2026-12-27T18:53Z"
+ "actualizado": "2026-12-27T23:54Z"
 }
