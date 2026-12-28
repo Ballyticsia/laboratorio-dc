@@ -1,15 +1,15 @@
 {
  "activa": true,
  "creditos_usados": 2,
- "restantes": 178,
+ "restantes": 176,
  "consultas": {
   "soccer_epl": "sin partidos cerca",
   "soccer_spain_la_liga": "sin partidos cerca",
   "soccer_italy_serie_a": "sin partidos cerca",
   "soccer_germany_bundesliga": "sin partidos cerca",
   "soccer_france_ligue_one": "sin partidos cerca",
-  "soccer_efl_champ": "sin partidos cerca",
-  "soccer_portugal_primeira_liga": "actualizada",
+  "soccer_efl_champ": "actualizada",
+  "soccer_portugal_primeira_liga": "copia",
   "soccer_netherlands_eredivisie": "sin partidos cerca",
   "soccer_chile_campeonato": "sin partidos cerca",
   "soccer_argentina_primera_division": "sin partidos cerca",
@@ -28,5 +28,5 @@
  "errores": [],
  "ligas": {},
  "partidos_con_cuota": 32,
- "actualizado": "2026-12-28T00:00+00:00"
+ "actualizado": "2026-12-28T06:40+00:00"
 }
