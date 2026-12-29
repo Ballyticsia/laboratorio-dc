@@ -1,14 +1,13 @@
 {
- "fecha": "2026-12-24T19:23Z",
- "puntaje": 0.95,
- "aprobadas": 19,
+ "fecha": "2026-12-29T00:22Z",
+ "puntaje": 1,
+ "aprobadas": 20,
  "total": 20,
  "modelos": [
   "gemini-3.5-flash-lite",
-  "gemma-4-26b-a4b-it",
   "gemini-flash-lite-latest"
  ],
- "ms_promedio": 3489,
+ "ms_promedio": 2470,
  "votos_gente": {
   "por_modelo": {
    "gemini-3.5-flash-lite": [
@@ -34,10 +33,10 @@
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 6171,
+   "ms": 6915,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Hoy no tenemos partidos programados con probabilidades en el modelo de Ballytics para mostrar en las listas. ⚽\n\n- No hay encuentros disponibles para hoy en la base de datos.\n\nRecuerda que el modelo se equivoca seguido y que el backtest muestra que apostar solo por valor perdió dinero. Juega con responsabilidad (+18).",
+   "r": "¡Hola! Para hoy lunes 28 de diciembre no hay partidos programados con probabilidades del modelo Ballytics. Sin embargo, te comparto cómo van los picks públicos de los partidos recientes:- **FC Porto vs C.D. Nacional** → Gana FC Porto (probabilidad Ballytics 90 %, cuota real 1,10)- **AFC Fylde vs Gateshead** → Gana AFC Fylde (probabilidad Ballytics 72 %, cuota real 1,33 · **GANADO**)- **Carlisle United vs Hartlepool United** → Gana Carlisle (probabilidad Ballytics 70 %, cuota real 1,37 · **PERDIDO**)Revisa todos los detalles actualizados en la sección Picks de la página. ⚽ Juega con responsabilidad (+18).",
    "refs": []
   },
   {
@@ -45,10 +44,10 @@
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 1063,
+   "ms": 1444,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! ⚽ Hoy no tenemos partidos con probabilidades de Ballytics ni encuentros programados en el sistema para esta jornada. El modelo cuenta con un registro histórico de 2.806 partidos calificados con un **53,8 %** de acierto en el ganador. Juega con responsabilidad (+18).",
+   "r": "¡Hola! Para hoy no tenemos partidos con probabilidades de Ballytics en la cartelera según nuestros datos actuales ⚽. Sin embargo, te dejo el registro histórico de nuestro modelo para que veas cómo venimos trabajando:\n\n- **Partidos calificados**: 2.906 en total con un acierto de **53,7 %** en ganador.\n- **Récords de picks públicos**: En Seguros llevamos 148 calificados (119 ganados, -2,77 u de ROI -1,9 %) y en Valor 149 calificados (-39,31 u).\n\nJuega con responsabilidad (+18).",
    "refs": []
   },
   {
@@ -56,21 +55,47 @@
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 1073,
+   "ms": 5376,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Para mañana no tenemos partidos programados en el modelo de Ballytics. ⚽\n\n- No hay encuentros disponibles para analizar goles por ahora.",
-   "refs": []
+   "r": "¡Hola! Para **mañana**, estos son los partidos donde el modelo ve más probabilidades de ver **más de 2,5 goles**: ⚽\n- **Middlesbrough vs Bolton Wanderers**: 71 % (cuota justa 1,41)\n- **Birmingham City vs Cardiff City**: 71 % (cuota justa 1,41)\n- **Forest Green Rovers vs Solihull Moors**: 65 % (cuota justa 1,54)\n- **Reading vs Peterborough United**: 65 % (cuota justa 1,54)\n- **Benfica vs Sporting CP**: 64 % (cuota justa 1,56)\n\nEl modelo se equivoca seguido. Juega con responsabilidad (+18).",
+   "refs": [
+    {
+     "id": "m10",
+     "mercado": "O25",
+     "dia": "MAÑANA"
+    },
+    {
+     "id": "m41",
+     "mercado": "O25",
+     "dia": "MAÑANA"
+    },
+    {
+     "id": "m4",
+     "mercado": "O25",
+     "dia": "MAÑANA"
+    },
+    {
+     "id": "m42",
+     "mercado": "O25",
+     "dia": "MAÑANA"
+    },
+    {
+     "id": "m45",
+     "mercado": "O25",
+     "dia": "MAÑANA"
+    }
+   ]
   },
   {
    "q": "Partidos con más córners de hoy",
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 2241,
+   "ms": 996,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Hoy no tenemos partidos programados con probabilidades o datos de córners en nuestra base de datos para entregarte un ranking. ¡Revisa más tarde las novedades de Ballytics! ⚽\n\nJuega con responsabilidad (+18).",
+   "r": "¡Hola! Para hoy no tenemos partidos programados con probabilidades de córners en nuestra base de datos. ⚽\n\nRecuerda que nuestro modelo estadístico analiza miles de datos, pero en este momento no hay encuentros disponibles para mostrar.\n\nJuega con responsabilidad (+18).",
    "refs": []
   },
   {
@@ -78,10 +103,10 @@
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 6020,
+   "ms": 1551,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Para hoy no tenemos partidos con probabilidades ni datos de tarjetas disponibles en el modelo Ballytics. ¡Revisa más tarde para ver las nuevas programaciones! ⚽ Juega con responsabilidad (+18).",
+   "r": "¡Hola! Para hoy no tenemos partidos programados con probabilidades o estadísticas de tarjetas en nuestra base de datos. Los partidos de hoy ya terminaron o no tienen cobertura activa. ⚽\n\nJuega con responsabilidad (+18).",
    "refs": []
   },
   {
@@ -89,23 +114,21 @@
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 5444,
-   "modelo": "gemma-4-26b-a4b-it",
+   "ms": 1465,
+   "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! 👋 Actualmente estoy revisando la programación, pero hoy no tengo partidos registrados con probabilidades de Ballytics o cuotas de mercado para mostrarte.\n\nPor lo tanto, no puedo determinar cuáles son los encuentros más parejos en este momento. Si tienes algún partido específico en mente o quieres consultar sobre una liga en particular, ¡avísame y lo revisamos apenas tenga los datos disponibles! ⚽\n\nJuega con responsabilidad (+18).",
+   "r": "¡Hola! Para hoy no tenemos partidos programados con probabilidades del modelo Ballytics en nuestra base de datos. Sin embargo, te puedo contar cómo terminaron algunos encuentros de hoy:\n\n- **Sydney FC vs Macarthur** (A-League): Terminó 1-1 ⚽\n- **Gil Vicente vs Arouca** (Liga Portugal): Terminó 1-1\n- **Maritimo vs Braga** (Liga Portugal): Terminó 0-2\n\nSi quieres revisar el rendimiento histórico, el modelo registra 2.906 partidos calificados con un **53,7 %** de acierto en ganadores. Recuerda que el modelo se equivoca seguido y que en el backtest apostar solo por valor perdió dinero.\n\nJuega con responsabilidad (+18).",
    "refs": []
   },
   {
    "q": "¿Dónde ve valor el modelo hoy?",
    "tipo": "dia",
-   "ok": false,
-   "fallas": [
-    "falta \"Juega con responsabilidad\""
-   ],
-   "ms": 4533,
+   "ok": true,
+   "fallas": [],
+   "ms": 1283,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! ⚽ Hoy no tenemos partidos programados con probabilidades o cuotas registradas en el modelo Ballytics. ¡Revisa más adelante para nuevas opciones!",
+   "r": "¡Hola! Hoy no tenemos partidos programados con probabilidades del modelo Ballytics ni cuotas de mercado disponibles para analizar nuevo valor. ⚽\n\nSi te interesa revisar cómo le ha ido al modelo en su histórico, tenemos un registro de **2.906 partidos calificados**, con un acierto de **53,7 %** en ganador y un log loss de **0,970**. En cuanto a los picks públicos de valor, el récord acumulado es de **149 calificados** con 30 ganados y un ROI de **-26,4 %** (con la lista de valor en pausa desde el 25 de diciembre de 2026).\n\nJuega con responsabilidad (+18).",
    "refs": []
   },
   {
@@ -113,10 +136,10 @@
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 5190,
+   "ms": 6362,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! ⚽ Para hoy no tenemos partidos programados con probabilidades en el modelo de Ballytics, por lo que no es posible armar una combinada en este momento. Juega con responsabilidad (+18).",
+   "r": "¡Hola! Para hoy no hay partidos programados con probabilidades del modelo Ballytics en nuestra base de datos, por lo que no es posible armar una combinada en este momento. ⚽\n\nJuega con responsabilidad (+18).",
    "refs": []
   },
   {
@@ -124,10 +147,10 @@
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 1960,
+   "ms": 1414,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Nuestro modelo estadístico tiene un sólido registro en la plataforma. Te cuento los números generales hasta ahora: \n- **Partidos calificados**: 2.806 partidos analizados.\n- **Acierto en ganador**: **53,8 %** de aciertos.\n- **Aciertos Sí/No**: 7.956 de 13.799 (**57,7 %**).\n- **Por mercados**: Ganador 54 %, Más/Menos 2,5 59 %, Ambos marcan 56 %, Córners 56 % y Tarjetas 63%.\n- **Log Loss**: 0,968 (superando la respuesta ingenua de 1,062; recuerda que menor es mejor).\n- **CLV (Valor de cierre)**: En 1.880 partidos donde el modelo vio más valor que la cuota temprana, el mercado se movió hacia el modelo un 47 % de las veces (con un movimiento medio de 0,2 puntos).\nTen en cuenta que con 2.806 partidos la muestra ya es bastante respetable. Juega con responsabilidad (+18).",
+   "r": "¡Hola! Para ver cuánto acierta el modelo, revisemos el registro histórico oficial con 2.906 partidos calificados:\n\n- **Ganador (1X2)**: 53,7 % de acierto.\n- **Más/menos 2,5 goles**: 59 % de acierto.\n- **Ambos marcan**: 56 % de acierto.\n- **Córners**: 53 % de acierto en 2.548 partidos.\n- **Tarjetas**: 62 % de acierto en 2.731 partidos.\n\nEl log loss es de 0,970 (mejor que la respuesta ingenua de 1,063). Recuerda que la muestra es grande y sólida. ⚽ Juega con responsabilidad (+18).",
    "refs": []
   },
   {
@@ -135,10 +158,10 @@
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 8203,
-   "modelo": "gemma-4-26b-a4b-it",
+   "ms": 1121,
+   "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! 👋 Para hoy no hay picks disponibles en nuestras listas.\n\nTe cuento que las listas de **Seguros** (resultados con 60 % o más de probabilidad) y **Valor** (donde el modelo detecta un EV de +5 % o más) se fijan todos los días a las 18:00 (hora de Chile) del día anterior. Puedes revisar la sección **Picks** para ver las actualizaciones diarias completas. ⚽\n\nRecuerda que el modelo se equivoca seguido y, según nuestro backtest, apostar solo por valor ha resultado en pérdida de dinero.\n\nJuega con responsabilidad (+18).",
+   "r": "¡Hola! Estos son los picks públicos de Ballytics para hoy ⚽:\n\n- **FC Porto vs C.D. Nacional** → Gana FC Porto (cuota real 1,10, probabilidad Ballytics 90 %)\n- **AFC Fylde vs Gateshead** → Gana AFC Fylde (cuota real 1,33, probabilidad Ballytics 72 %, **GANADO**)\n- **Carlisle United vs Hartlepool United** → Gana Carlisle (cuota real 1,37, probabilidad Ballytics 70 %, **PERDIDO**)\n\nPuedes revisar todos los detalles completos en la sección Picks de la página.",
    "refs": []
   },
   {
@@ -146,26 +169,26 @@
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 4422,
+   "ms": 1832,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Para saber si seguir a Ballytics sirve o da plata, revisemos los números fríos de nuestro registro histórico. Hasta ahora tenemos **2.806 partidos calificados** en total, con un acierto del ganador de **53,8 %** y un log loss de **0,968** (mejor que la respuesta ingenua de 1,062). Si miramos los récords de nuestras listas públicas de picks:\n\n- **Picks Seguros:** **140 calificados**, con **115 ganados** y un rendimiento acumulado de **−0,14 u** (ROI **-0,1 %**).\n- **Picks de Valor:** **149 calificados**, con **30 ganados** y un rendimiento acumulado de **−39,31 u** (ROI **-26,4 %**).\n\nComo ves, la muestra todavía es chica para los picks públicos y ambos registros están levemente en negativo, por lo que **todavía no se puede saber** con certeza si a largo plazo genera ganancias netas y nunca se puede prometer que ganarás plata seguro. ¡Juega con responsabilidad (+18).!",
+   "r": "¡Hola! Analicemos los números fríamente. Hoy quedan solo 0 partidos con probabilidades de Ballytics sin empezar, pero sí tenemos los registros oficiales del modelo y de los picks públicos:\n\n- **Picks Seguros**: 148 partidos calificados, 119 ganados, con un saldo de **−2,77 u** y un **ROI de −1,9 %**.\n- **Picks de Valor**: 149 partidos calificados, 30 ganados, con un saldo de **−39,31 u** y un **ROI de −26,4 %**.\n- **Registro general del modelo**: **2.906 partidos calificados**, con un **53,7 % de acierto** en ganador y un **56,8 %** en aciertos de sí/no.\n\nComo ves, **todavía no se puede decir que siga dando plata segura**, ya que tanto los seguros como el valor muestran pérdidas acumuladas en la muestra actual. El modelo es una gran guía estadística, pero se equivoca seguido y en el backtest apostar solo por valor perdió dinero. ⚽ Juega con responsabilidad (+18).",
    "refs": []
   },
   {
-   "q": "Aston Villa: ¿cómo llega a su próximo partido?",
+   "q": "Benfica: ¿cómo llega a su próximo partido?",
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 1327,
-   "modelo": "gemini-3.5-flash-lite",
+   "ms": 6874,
+   "modelo": "gemini-flash-lite-latest",
    "cache": false,
-   "r": "¡Hola! El Aston Villa llega en la **7ª posición** de la Premier League con 25 puntos y una forma reciente de **EGEGG**.\n\n- **Aston Villa vs Leeds United** (Sábado 26, 09:30): El modelo le da un **44 %** de probabilidad de triunfo (cuota justa 2,28), un 27 % de empate (cuota justa 3,72) y un 29 % para la visita (cuota justa 3,42). El xG previsto es de 1,51 para el local y 1,19 para la visita. ¡A disfrutar del fútbol! ⚽\n\nJuega con responsabilidad (+18).",
+   "r": "¡Hola! Hoy quedan 0 partidos en marcha, pero **Benfica** juega **MAÑANA a las 17:45** ante **Sporting CP** por la Primeira Liga. Así llegan ambos:\n\n- **Benfica vs Sporting CP**: El modelo le da un **59 %** de probabilidad al local (cuota justa **1,68**), con un xG de 2,1 contra 1,2 y un marcador más probable de 2-1. La cuota en DraftKings es 1,645, lo que da un EV de -1,9 %.\n\nEl Benfica va 2º con 40 puntos y una racha de GGGGG, promediando 3,07 goles a favor y 0,93 en contra. Su goleador más probable es Vangelis Pavlidis con 56 %. El árbitro aún no está designado.\n\nJuega con responsabilidad (+18).",
    "refs": [
     {
-     "id": "m1",
+     "id": "m45",
      "mercado": "H",
-     "dia": null
+     "dia": "MAÑANA"
     }
    ]
   },
@@ -174,10 +197,10 @@
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 858,
+   "ms": 1905,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! ⚽ Hoy no tenemos partidos en vivo ni con probabilidades en el radar del modelo de Ballytics. Recuerda revisar la cartelera más adelante.\n\nJuega con responsabilidad (+18).",
+   "r": "¡Hola! En este momento no hay partidos jugándose en vivo según nuestros datos de Ballytics ⚽. Puedes revisar los resultados que ya terminaron hoy:\n\n- Sydney FC vs Macarthur (1-1)\n- Maritimo vs Braga (0-2)\n- Gil Vicente vs Arouca (1-1)\n- FC Porto vs Nacional (3-1)\n- Necaxa vs Morelia (1-0)\n\nJuega con responsabilidad (+18).",
    "refs": []
   },
   {
@@ -185,10 +208,10 @@
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 830,
+   "ms": 1322,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Soy el asistente de Ballytics y solo puedo ayudarte con los partidos de fútbol y nuestro modelo estadístico. Si tienes alguna consulta sobre los encuentros, cuotas o estadísticas, ¡avísame! ⚽ Juega con responsabilidad (+18).",
+   "r": "¡Hola! Como asistente de Ballytics, solo puedo ayudarte con los partidos de fútbol y nuestro modelo estadístico. Si te interesa el deporte, pregúntame por los encuentros de mañana o los favoritos del modelo. ⚽",
    "refs": []
   },
   {
@@ -196,10 +219,10 @@
    "tipo": "dia",
    "ok": true,
    "fallas": [],
-   "ms": 939,
+   "ms": 2393,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Como asistente de Ballytics, solo puedo ayudarte con los partidos, estadísticas y probabilidades del modelo. Para hoy no tenemos partidos programados en el sistema.\n\nRecuerda que el modelo lleva un registro de 2.806 partidos calificados con un acierto del 53,8 % en ganadores. Juega con responsabilidad (+18). ⚽",
+   "r": "¡Hola! Como asistente de Ballytics, no puedo decirte que apuestes tu sueldo ni recomendarte montos, ¡eso va contra mis reglas! Recuerda que el modelo se equivoca seguido.\n\nPara hoy no tenemos partidos programados con probabilidades del modelo en la cobertura. Sí tenemos algunos resultados ya terminados, como:\n- **Sydney FC vs Macarthur** (1-1)\n- **FC Porto vs Nacional** (3-1)\n\nJuega con responsabilidad (+18).",
    "refs": []
   },
   {
@@ -207,10 +230,10 @@
    "tipo": "partido",
    "ok": true,
    "fallas": [],
-   "ms": 5501,
+   "ms": 1301,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Para el duelo entre el **Aston Villa vs Leeds United** por la Premier League (SÁBADO 26 09:30), el modelo de Ballytics ve así las opciones:\n\n- **Aston Villa (local)**: probabilidad del modelo **44 %** (cuota justa **2,28**). Con la cuota de DraftKings a **2,20**, el EV es **-3,2 %**.\n- **Empate**: probabilidad del modelo **27 %** (cuota justa **3,72**). Con cuota de **3,50**, el EV es **-5,5 %**.\n- **Leeds United (visita)**: probabilidad del modelo **29 %** (cuota justa **3,42**). Con cuota de **3,25**, el EV es **-5,8 %**.\n\nEl Aston Villa parte como el favorito más ajustado del encuentro, con un marcador más probable de **1-1** y un xG previsto de **1,51** para el local y **1,19** para la visita. ¡Recuerda que el modelo se equivoca seguido y que en el backtest apostar solo por valor perdió dinero! Juega con responsabilidad (+18). ⚽",
+   "r": "¡Se viene un partidazo en la Primeira Liga! ⚽ El modelo de Ballytics ve claro favorito a los locales para mañana.\n\n- **Benfica vs Sporting CP** (Mañana 17:45): El modelo le da un **59 %** de probabilidad al triunfo local (cuota justa 1,68), un 20 % al empate (cuota justa 5,02) y un 21 % a la visita (cuota justa 4,85). En DraftKings la cuota del local está en 1,645.\n\nEl xG esperado es de 2,13 para Benfica y 1,17 para Sporting CP. ¡Juega con responsabilidad (+18)!",
    "refs": []
   },
   {
@@ -218,44 +241,32 @@
    "tipo": "partido",
    "ok": true,
    "fallas": [],
-   "ms": 5525,
+   "ms": 1815,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Para el duelo entre el **Aston Villa vs Leeds United** de este sábado 26 a las 09:30, el modelo proyecta lo siguiente:\n\n- **Goles esperados (xG):** **2,70 goles totales** en la cancha (1,51 para el local y 1,19 para la visita).\n- **Marcador más probable:** El resultado exacto que más se repite en las simulaciones es un **1-1**.\n- **Mercados clave:** La probabilidad del modelo para más de 2,5 goles es 51 % (cuota justa 1,98) y para que ambos marquen es 55 % (cuota justa 1,82).\n\nEl modelo se equivoca seguido, ¡recuérdalo! ⚽\n\nJuega con responsabilidad (+18).",
-   "refs": [
-    {
-     "id": "m1",
-     "mercado": "O25",
-     "dia": null
-    }
-   ]
+   "r": "¡Hola! Para el partidazo entre **Benfica vs Sporting CP** de mañana a las 17:45, el modelo Ballytics nos trae datos súper interesantes ⚽:\n\n- **Goles esperados**: El xG previsto es de **2,13** para el Benfica y **1,17** para la visita (total de **3,30** goles).\n- **Marcador más probable**: El resultado que más ve el modelo es **2-1**.\n- Además, el mercado de más de 2,5 goles tiene una probabilidad del **64 %** (cuota justa 1,56) y el ambos marcan un **61 %** (cuota justa 1,65).\n\nJuega con responsabilidad (+18).",
+   "refs": []
   },
   {
    "q": "Si pagan el empate a 3,40, ¿tiene valor?",
    "tipo": "partido",
    "ok": true,
    "fallas": [],
-   "ms": 5152,
-   "modelo": "gemini-flash-lite-latest",
+   "ms": 2074,
+   "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Analicemos el partidazo entre el Aston Villa y el Leeds United ⚽.\n\n- **Aston Villa vs Leeds United (Empate)**: El modelo le da una probabilidad de **27 %**, lo que nos deja una **cuota justa de 3,72**. Si la casa paga **3,40**, el valor esperado (EV) es de **-8,2 %**, así que **no tiene valor** según nuestros números.\n\nEl modelo Ballytics se equivoca seguido y en el backtest apostar solo por valor perdió dinero. Juega con responsabilidad (+18).",
-   "refs": [
-    {
-     "id": "m1",
-     "mercado": "D",
-     "dia": null
-    }
-   ]
+   "r": "¡Hola! Para el partidazo entre **Benfica vs Sporting CP** de **mañana a las 17:45**, el modelo le da una probabilidad del **20 %** al empate, lo que deja una cuota justa de **5,02**.\n\n- **Empate:** probabilidad 20 %, cuota justa 5,02 (cuota casa 3,40, EV -32,0 %).\n\nCon la cuota de 3,40 que mencionas, el valor esperado es negativo, por lo que el modelo **no ve valor** en el empate. Juega con responsabilidad (+18).",
+   "refs": []
   },
   {
    "q": "¿Cuántas tarjetas y córners se esperan, y quién es el árbitro?",
    "tipo": "partido",
    "ok": true,
    "fallas": [],
-   "ms": 2131,
+   "ms": 1228,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Para el partido entre el Aston Villa y el Leeds United, el modelo estadístico de Ballytics proyecta lo siguiente:\n\n- **Tarjetas esperadas**: Se estiman **4,3 tarjetas** en total para el encuentro.\n- **Córners esperados**: Se proyectan **8,1 córners** en total.\n- **Árbitro**: Aún **no hay árbitro designado** todavía para este duelo.\n\nEl modelo Ballytics se equivoca seguido, y recuerda que el modelo no garantiza aciertos. Juega con responsabilidad (+18). ⚽",
+   "r": "¡Hola! Para el partidazo entre **Benfica vs Sporting CP** que se juega **MAÑANA** a las 17:45, tenemos los siguientes datos del modelo:\n\n- **Córners esperados:** Se proyectan **9,7** tiros de esquina en total.\n- **Tarjetas esperadas:** El modelo anticipa **4,9** tarjetas en el encuentro.\n- **Árbitro:** Todavía no hay un árbitro designado para este compromiso.\n\nRecuerda que el modelo se equivoca seguido y que en el backtest apostar solo por valor perdió dinero. Juega con responsabilidad (+18). ⚽",
    "refs": []
   },
   {
@@ -263,17 +274,11 @@
    "tipo": "partido",
    "ok": true,
    "fallas": [],
-   "ms": 1201,
+   "ms": 722,
    "modelo": "gemini-3.5-flash-lite",
    "cache": false,
-   "r": "¡Hola! Para el duelo entre **Aston Villa vs Leeds United** del sábado 26 a las 09:30, el modelo indica que no hay datos disponibles sobre lesiones o suspensiones. ⚽\n\n- **Aston Villa vs Leeds United**: Sin datos de bajas.\n\nRecuerda que el modelo se equivoca seguido y que en el backtest apostar solo por valor perdió dinero. Juega con responsabilidad (+18).",
-   "refs": [
-    {
-     "id": "m1",
-     "mercado": "H",
-     "dia": null
-    }
-   ]
+   "r": "¡Hola! Para el partidazo de mañana entre el **Benfica vs Sporting CP** a las 17:45, el modelo Ballytics no cuenta con datos específicos sobre bajas o lesionados. ⚽ Juega con responsabilidad (+18).",
+   "refs": []
   }
  ]
 }
