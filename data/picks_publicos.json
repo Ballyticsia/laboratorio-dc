@@ -5104,9 +5104,9 @@
      "prob": 0.8978,
      "cuota": 1.1,
      "cierre": 1.111,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 3,
+     "ag": 1
     },
     {
      "id": "401889124",
@@ -5139,6 +5139,57 @@
      "ag": 2
     }
    ]
+  },
+  "2026-12-29": {
+   "fijado": "2026-12-29T02:58Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401879673",
+     "liga": "championship",
+     "kickoff": "2026-12-29T19:45Z",
+     "home": "Middlesbrough",
+     "away": "Bolton Wanderers",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.7104,
+     "cuota": 1.385,
+     "cierre": 1.385,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401879667",
+     "liga": "championship",
+     "kickoff": "2026-12-29T19:45Z",
+     "home": "West Bromwich Albion",
+     "away": "Preston North End",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.6709,
+     "cuota": 1.435,
+     "cierre": 1.435,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401880026",
+     "liga": "leagueone",
+     "kickoff": "2026-12-29T20:00Z",
+     "home": "Reading",
+     "away": "Peterborough United",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.6426,
+     "cuota": 1.513,
+     "cierre": 1.513,
+     "res": null,
+     "hg": null,
+     "ag": null
+    }
+   ]
   }
  },
  "reglas": {
@@ -5154,7 +5205,7 @@
    }
   ]
  },
- "actualizado": "2026-12-28T19:01Z",
+ "actualizado": "2026-12-29T02:58Z",
  "valor_pausa": {
   "dia": "2026-12-25",
   "n": 149,
