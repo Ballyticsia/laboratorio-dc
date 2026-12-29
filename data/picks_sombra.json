@@ -209,9 +209,9 @@
      "prob": 0.57,
      "cuota": 1.645,
      "cierre": 1.667,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 6,
+     "ag": 0
     },
     {
      "id": "401880036",
@@ -229,6 +229,73 @@
      "ag": null
     }
    ]
+  },
+  "2026-12-30": {
+   "fijado": "2026-12-29T21:13Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401879189",
+     "liga": "premier",
+     "kickoff": "2026-12-30T20:15Z",
+     "home": "Ipswich Town",
+     "away": "Chelsea",
+     "est": "favorito_medio",
+     "lado": "A",
+     "prob": 0.5846,
+     "cuota": 1.645,
+     "cierre": 1.645,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401878294",
+     "liga": "escocia",
+     "kickoff": "2026-12-30T19:45Z",
+     "home": "Hibernian",
+     "away": "St Mirren",
+     "est": "favorito_medio",
+     "lado": "H",
+     "prob": 0.5715,
+     "cuota": 1.714,
+     "cierre": 1.714,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401878730",
+     "liga": "premier",
+     "kickoff": "2026-12-30T19:30Z",
+     "home": "Coventry City",
+     "away": "Brentford",
+     "est": "favorito_medio",
+     "lado": "A",
+     "prob": 0.5615,
+     "cuota": 1.741,
+     "cierre": 1.741,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401879188",
+     "liga": "premier",
+     "kickoff": "2026-12-30T19:30Z",
+     "home": "Manchester United",
+     "away": "Sunderland",
+     "est": "valor_ajustado",
+     "lado": "D",
+     "prob": 0.2321,
+     "cuota": 4.5,
+     "cierre": 4.5,
+     "res": null,
+     "hg": null,
+     "ag": null,
+     "ev": 0.0445
+    }
+   ]
   }
  },
  "reglas": {
@@ -243,14 +310,14 @@
  },
  "resumen": {
   "favorito_medio": {
-   "n": 9,
-   "ganados": 5,
-   "unidades": -0.372,
-   "roi": -0.0413,
-   "acierto": 0.5556,
-   "esperado": 0.5598,
-   "clv": 0.0168,
-   "pendientes": 3,
+   "n": 10,
+   "ganados": 6,
+   "unidades": 0.273,
+   "roi": 0.0273,
+   "acierto": 0.6,
+   "esperado": 0.5608,
+   "clv": 0.0138,
+   "pendientes": 5,
    "pasa": false
   },
   "goles": {
@@ -272,9 +339,9 @@
    "acierto": null,
    "esperado": null,
    "clv": null,
-   "pendientes": 0,
+   "pendientes": 1,
    "pasa": false
   }
  },
- "actualizado": "2026-12-29T12:34Z"
+ "actualizado": "2026-12-29T21:13Z"
 }

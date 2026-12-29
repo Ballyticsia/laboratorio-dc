@@ -5190,6 +5190,57 @@
      "ag": null
     }
    ]
+  },
+  "2026-12-30": {
+   "fijado": "2026-12-29T21:13Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401878292",
+     "liga": "escocia",
+     "kickoff": "2026-12-30T19:45Z",
+     "home": "Rangers",
+     "away": "Dundee",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.8587,
+     "cuota": 1.143,
+     "cierre": 1.143,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401878295",
+     "liga": "escocia",
+     "kickoff": "2026-12-30T19:45Z",
+     "home": "Dundee United",
+     "away": "Celtic",
+     "est": "seguro",
+     "lado": "A",
+     "prob": 0.6505,
+     "cuota": 1.488,
+     "cierre": 1.488,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401879191",
+     "liga": "premier",
+     "kickoff": "2026-12-30T19:30Z",
+     "home": "Fulham",
+     "away": "Arsenal",
+     "est": "seguro",
+     "lado": "A",
+     "prob": 0.6364,
+     "cuota": 1.513,
+     "cierre": 1.513,
+     "res": null,
+     "hg": null,
+     "ag": null
+    }
+   ]
   }
  },
  "reglas": {
@@ -5205,7 +5256,7 @@
    }
   ]
  },
- "actualizado": "2026-12-29T12:34Z",
+ "actualizado": "2026-12-29T21:13Z",
  "valor_pausa": {
   "dia": "2026-12-25",
   "n": 149,
