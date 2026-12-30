@@ -5155,9 +5155,9 @@
      "prob": 0.7104,
      "cuota": 1.385,
      "cierre": 1.426,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 3,
+     "ag": 2
     },
     {
      "id": "401879667",
@@ -5170,9 +5170,9 @@
      "prob": 0.6709,
      "cuota": 1.435,
      "cierre": 1.417,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "P",
+     "hg": 0,
+     "ag": 6
     },
     {
      "id": "401880026",
@@ -5185,9 +5185,9 @@
      "prob": 0.6426,
      "cuota": 1.513,
      "cierre": 1.541,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "P",
+     "hg": 1,
+     "ag": 2
     }
    ]
   },
@@ -5256,7 +5256,7 @@
    }
   ]
  },
- "actualizado": "2026-12-29T21:13Z",
+ "actualizado": "2026-12-30T02:42Z",
  "valor_pausa": {
   "dia": "2026-12-25",
   "n": 149,

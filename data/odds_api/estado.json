@@ -1,15 +1,15 @@
 {
  "activa": true,
  "creditos_usados": 2,
- "restantes": 166,
+ "restantes": 164,
  "consultas": {
-  "soccer_epl": "actualizada",
+  "soccer_epl": "copia",
   "soccer_spain_la_liga": "sin partidos cerca",
   "soccer_italy_serie_a": "sin partidos cerca",
   "soccer_germany_bundesliga": "sin partidos cerca",
   "soccer_france_ligue_one": "sin partidos cerca",
-  "soccer_efl_champ": "copia",
-  "soccer_portugal_primeira_liga": "copia",
+  "soccer_efl_champ": "sin partidos cerca",
+  "soccer_portugal_primeira_liga": "actualizada",
   "soccer_netherlands_eredivisie": "sin partidos cerca",
   "soccer_chile_campeonato": "sin partidos cerca",
   "soccer_argentina_primera_division": "sin partidos cerca",
@@ -27,6 +27,6 @@
  },
  "errores": [],
  "ligas": {},
- "partidos_con_cuota": 48,
- "actualizado": "2026-12-29T21:18+00:00"
+ "partidos_con_cuota": 34,
+ "actualizado": "2026-12-30T02:48+00:00"
 }
