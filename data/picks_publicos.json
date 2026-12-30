@@ -5205,7 +5205,7 @@
      "lado": "H",
      "prob": 0.8587,
      "cuota": 1.143,
-     "cierre": 1.111,
+     "cierre": 1.125,
      "res": null,
      "hg": null,
      "ag": null
@@ -5220,7 +5220,7 @@
      "lado": "A",
      "prob": 0.6505,
      "cuota": 1.488,
-     "cierre": 1.513,
+     "cierre": 1.488,
      "res": null,
      "hg": null,
      "ag": null
@@ -5256,7 +5256,7 @@
    }
   ]
  },
- "actualizado": "2026-12-30T11:53Z",
+ "actualizado": "2026-12-30T19:32Z",
  "valor_pausa": {
   "dia": "2026-12-25",
   "n": 149,
