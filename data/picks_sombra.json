@@ -245,9 +245,9 @@
      "prob": 0.5846,
      "cuota": 1.645,
      "cierre": 1.69,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 0,
+     "ag": 4
     },
     {
      "id": "401878294",
@@ -260,9 +260,9 @@
      "prob": 0.5715,
      "cuota": 1.714,
      "cierre": 1.769,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 1,
+     "ag": 0
     },
     {
      "id": "401878730",
@@ -275,9 +275,9 @@
      "prob": 0.5615,
      "cuota": 1.741,
      "cierre": 1.741,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 1,
+     "ag": 3
     },
     {
      "id": "401879188",
@@ -290,10 +290,31 @@
      "prob": 0.2321,
      "cuota": 4.5,
      "cierre": 4.3,
+     "res": "P",
+     "hg": 2,
+     "ag": 0,
+     "ev": 0.0445
+    }
+   ]
+  },
+  "2026-12-31": {
+   "fijado": "2026-12-31T01:03Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401892110",
+     "liga": "australia",
+     "kickoff": "2026-12-31T08:00Z",
+     "home": "Central Coast Mariners FC",
+     "away": "Melbourne City FC",
+     "est": "favorito_medio",
+     "lado": "A",
+     "prob": 0.5782,
+     "cuota": 1.667,
+     "cierre": 1.667,
      "res": null,
      "hg": null,
-     "ag": null,
-     "ev": 0.0445
+     "ag": null
     }
    ]
   }
@@ -310,14 +331,14 @@
  },
  "resumen": {
   "favorito_medio": {
-   "n": 12,
-   "ganados": 8,
-   "unidades": 1.653,
-   "roi": 0.1377,
-   "acierto": 0.6667,
-   "esperado": 0.5624,
-   "clv": 0.0102,
-   "pendientes": 3,
+   "n": 15,
+   "ganados": 11,
+   "unidades": 3.753,
+   "roi": 0.2502,
+   "acierto": 0.7333,
+   "esperado": 0.5644,
+   "clv": 0.0043,
+   "pendientes": 1,
    "pasa": false
   },
   "goles": {
@@ -332,16 +353,16 @@
    "pasa": false
   },
   "valor_ajustado": {
-   "n": 0,
+   "n": 1,
    "ganados": 0,
-   "unidades": 0,
-   "roi": null,
-   "acierto": null,
-   "esperado": null,
-   "clv": null,
-   "pendientes": 1,
+   "unidades": -1.0,
+   "roi": -1.0,
+   "acierto": 0.0,
+   "esperado": 0.2321,
+   "clv": 0.0465,
+   "pendientes": 0,
    "pasa": false
   }
  },
- "actualizado": "2026-12-30T19:32Z"
+ "actualizado": "2026-12-31T01:03Z"
 }

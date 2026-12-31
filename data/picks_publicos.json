@@ -5206,9 +5206,9 @@
      "prob": 0.8587,
      "cuota": 1.143,
      "cierre": 1.125,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 3,
+     "ag": 0
     },
     {
      "id": "401878295",
@@ -5221,9 +5221,9 @@
      "prob": 0.6505,
      "cuota": 1.488,
      "cierre": 1.488,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 1,
+     "ag": 2
     },
     {
      "id": "401879191",
@@ -5236,6 +5236,27 @@
      "prob": 0.6364,
      "cuota": 1.513,
      "cierre": 1.526,
+     "res": "G",
+     "hg": 1,
+     "ag": 2
+    }
+   ]
+  },
+  "2026-12-31": {
+   "fijado": "2026-12-31T01:03Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401900843",
+     "liga": "arabia",
+     "kickoff": "2026-12-31T17:00Z",
+     "home": "Al Ittihad",
+     "away": "Al Taawoun",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.6424,
+     "cuota": 1.5,
+     "cierre": 1.5,
      "res": null,
      "hg": null,
      "ag": null
@@ -5256,7 +5277,7 @@
    }
   ]
  },
- "actualizado": "2026-12-30T19:32Z",
+ "actualizado": "2026-12-31T01:03Z",
  "valor_pausa": {
   "dia": "2026-12-25",
   "n": 149,
