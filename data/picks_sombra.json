@@ -312,9 +312,9 @@
      "prob": 0.5782,
      "cuota": 1.667,
      "cierre": 1.667,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 2,
+     "ag": 5
     }
    ]
   }
@@ -331,14 +331,14 @@
  },
  "resumen": {
   "favorito_medio": {
-   "n": 15,
-   "ganados": 11,
-   "unidades": 3.753,
-   "roi": 0.2502,
-   "acierto": 0.7333,
-   "esperado": 0.5644,
-   "clv": 0.0043,
-   "pendientes": 1,
+   "n": 16,
+   "ganados": 12,
+   "unidades": 4.42,
+   "roi": 0.2762,
+   "acierto": 0.75,
+   "esperado": 0.5653,
+   "clv": 0.004,
+   "pendientes": 0,
    "pasa": false
   },
   "goles": {
@@ -364,5 +364,5 @@
    "pasa": false
   }
  },
- "actualizado": "2026-12-31T09:27Z"
+ "actualizado": "2026-12-31T17:54Z"
 }
