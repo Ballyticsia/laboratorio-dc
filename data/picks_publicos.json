@@ -5278,9 +5278,9 @@
      "prob": 0.7358,
      "cuota": 1.312,
      "cierre": 1.323,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 7,
+     "ag": 1
     },
     {
      "id": "401880666",
@@ -5293,9 +5293,9 @@
      "prob": 0.6312,
      "cuota": 1.526,
      "cierre": 1.526,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 3,
+     "ag": 2
     },
     {
      "id": "401879657",
@@ -5308,6 +5308,57 @@
      "prob": 0.6218,
      "cuota": 1.556,
      "cierre": 1.556,
+     "res": "G",
+     "hg": 3,
+     "ag": 1
+    }
+   ]
+  },
+  "2027-01-02": {
+   "fijado": "2027-01-01T23:38Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401879185",
+     "liga": "premier",
+     "kickoff": "2027-01-02T15:00Z",
+     "home": "Arsenal",
+     "away": "Ipswich Town",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.858,
+     "cuota": 1.154,
+     "cierre": 1.154,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401882754",
+     "liga": "laliga",
+     "kickoff": "2027-01-02T20:00Z",
+     "home": "Espanyol",
+     "away": "Barcelona",
+     "est": "seguro",
+     "lado": "A",
+     "prob": 0.8431,
+     "cuota": 1.154,
+     "cierre": 1.154,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401879181",
+     "liga": "premier",
+     "kickoff": "2027-01-02T15:00Z",
+     "home": "Liverpool",
+     "away": "Coventry City",
+     "est": "seguro",
+     "lado": "H",
+     "prob": 0.7938,
+     "cuota": 1.222,
+     "cierre": 1.222,
      "res": null,
      "hg": null,
      "ag": null
@@ -5328,7 +5379,7 @@
    }
   ]
  },
- "actualizado": "2027-01-01T16:42Z",
+ "actualizado": "2027-01-01T23:38Z",
  "valor_pausa": {
   "dia": "2026-12-25",
   "n": 149,

@@ -348,9 +348,9 @@
      "prob": 0.5794,
      "cuota": 1.645,
      "cierre": 1.69,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 3,
+     "ag": 0
     },
     {
      "id": "401879664",
@@ -363,9 +363,9 @@
      "prob": 0.5769,
      "cuota": 1.667,
      "cierre": 1.69,
-     "res": null,
-     "hg": null,
-     "ag": null
+     "res": "G",
+     "hg": 1,
+     "ag": 2
     },
     {
      "id": "401879659",
@@ -378,10 +378,61 @@
      "prob": 0.2445,
      "cuota": 4.3,
      "cierre": 4.1,
+     "res": "P",
+     "hg": 3,
+     "ag": 0,
+     "ev": 0.0514
+    }
+   ]
+  },
+  "2027-01-02": {
+   "fijado": "2027-01-01T23:38Z",
+   "tarde": false,
+   "picks": [
+    {
+     "id": "401878493",
+     "liga": "escocia2",
+     "kickoff": "2027-01-02T15:00Z",
+     "home": "Raith Rovers",
+     "away": "Arbroath",
+     "est": "favorito_medio",
+     "lado": "H",
+     "prob": 0.5927,
+     "cuota": 1.645,
+     "cierre": 1.645,
      "res": null,
      "hg": null,
-     "ag": null,
-     "ev": 0.0514
+     "ag": null
+    },
+    {
+     "id": "401883077",
+     "liga": "laliga2",
+     "kickoff": "2027-01-02T13:00Z",
+     "home": "Eibar",
+     "away": "Real Sociedad II",
+     "est": "favorito_medio",
+     "lado": "H",
+     "prob": 0.5792,
+     "cuota": 1.667,
+     "cierre": 1.667,
+     "res": null,
+     "hg": null,
+     "ag": null
+    },
+    {
+     "id": "401889113",
+     "liga": "nationalleague",
+     "kickoff": "2027-01-02T15:00Z",
+     "home": "AFC Fylde",
+     "away": "Boreham Wood",
+     "est": "favorito_medio",
+     "lado": "A",
+     "prob": 0.5781,
+     "cuota": 1.645,
+     "cierre": 1.645,
+     "res": null,
+     "hg": null,
+     "ag": null
     }
    ]
   }
@@ -398,14 +449,14 @@
  },
  "resumen": {
   "favorito_medio": {
-   "n": 17,
-   "ganados": 13,
-   "unidades": 5.065,
-   "roi": 0.2979,
-   "acierto": 0.7647,
-   "esperado": 0.5665,
-   "clv": 0.003,
-   "pendientes": 2,
+   "n": 19,
+   "ganados": 15,
+   "unidades": 6.377,
+   "roi": 0.3356,
+   "acierto": 0.7895,
+   "esperado": 0.5677,
+   "clv": 0.0006,
+   "pendientes": 3,
    "pasa": false
   },
   "goles": {
@@ -420,16 +471,16 @@
    "pasa": false
   },
   "valor_ajustado": {
-   "n": 1,
+   "n": 2,
    "ganados": 0,
-   "unidades": -1.0,
+   "unidades": -2.0,
    "roi": -1.0,
    "acierto": 0.0,
-   "esperado": 0.2321,
-   "clv": 0.0465,
-   "pendientes": 1,
+   "esperado": 0.2383,
+   "clv": 0.0476,
+   "pendientes": 0,
    "pasa": false
   }
  },
- "actualizado": "2027-01-01T16:42Z"
+ "actualizado": "2027-01-01T23:38Z"
 }
